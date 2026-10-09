@@ -70,7 +70,6 @@ mixin SkillAugmentSkill on UniqueSkill implements SkillAugment {
     reimuPrivilegesPerm,
     finalPrayer2,
     // Renko skill augments
-    adeptBeaconSpecialist,
     knowledgeStrangeStrings2,
     maryKnight,
     firCldDamage2,

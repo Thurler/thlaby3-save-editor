@@ -65,9 +65,6 @@ const SpellAugmentSkill celestialStasisTurnGauge = _CelestialStasisTurnGauge();
 const SpellAugmentSkill celestialStasisTurnConversion =
     _CelestialStasisTurnConverion();
 
-const NaturalAugment _beaconSpecialist = _BeaconSpecialist();
-const SkillAugmentSkill adeptBeaconSpecialist = _AdeptBeaconSpecialist();
-
 const UniqueSkill readingStars = _ReadingStars();
 
 const RaceSlayerSkill knowledgeStrangeStrings = _KnowledgeStrangeStrings();
@@ -463,21 +460,23 @@ abstract class _BeaconSpell
 
   @override
   List<NaturalAugment> get naturalAugments =>
-      const <NaturalAugment>[_beaconSpecialist];
+      <NaturalAugment>[_BeaconSpecialist(this)];
 }
 
 class _BeaconSpecialist
-    implements NaturalAugment, CustomAugmentRange, DamageReceivedBuffAugment {
-  const _BeaconSpecialist();
+    implements
+        NaturalAugmentChain,
+        CustomAugmentRange,
+        DamageReceivedBuffAugment {
+  @override
+  final UniqueSkill baseSkill;
+
+  const _BeaconSpecialist(this.baseSkill);
 
   @override
   List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
     LearnedSkillRequirement(PassiveSkill.beaconSpecialist),
   ];
-
-  @override
-  UniqueSkill get baseSkill =>
-      throw Exception('Beacon Specialist applies to multiple skills');
 
   @override
   AugmentRange get augmentRange => AugmentRange.self;
@@ -490,38 +489,35 @@ class _BeaconSpecialist
 
   @override
   String get description => PassiveSkill.beaconSpecialist.prettyName;
+
+  @override
+  List<NaturalAugment> get chainAugments =>
+      <NaturalAugment>[_AdeptBeaconSpecialist(baseSkill)];
 }
 
 class _AdeptBeaconSpecialist
-    with UniqueSkill, SkillAugmentSkill
-    implements NaturalAugmentChainSkill, DamageReceivedBuffAugment {
-  const _AdeptBeaconSpecialist();
+    implements NaturalAugment, CustomAugmentRange, DamageReceivedBuffAugment {
+  @override
+  final UniqueSkill baseSkill;
+
+  const _AdeptBeaconSpecialist(this.baseSkill);
 
   @override
-  String get prettyName => 'Adept Beacon Specialist';
-
-  @override
-  int get cost => 3;
-
-  @override
-  List<UniqueSkill> get requirements => const <UniqueSkill>[
-    swiftBeacon,
-    PassiveSkill.beaconSpecialist,
-    targetBeacon,
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    LearnedSkillRequirement(PassiveSkill.adeptBeaconSpecialist),
   ];
 
   @override
-  UniqueSkill get baseSkill =>
-      throw Exception('Adept Beacon Specialist applies to multiple skills');
+  AugmentRange get augmentRange => AugmentRange.self;
 
   @override
-  NaturalAugment get baseAugment => _beaconSpecialist;
+  String get description => PassiveSkill.adeptBeaconSpecialist.prettyName;
 
   @override
-  double get dmgReceivedBuff => 25;
+  double get dmgReceivedBuff => 10;
 
   @override
-  int get dmgReceivedBuffDuration => 1;
+  int get dmgReceivedBuffDuration => 0;
 }
 
 class _WarningBeacon extends _BeaconSpell

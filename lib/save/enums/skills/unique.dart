@@ -113,6 +113,11 @@ enum PassiveSkill with UniqueSkill {
   ),
   // Renko passives
   beaconSpecialist('Beacon Specialist', 3),
+  adeptBeaconSpecialist(
+    'Adept Beacon Specialist',
+    3,
+    requirements: <UniqueSkill>[swiftBeacon, beaconSpecialist, targetBeacon],
+  ),
   learningListExpansion1('Learning List Expansion #1', 4),
   firstAidEmergencySmoke(
     'First Aid: Emergency Smoke Treatment',
