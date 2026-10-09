@@ -90,10 +90,18 @@ void main() {
 }
 
 Iterable<SkillReport> makeReports(Character character) {
-  Iterable<UniqueSkill> skills = character.flattenedUniqueSkills;
-  Iterable<UniqueSkill> baseSkills =
-      skills.where((UniqueSkill skill) => skill is! SkillAugment);
-  Iterable<SkillAugment> augments = skills.whereType<SkillAugment>();
+  List<UniqueSkill> baseSkills = <UniqueSkill>[];
+  List<SkillAugment> augments = <SkillAugment>[];
+  for (UniqueSkill skill in character.flattenedUniqueSkills) {
+    if (skill is SkillAugment) {
+      augments.add(skill as SkillAugment);
+    } else {
+      baseSkills.add(skill);
+    }
+    if (skill is NaturallyAugmentedSkill) {
+      augments.addAll(skill.naturalAugments);
+    }
+  }
   Map<UniqueSkill, List<SkillReport>> reportsBySkill =
       <UniqueSkill, List<SkillReport>>{};
   Map<String, double> damageIncreases = <String, double>{};
@@ -105,34 +113,7 @@ Iterable<SkillReport> makeReports(Character character) {
     }
   }
   for (SkillAugment skill in augments) {
-    List<SkillReport>? currentReports = reportsBySkill[skill.baseSkill];
-    List<SkillReport> augmentedReports;
-    if (skill is TurnCountBasedAugment) {
-      Set<int> turns = <int>{1};
-      if (skill.turnCountCap != null) {
-        int cap = skill.turnCountCap!;
-        turns.addAll(<int>[cap ~/ 4, cap ~/ 2, cap * 3 ~/ 4, cap]);
-      } else {
-        turns.addAll(<int>[5, 10, 15, 20]);
-      }
-      augmentedReports = <SkillReport>[];
-      for (int turnCount in turns) {
-        augmentedReports.addAll(
-          currentReports?.map(
-            (SkillReport report) => report.augmentForTurns(skill, turnCount),
-          ).nonNulls.toList() ?? <SkillReport>[],
-        );
-      }
-    } else {
-      augmentedReports = currentReports?.map(
-        (SkillReport report) => report.augment(skill),
-      ).nonNulls.toList() ?? <SkillReport>[];
-    }
-    currentReports?.addAll(augmentedReports);
-    if (skill is DamageDealtBuffer) {
-      damageIncreases[skill.description] =
-          (skill as DamageDealtBuffer).dmgDealtBuff;
-    }
+    augmentReports(reportsBySkill[skill.baseSkill], skill, damageIncreases);
   }
   for (List<SkillReport> reportList in reportsBySkill.values) {
     List<SkillReport> augmentedReports = <SkillReport>[];
@@ -147,6 +128,45 @@ Iterable<SkillReport> makeReports(Character character) {
     reportList.addAll(augmentedReports);
   }
   return reportsBySkill.values.expand((List<SkillReport> reports) => reports);
+}
+
+void augmentReports(
+  List<SkillReport>? currentReports,
+  SkillAugment skill,
+  Map<String, double> damageIncreases,
+) {
+  List<SkillReport> augmentedReports;
+  if (skill is TurnCountBasedAugment) {
+    Set<int> turns = <int>{1};
+    if (skill.turnCountCap != null) {
+      int cap = skill.turnCountCap!;
+      turns.addAll(<int>[cap ~/ 4, cap ~/ 2, cap * 3 ~/ 4, cap]);
+    } else {
+      turns.addAll(<int>[5, 10, 15, 20]);
+    }
+    augmentedReports = <SkillReport>[];
+    for (int turnCount in turns) {
+      augmentedReports.addAll(
+        currentReports?.map(
+          (SkillReport report) => report.augmentForTurns(skill, turnCount),
+        ).nonNulls.toList() ?? <SkillReport>[],
+      );
+    }
+  } else {
+    augmentedReports = currentReports?.map(
+      (SkillReport report) => report.augment(skill),
+    ).nonNulls.toList() ?? <SkillReport>[];
+  }
+  if (skill is NaturalAugmentChain) {
+    for (NaturalAugment chainSkill in skill.chainAugments) {
+      augmentReports(augmentedReports, chainSkill, damageIncreases);
+    }
+  }
+  currentReports?.addAll(augmentedReports);
+  if (skill is DamageDealtBuffer) {
+    damageIncreases[skill.description] =
+        (skill as DamageDealtBuffer).dmgDealtBuff;
+  }
 }
 
 void printReports(
