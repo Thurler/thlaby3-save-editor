@@ -33,6 +33,14 @@ abstract interface class SkillAugment {
 /// requirements
 mixin NaturalAugment implements SkillAugment, ConditionedEffect {}
 
+/// A mixin for augments that are inherent to another natural augment, meaning
+/// they are also not a separate, learnable entity, and are activated based on
+/// requirements on top of the base augment's requirements
+mixin NaturalAugmentChain implements NaturalAugment {
+  /// The augment the augment acts on
+  List<NaturalAugment> get chainAugments;
+}
+
 /// A mixin that provides a skill with a set of natural augment effects that can
 /// be triggered without learning any other skills
 mixin NaturallyAugmentedSkill on UniqueSkill {

@@ -284,13 +284,8 @@ class _FirstAid
   List<UniqueSkill> get requirements => const <UniqueSkill>[];
 
   @override
-  List<NaturalAugment> get naturalAugments => const <NaturalAugment>[
-    firstAidCooldown,
-    firstAidEmergencyWarning,
-    firstAidEmergencySignal,
-    firstAidEmergencySwift,
-    firstAidEmergencyTarget,
-  ];
+  List<NaturalAugment> get naturalAugments =>
+      const <NaturalAugment>[firstAidCooldown];
 
   @override
   int get mpCost => 6;
@@ -347,7 +342,8 @@ class _FirstAidTraining
   double get multiplier => 50;
 }
 
-class _FirstAidEmergencyCooldown implements NaturalAugment, CooldownAugment {
+class _FirstAidEmergencyCooldown
+    implements NaturalAugmentChain, CooldownAugment {
   const _FirstAidEmergencyCooldown();
 
   @override
@@ -363,6 +359,14 @@ class _FirstAidEmergencyCooldown implements NaturalAugment, CooldownAugment {
 
   @override
   String get description => PassiveSkill.firstAidEmergencySmoke.prettyName;
+
+  @override
+  List<NaturalAugment> get chainAugments => const <NaturalAugment>[
+    firstAidEmergencyWarning,
+    firstAidEmergencySignal,
+    firstAidEmergencySwift,
+    firstAidEmergencyTarget,
+  ];
 }
 
 class _FirstAidEmergencyWarning
@@ -374,7 +378,6 @@ class _FirstAidEmergencyWarning
 
   @override
   List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
-    LearnedSkillRequirement(PassiveSkill.firstAidEmergencySmoke),
     LearnedSkillRequirement(warningBeacon),
   ];
 
@@ -398,7 +401,6 @@ class _FirstAidEmergencySignal
 
   @override
   List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
-    LearnedSkillRequirement(PassiveSkill.firstAidEmergencySmoke),
     LearnedSkillRequirement(signalBeacon),
   ];
 
@@ -421,7 +423,6 @@ class _FirstAidEmergencySwift implements NaturalAugment, SpeedBuffAugment {
 
   @override
   List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
-    LearnedSkillRequirement(PassiveSkill.firstAidEmergencySmoke),
     LearnedSkillRequirement(swiftBeacon),
   ];
 
@@ -441,7 +442,6 @@ class _FirstAidEmergencyTarget implements NaturalAugment, AccuracyBuffAugment {
 
   @override
   List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
-    LearnedSkillRequirement(PassiveSkill.firstAidEmergencySmoke),
     LearnedSkillRequirement(targetBeacon),
   ];
 
