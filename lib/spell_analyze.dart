@@ -5,6 +5,7 @@ import 'package:thlaby3_save_editor/save/enums/character.dart';
 import 'package:thlaby3_save_editor/save/enums/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/ailment.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/buff.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/debuff.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/focus_reaction.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/heal.dart';
@@ -19,46 +20,70 @@ import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 
 void main() {
-  Iterable<SkillReport> reimu = makeReports(Character.reimu);
+  Iterable<SkillReport> char = makeReports(Character.renko);
   printReports(
     'Damage Report',
-    reimu.where((SkillReport report) => report.dealsDamage).toList(),
+    char.where((SkillReport report) => report.dealsDamage).toList(),
     SkillReport.damageCompareTo,
     (SkillReport report) => report.toDamageReport(),
   );
   printReports(
     'Healing Report',
-    reimu.where((SkillReport report) => report.providesHealing).toList(),
+    char.where((SkillReport report) => report.providesHealing).toList(),
     SkillReport.healingCompareTo,
     (SkillReport report) => report.toHealingReport(),
   );
   printReports(
+    'MP Healing Report',
+    char.where((SkillReport report) => report.providesMpHealing).toList(),
+    SkillReport.mpHealingCompareTo,
+    (SkillReport report) => report.toMPHealingReport(),
+  );
+  printReports(
     'Buff Report',
-    reimu.where((SkillReport report) => report.providesBuff).toList(),
+    char.where((SkillReport report) => report.providesBuff).toList(),
     SkillReport.buffCompareTo,
     (SkillReport report) => report.toBuffReport(),
   );
   printReports(
     'Permanent Buff Report',
-    reimu.where((SkillReport report) => report.providesPermanentBuff).toList(),
+    char.where((SkillReport report) => report.providesPermanentBuff).toList(),
     SkillReport.permanentBuffCompareTo,
     (SkillReport report) => report.toPermanentBuffReport(),
   );
   printReports(
+    'ATB Increase Report',
+    char.where((SkillReport report) => report.providesAtbIncrease).toList(),
+    SkillReport.atbIncreaseCompareTo,
+    (SkillReport report) => report.toAtbIncreaseReport(),
+  );
+  printReports(
     'Ailment Report',
-    reimu.where((SkillReport report) => report.inflictsAilment).toList(),
+    char.where((SkillReport report) => report.inflictsAilment).toList(),
     SkillReport.ailmentCompareTo,
     (SkillReport report) => report.toAilmentReport(),
   );
   printReports(
+    'Ailment Cleanse Report',
+    char.where((SkillReport report) => report.cleansesAilment).toList(),
+    SkillReport.ailmentCleansingCompareTo,
+    (SkillReport report) => report.toAilmentCleansingReport(),
+  );
+  printReports(
+    'Debuff Cleanse Report',
+    char.where((SkillReport report) => report.cleansesDebuff).toList(),
+    SkillReport.debuffCleansingCompareTo,
+    (SkillReport report) => report.toDebuffCleansingReport(),
+  );
+  printReports(
     'Damage Increase Report',
-    reimu.where((SkillReport report) => report.increasesDamage).toList(),
+    char.where((SkillReport report) => report.increasesDamage).toList(),
     SkillReport.damageIncreaseCompareTo,
     (SkillReport report) => report.toDamageIncreaseReport(),
   );
   printReports(
     'Damage Reduction Report',
-    reimu.where((SkillReport report) => report.reducesDamage).toList(),
+    char.where((SkillReport report) => report.reducesDamage).toList(),
     SkillReport.damageReductionCompareTo,
     (SkillReport report) => report.toDamageReductionReport(),
   );
@@ -228,6 +253,12 @@ enum ReportEffectRange {
     AugmentRange.frontline => ReportEffectRange.allAllies,
     AugmentRange.frontlineMinusSelf => ReportEffectRange.allAlliesMinusSelf,
   };
+
+  factory ReportEffectRange.fromInitiativeRange(InitiativeRange range) =>
+      switch (range) {
+    InitiativeRange.self => ReportEffectRange.self,
+    InitiativeRange.frontline => ReportEffectRange.allAllies,
+  };
 }
 
 class SkillReport {
@@ -261,6 +292,10 @@ class SkillReport {
   PercentDuration hpRegen;
   double percentHeal;
 
+  // MP heal attributes
+  double percentMpHeal;
+  int flatMpHeal;
+
   // Buff attributes
   int atkBuff;
   int defBuff;
@@ -279,6 +314,11 @@ class SkillReport {
   int permAccBuff;
   int permEvaBuff;
 
+  // ATB increase attributes
+  int atbIncrease;
+  int atbInitiative;
+  ReportEffectRange? customRangeAtbInitiative;
+
   // Ailment attributes
   AilmentData psn;
   AilmentData par;
@@ -287,6 +327,12 @@ class SkillReport {
   AilmentData trr;
   double shk;
   double dth;
+
+  // Ailment cleanses
+  List<String> ailmentCleanses;
+
+  // Debuff cleanses
+  List<String> debuffCleanses;
 
   // Damage increase
   ReportEffectRange? customRangeDmgIncrease;
@@ -319,6 +365,8 @@ class SkillReport {
     required this.percentDrain,
     required this.hpRegen,
     required this.percentHeal,
+    required this.percentMpHeal,
+    required this.flatMpHeal,
     required this.atkBuff,
     required this.defBuff,
     required this.magBuff,
@@ -333,6 +381,8 @@ class SkillReport {
     required this.permSpdBuff,
     required this.permAccBuff,
     required this.permEvaBuff,
+    required this.atbIncrease,
+    required this.atbInitiative,
     required this.psn,
     required this.par,
     required this.hvy,
@@ -340,9 +390,12 @@ class SkillReport {
     required this.trr,
     required this.shk,
     required this.dth,
+    required this.ailmentCleanses,
+    required this.debuffCleanses,
     required this.damageIncreasedBuff,
     required this.damageReceivedBuff,
     required this.multiplierAmplify,
+    this.customRangeAtbInitiative,
     this.customRangeDmgIncrease,
     this.customRangeDmgReduction,
     this.turnCount,
@@ -409,6 +462,10 @@ class SkillReport {
       : PercentDuration.zero(),
     percentHeal =
         skill is PercentHealer ? (skill as PercentHealer).healPercent : 0,
+    percentMpHeal =
+        skill is PercentMpHealer ? (skill as PercentMpHealer).mpHealPercent : 0,
+    flatMpHeal =
+        skill is FlatMpHealer ? (skill as FlatMpHealer).mpHealAmount : 0,
     atkBuff = skill is AttackBuffer ? (skill as AttackBuffer).atkBuff : 0,
     defBuff = skill is DefenseBuffer ? (skill as DefenseBuffer).defBuff : 0,
     magBuff = skill is MagicBuffer ? (skill as MagicBuffer).magBuff : 0,
@@ -437,6 +494,17 @@ class SkillReport {
     permEvaBuff = skill is PermanentEvasionBuffer
       ? (skill as PermanentEvasionBuffer).permEvaBuff
       : 0,
+    atbIncrease = skill is AtbIncreaser && skill is! AtbInitiativeIncreaser
+      ? (skill as AtbIncreaser).atbIncrease
+      : 0,
+    atbInitiative = skill is AtbInitiativeIncreaser
+      ? (skill as AtbInitiativeIncreaser).atbIncrease
+      : 0,
+    customRangeAtbInitiative = skill is AtbInitiativeIncreaser
+      ? ReportEffectRange.fromInitiativeRange(
+          (skill as AtbInitiativeIncreaser).initiativeRange,
+        )
+      : null,
     psn = AilmentData.zero(),
     par = skill is ParalysisInflictor
       ? AilmentData(
@@ -454,6 +522,22 @@ class SkillReport {
     trr = AilmentData.zero(),
     shk = 0,
     dth = 0,
+    ailmentCleanses = <String>[
+      if (skill is PoisonCleanser) 'PSN',
+      if (skill is ParalysisCleanser) 'PAR',
+      if (skill is HeavyCleanser) 'HVY',
+      if (skill is SilenceCleanser) 'SIL',
+      if (skill is TerrorCleanser) 'TRR',
+    ],
+    debuffCleanses = <String>[
+      if (skill is AttackDebuffCleanser) 'ATK',
+      if (skill is DefenseDebuffCleanser) 'DEF',
+      if (skill is MagicDebuffCleanser) 'MAG',
+      if (skill is MindDebuffCleanser) 'MND',
+      if (skill is SpeedDebuffCleanser) 'SPD',
+      if (skill is AccuracyDebuffCleanser) 'ACC',
+      if (skill is EvasionDebuffCleanser) 'EVA',
+    ],
     damageIncreasedBuff = skill is DamageDealtBuffer
       ? PercentDuration(
           percent: (skill as DamageDealtBuffer).dmgDealtBuff,
@@ -474,6 +558,7 @@ class SkillReport {
     delay: delay,
     elements: elements,
     effectRange: effectRange,
+    customRangeAtbInitiative: customRangeAtbInitiative,
     customRangeDmgIncrease: customRangeDmgIncrease,
     customRangeDmgReduction: customRangeDmgReduction,
     cooldown: cooldown,
@@ -490,6 +575,8 @@ class SkillReport {
     percentDrain: percentDrain,
     hpRegen: hpRegen.clone(),
     percentHeal: percentHeal,
+    percentMpHeal: percentMpHeal,
+    flatMpHeal: flatMpHeal,
     atkBuff: atkBuff,
     defBuff: defBuff,
     magBuff: magBuff,
@@ -504,6 +591,8 @@ class SkillReport {
     permSpdBuff: permSpdBuff,
     permAccBuff: permAccBuff,
     permEvaBuff: permEvaBuff,
+    atbIncrease: atbIncrease,
+    atbInitiative: atbInitiative,
     psn: psn.clone(),
     par: par.clone(),
     hvy: hvy.clone(),
@@ -511,6 +600,8 @@ class SkillReport {
     trr: trr.clone(),
     shk: shk,
     dth: dth,
+    ailmentCleanses: ailmentCleanses.toList(),
+    debuffCleanses: debuffCleanses.toList(),
     damageIncreasedBuff: damageIncreasedBuff.clone(),
     damageReceivedBuff: damageReceivedBuff.clone(),
     baseAugments: baseAugments.toList(),
@@ -601,6 +692,10 @@ class SkillReport {
       didAugment = true;
       percentHeal += augment.healPercent;
     }
+    if (augment is PercentMpHealAugment) {
+      didAugment = true;
+      percentMpHeal += augment.mpHealPercent;
+    }
     if (augment is AttackBuffAugment) {
       didAugment = true;
       atkBuff += augment.atkBuff;
@@ -656,6 +751,10 @@ class SkillReport {
     if (augment is PermanentEvasionBuffAugment) {
       didAugment = true;
       permEvaBuff += augment.permEvaBuff;
+    }
+    if (augment is AtbIncreaseAugment) {
+      didAugment = true;
+      atbIncrease += augment.atbIncrease;
     }
     if (augment is ParalysisAugment) {
       didAugment = true;
@@ -764,6 +863,8 @@ class SkillReport {
       hpRegen.percent > 0 ||
       percentHeal > 0;
 
+  bool get providesMpHealing => percentMpHeal > 0 || flatMpHeal > 0;
+
   bool get providesBuff =>
       atkBuff > 0 ||
       defBuff > 0 ||
@@ -782,6 +883,8 @@ class SkillReport {
       permAccBuff > 0 ||
       permEvaBuff > 0;
 
+  bool get providesAtbIncrease => atbIncrease > 0 || atbInitiative > 0;
+
   bool get inflictsAilment =>
       shk > 0 ||
       dth > 0 ||
@@ -790,6 +893,10 @@ class SkillReport {
       hvy.chance > 0 ||
       sil.chance > 0 ||
       trr.chance > 0;
+
+  bool get cleansesAilment => ailmentCleanses.isNotEmpty;
+
+  bool get cleansesDebuff => debuffCleanses.isNotEmpty;
 
   bool get increasesDamage => damageIncreasedBuff.percent > 0;
 
@@ -830,6 +937,10 @@ class SkillReport {
       'Drn: ${_percentToString(percentDrain)} | '
       '${_commonReport(null)}';
 
+  String toMPHealingReport() => 'Pct: ${_percentToString(percentMpHeal)} | '
+      'Flt: $flatMpHeal | '
+      '${_commonReport(null)}';
+
   String toBuffReport() => 'ATK: ${atkBuff > 0 ? atkBuff : '--'} | '
       'DEF: ${defBuff > 0 ? defBuff : '--'} | '
       'MAG: ${magBuff > 0 ? magBuff : '--'} | '
@@ -849,10 +960,20 @@ class SkillReport {
       'EVA: ${permEvaBuff > 0 ? permEvaBuff : '--'} | '
       '${_commonReport(null)}';
 
+  String toAtbIncreaseReport() => 'Inc: $atbIncrease | '
+      'Init: $atbInitiative | '
+      '${_commonReport(customRangeAtbInitiative)}';
+
   String toAilmentReport() => 'PSN: $psn | PAR: $par | HVY: $hvy | SIL: $sil | '
       'TRR: $trr | SHK: ${shk > 0 ? shk : '--'} | '
       'DTH: ${dth > 0 ? dth : '--'} | '
       '${_commonReport(null)}';
+
+  String toAilmentCleansingReport() =>
+      '${ailmentCleanses.join(', ')} | ${_commonReport(null)}';
+
+  String toDebuffCleansingReport() =>
+      '${debuffCleanses.join(', ')} | ${_commonReport(null)}';
 
   String toDamageIncreaseReport() => 'Dmg Increase: $damageIncreasedBuff | '
       '${_commonReport(customRangeDmgIncrease)}';
@@ -914,6 +1035,18 @@ class SkillReport {
     int drainCompare = foo.percentDrain.compareTo(bar.percentDrain);
     if (drainCompare != 0) {
       return -drainCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int mpHealingCompareTo(SkillReport foo, SkillReport bar) {
+    int percentCompare = foo.percentMpHeal.compareTo(bar.percentMpHeal);
+    if (percentCompare != 0) {
+      return -percentCompare;
+    }
+    int flatCompare = foo.flatMpHeal.compareTo(bar.flatMpHeal);
+    if (flatCompare != 0) {
+      return -flatCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -982,6 +1115,18 @@ class SkillReport {
     return _commonCompareTo(foo, bar);
   }
 
+  static int atbIncreaseCompareTo(SkillReport foo, SkillReport bar) {
+    int increaseCompare = foo.atbIncrease.compareTo(bar.atbIncrease);
+    if (increaseCompare != 0) {
+      return -increaseCompare;
+    }
+    int initiativeCompare = foo.atbInitiative.compareTo(bar.atbInitiative);
+    if (initiativeCompare != 0) {
+      return -initiativeCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
   static int ailmentCompareTo(SkillReport foo, SkillReport bar) {
     int psnCompare = foo.psn.compareTo(bar.psn);
     if (psnCompare != 0) {
@@ -1010,6 +1155,24 @@ class SkillReport {
     int dthCompare = foo.dth.compareTo(bar.dth);
     if (dthCompare != 0) {
       return -dthCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int ailmentCleansingCompareTo(SkillReport foo, SkillReport bar) {
+    int countCompare =
+        foo.ailmentCleanses.length.compareTo(bar.ailmentCleanses.length);
+    if (countCompare != 0) {
+      return -countCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int debuffCleansingCompareTo(SkillReport foo, SkillReport bar) {
+    int countCompare =
+        foo.debuffCleanses.length.compareTo(bar.debuffCleanses.length);
+    if (countCompare != 0) {
+      return -countCompare;
     }
     return _commonCompareTo(foo, bar);
   }
