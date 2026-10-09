@@ -761,6 +761,54 @@ class SkillReport {
       par.duration += augment.parDuration;
       par.chance += augment.parChance;
     }
+    if (augment is PoisonCleanserAugment) {
+      didAugment = true;
+      ailmentCleanses.add('PSN');
+    }
+    if (augment is ParalysisCleanserAugment) {
+      didAugment = true;
+      ailmentCleanses.add('PAR');
+    }
+    if (augment is HeavyCleanserAugment) {
+      didAugment = true;
+      ailmentCleanses.add('HVY');
+    }
+    if (augment is SilenceCleanserAugment) {
+      didAugment = true;
+      ailmentCleanses.add('SIL');
+    }
+    if (augment is TerrorCleanserAugment) {
+      didAugment = true;
+      ailmentCleanses.add('TRR');
+    }
+    if (augment is AttackDebuffCleanserAugment) {
+      didAugment = true;
+      debuffCleanses.add('ATK');
+    }
+    if (augment is DefenseDebuffCleanserAugment) {
+      didAugment = true;
+      debuffCleanses.add('DEF');
+    }
+    if (augment is MagicDebuffCleanserAugment) {
+      didAugment = true;
+      debuffCleanses.add('MAG');
+    }
+    if (augment is MindDebuffCleanserAugment) {
+      didAugment = true;
+      debuffCleanses.add('MND');
+    }
+    if (augment is SpeedDebuffCleanserAugment) {
+      didAugment = true;
+      debuffCleanses.add('SPD');
+    }
+    if (augment is AccuracyDebuffCleanserAugment) {
+      didAugment = true;
+      debuffCleanses.add('ACC');
+    }
+    if (augment is EvasionDebuffCleanserAugment) {
+      didAugment = true;
+      debuffCleanses.add('EVA');
+    }
     if (augment is DamageDealtBuffAugment) {
       didAugment = true;
       damageIncreasedBuff.percent += augment.dmgDealtBuff;

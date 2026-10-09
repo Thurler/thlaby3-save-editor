@@ -306,6 +306,51 @@ mixin ShockMultiplierAugment on SkillAugment {
   double get shkChanceMult;
 }
 
+/// A mixin for augments that add a poison cleansing effect to a skill
+mixin PoisonCleanserAugment on SkillAugment implements PoisonCleanser {}
+
+/// A mixin for augments that add a paralysis cleansing effect to a skill
+mixin ParalysisCleanserAugment on SkillAugment implements ParalysisCleanser {}
+
+/// A mixin for augments that add a heavy cleansing effect to a skill
+mixin HeavyCleanserAugment on SkillAugment implements HeavyCleanser {}
+
+/// A mixin for augments that add a silence cleansing effect to a skill
+mixin SilenceCleanserAugment on SkillAugment implements SilenceCleanser {}
+
+/// A mixin for augments that add a terror cleansing effect to a skill
+mixin TerrorCleanserAugment on SkillAugment implements TerrorCleanser {}
+
+/// A mixin for augments that add an attack debuff cleansing effect to a skill
+mixin AttackDebuffCleanserAugment on SkillAugment
+    implements AttackDebuffCleanser {}
+
+/// A mixin for augments that add a defense debuff cleansing effect to a skill
+mixin DefenseDebuffCleanserAugment on SkillAugment
+    implements DefenseDebuffCleanser {}
+
+/// A mixin for augments that add a magic debuff cleansing effect to a skill
+mixin MagicDebuffCleanserAugment on SkillAugment
+    implements MagicDebuffCleanser {}
+
+/// A mixin for augments that add a mind debuff cleansing effect to a skill
+mixin MindDebuffCleanserAugment on SkillAugment implements MindDebuffCleanser {}
+
+/// A mixin for augments that add a speed debuff cleansing effect to a skill
+mixin SpeedDebuffCleanserAugment on SkillAugment
+    implements SpeedDebuffCleanser {}
+
+/// A mixin for augments that add an accuracy debuff cleansing effect to a skill
+mixin AccuracyDebuffCleanserAugment on SkillAugment
+    implements AccuracyDebuffCleanser {}
+
+/// A mixin for augments that add an evasion debuff cleansing effect to a skill
+mixin EvasionDebuffCleanserAugment on SkillAugment
+    implements EvasionDebuffCleanser {}
+
+/// A mixin for augments that add an all debuff cleansing effect to a skill
+mixin AllDebuffCleanserAugment on SkillAugment implements AllDebuffCleanser {}
+
 /// A mixin for augments that change a element multiplier enhancer's
 /// multiplicand
 mixin ElementMultiplierAugment on SkillAugment
