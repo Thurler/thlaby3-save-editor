@@ -183,7 +183,12 @@ class _EagerSupportCleanse
 
 class _EagerSupportMentalCare
     with UniqueSkill, SkillAugmentSkill
-    implements SpellNaturalAugmentChainSkill, ConditionedEffect {
+    implements
+        SpellNaturalAugmentChainSkill,
+        ConditionedEffect,
+        TerrorCleanserAugment,
+        SilenceCleanserAugment,
+        AllDebuffCleanserAugment {
   const _EagerSupportMentalCare();
 
   @override

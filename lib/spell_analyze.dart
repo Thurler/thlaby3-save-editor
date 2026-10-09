@@ -68,12 +68,14 @@ void main() {
     char.where((SkillReport report) => report.cleansesAilment).toList(),
     SkillReport.ailmentCleansingCompareTo,
     (SkillReport report) => report.toAilmentCleansingReport(),
+    printReportsWithIdenticalEffects: true,
   );
   printReports(
     'Debuff Cleanse Report',
     char.where((SkillReport report) => report.cleansesDebuff).toList(),
     SkillReport.debuffCleansingCompareTo,
     (SkillReport report) => report.toDebuffCleansingReport(),
+    printReportsWithIdenticalEffects: true,
   );
   printReports(
     'Damage Increase Report',
@@ -173,13 +175,18 @@ void printReports(
   String reportHeader,
   List<SkillReport> reports,
   int Function(SkillReport, SkillReport) sortFunction,
-  String Function(SkillReport) reportToString,
-) {
+  String Function(SkillReport) reportToString, {
+  bool printReportsWithIdenticalEffects = false,
+}) {
   print('=== $reportHeader ===');
   reports.sort(sortFunction);
   SkillReport? previous;
   for (SkillReport report in reports) {
-    if (previous == null || sortFunction(report, previous) != 0) {
+    if (
+      previous == null ||
+      sortFunction(report, previous) != 0 ||
+      printReportsWithIdenticalEffects
+    ) {
       print(reportToString(report));
       previous = report;
     }
@@ -634,6 +641,12 @@ class SkillReport {
     SkillReport newReport = clone();
     if (
       augment is SkillAugmentChainSkill &&
+      augments.contains(augment.baseAugment)
+    ) {
+      return null;
+    }
+    if (
+      augment is SpellNaturalAugmentChainSkill &&
       augments.contains(augment.baseAugment)
     ) {
       return null;
