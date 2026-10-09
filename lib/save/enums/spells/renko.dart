@@ -168,9 +168,9 @@ class _EagerSupport
 class _EagerSupportCleanse
     implements
         NaturalAugment,
-        TerrorCleanser,
-        SilenceCleanser,
-        AllDebuffCleanser {
+        TerrorCleanserAugment,
+        SilenceCleanserAugment,
+        AllDebuffCleanserAugment {
   const _EagerSupportCleanse();
 
   @override

@@ -349,7 +349,16 @@ mixin EvasionDebuffCleanserAugment on SkillAugment
     implements EvasionDebuffCleanser {}
 
 /// A mixin for augments that add an all debuff cleansing effect to a skill
-mixin AllDebuffCleanserAugment on SkillAugment implements AllDebuffCleanser {}
+mixin AllDebuffCleanserAugment on SkillAugment
+    implements
+        AttackDebuffCleanserAugment,
+        DefenseDebuffCleanserAugment,
+        MagicDebuffCleanserAugment,
+        MindDebuffCleanserAugment,
+        SpeedDebuffCleanserAugment,
+        AccuracyDebuffCleanserAugment,
+        EvasionDebuffCleanserAugment,
+        AllDebuffCleanser {}
 
 /// A mixin for augments that change a element multiplier enhancer's
 /// multiplicand
