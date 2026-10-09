@@ -959,10 +959,15 @@ class SkillReport {
 
   String _augmentsToString() => augments.isEmpty
     ? ''
-    : '\n    - ${augments.map((SkillAugment a) => a.description).join(', ')}';
+    : '\n  - AUGMENTS:\n${augments.map(
+        (SkillAugment a) => '    - ${a.description}',
+      ).toSet().join('\n')}';
 
-  String _requirementsToString() =>
-      requirements.isEmpty ? '' : '\n    - ${requirements.join(', ')}';
+  String _requirementsToString() => requirements.isEmpty
+    ? ''
+    : '\n  - REQUIREMENTS / SIDE EFFECTS:\n${requirements.map(
+        (String requirement) => '    - $requirement',
+      ).toSet().join('\n')}';
 
   String _commonReport(ReportEffectRange? rangeOverride) =>
       'Dly: $delay | Acc: $accModifier | Cd: $cooldown | '
