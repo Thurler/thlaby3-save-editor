@@ -68,14 +68,12 @@ void main() {
     char.where((SkillReport report) => report.cleansesAilment).toList(),
     SkillReport.ailmentCleansingCompareTo,
     (SkillReport report) => report.toAilmentCleansingReport(),
-    printReportsWithIdenticalEffects: true,
   );
   printReports(
     'Debuff Cleanse Report',
     char.where((SkillReport report) => report.cleansesDebuff).toList(),
     SkillReport.debuffCleansingCompareTo,
     (SkillReport report) => report.toDebuffCleansingReport(),
-    printReportsWithIdenticalEffects: true,
   );
   printReports(
     'Damage Increase Report',
@@ -301,8 +299,10 @@ class SkillReport {
   List<SkillAugment> baseAugments;
   List<SkillAugment> augments;
   List<String> requirements;
+  double probabilityGeneral;
 
   // Damage attributes
+  double probabilityDamage;
   double multiplierAmplify;
   double multiplier;
   double defGuard;
@@ -315,15 +315,18 @@ class SkillReport {
   double hpPercentDamage;
 
   // Heal attributes
+  double probabilityHeal;
   double percentDrain;
   PercentDuration hpRegen;
   double percentHeal;
 
   // MP heal attributes
+  double probabilityMpHeal;
   double percentMpHeal;
   int flatMpHeal;
 
   // Buff attributes
+  double probabilityBuff;
   int atkBuff;
   int defBuff;
   int magBuff;
@@ -333,6 +336,7 @@ class SkillReport {
   int evaBuff;
 
   // Permanent Buff attributes
+  double probabilityPermBuff;
   int permAtkBuff;
   int permDefBuff;
   int permMagBuff;
@@ -342,11 +346,13 @@ class SkillReport {
   int permEvaBuff;
 
   // ATB increase attributes
+  double probabilityAtbIncrease;
   int atbIncrease;
   int atbInitiative;
   ReportEffectRange? customRangeAtbInitiative;
 
   // Ailment attributes
+  double probabilityAilment;
   AilmentData psn;
   AilmentData par;
   AilmentData hvy;
@@ -356,20 +362,36 @@ class SkillReport {
   double dth;
 
   // Ailment cleanses
+  double probabilityAilmentCleanse;
   List<String> ailmentCleanses;
 
   // Debuff cleanses
+  double probabilityDebuffCleanse;
   List<String> debuffCleanses;
 
   // Damage increase
+  double probabilityDmgIncrease;
   ReportEffectRange? customRangeDmgIncrease;
   PercentDuration damageIncreasedBuff;
 
   // Damage reduction
+  double probabilityDmgReduction;
   ReportEffectRange? customRangeDmgReduction;
   PercentDuration damageReceivedBuff;
 
   SkillReport({
+    required this.probabilityGeneral,
+    required this.probabilityDamage,
+    required this.probabilityHeal,
+    required this.probabilityMpHeal,
+    required this.probabilityBuff,
+    required this.probabilityPermBuff,
+    required this.probabilityAtbIncrease,
+    required this.probabilityAilment,
+    required this.probabilityAilmentCleanse,
+    required this.probabilityDebuffCleanse,
+    required this.probabilityDmgIncrease,
+    required this.probabilityDmgReduction,
     required this.baseSkill,
     required this.mpCost,
     required this.delay,
@@ -429,6 +451,18 @@ class SkillReport {
   });
 
   SkillReport.fromSkill(UniqueSkill skill) :
+    probabilityGeneral = 100,
+    probabilityDamage = 100,
+    probabilityHeal = 100,
+    probabilityMpHeal = 100,
+    probabilityBuff = 100,
+    probabilityPermBuff = 100,
+    probabilityAtbIncrease = 100,
+    probabilityAilment = 100,
+    probabilityAilmentCleanse = 100,
+    probabilityDebuffCleanse = 100,
+    probabilityDmgIncrease = 100,
+    probabilityDmgReduction = 100,
     baseSkill = skill,
     multiplierAmplify = skill is DamageDealtAmplifyAugment
       ? (skill as DamageDealtAmplifyAugment).dmgDealtAmplification
@@ -579,6 +613,18 @@ class SkillReport {
       : PercentDuration.zero();
 
   SkillReport clone() => SkillReport(
+    probabilityGeneral: probabilityGeneral,
+    probabilityDamage: probabilityDamage,
+    probabilityHeal: probabilityHeal,
+    probabilityMpHeal: probabilityMpHeal,
+    probabilityBuff: probabilityBuff,
+    probabilityPermBuff: probabilityPermBuff,
+    probabilityAtbIncrease: probabilityAtbIncrease,
+    probabilityAilment: probabilityAilment,
+    probabilityAilmentCleanse: probabilityAilmentCleanse,
+    probabilityDebuffCleanse: probabilityDebuffCleanse,
+    probabilityDmgIncrease: probabilityDmgIncrease,
+    probabilityDmgReduction: probabilityDmgReduction,
     baseSkill: baseSkill,
     multiplierAmplify: multiplierAmplify,
     mpCost: mpCost,
@@ -671,31 +717,40 @@ class SkillReport {
     return newReport;
   }
 
-  bool applyAugment(SkillAugment augment) {
+  bool applyAugment(SkillAugment augment, double probability) {
     bool didAugment = false;
-    if (augment is DelayAugment) {
+    // General augments
+    if (augment is DelayAugment || augment is CooldownAugment) {
       didAugment = true;
+      probabilityGeneral *= probability / 100;
+    }
+    if (augment is DelayAugment) {
       delay += augment.delay;
     }
     if (augment is CooldownAugment) {
-      didAugment = true;
       cooldown += augment.cooldown;
     }
-    if (augment is DamageDealtAmplifyAugment) {
+    // Damage augments
+    if (
+      augment is DamageDealtAmplifyAugment ||
+      augment is MultiplierAugment ||
+      augment is GuardAugment ||
+      augment is PowAugment
+    ) {
       didAugment = true;
+      probabilityDamage *= probability / 100;
+    }
+    if (augment is DamageDealtAmplifyAugment) {
       multiplierAmplify = augment.dmgDealtAmplification;
     }
     if (augment is MultiplierAugment) {
-      didAugment = true;
       multiplier += augment.multiplier;
     }
     if (augment is GuardAugment) {
-      didAugment = true;
       defGuard += augment.defGuard;
       mndGuard += augment.mndGuard;
     }
     if (augment is PowAugment) {
-      didAugment = true;
       if (atkFactor > 0) {
         atkFactor += augment.pow;
       }
@@ -712,145 +767,185 @@ class SkillReport {
         spdFactor += augment.pow;
       }
     }
-    if (augment is HpDrainAugment) {
+    // Heal augments
+    if (
+      augment is HpDrainAugment ||
+      augment is HpRegenBuffAugment ||
+      augment is PercentHealAugment
+    ) {
       didAugment = true;
+      probabilityHeal *= probability / 100;
+    }
+    if (augment is HpDrainAugment) {
       percentDrain += augment.hpDrainPercent;
     }
     if (augment is HpRegenBuffAugment) {
-      didAugment = true;
       hpRegen.percent += augment.hpRegen;
       hpRegen.duration += augment.hpRegenDuration;
     }
     if (augment is PercentHealAugment) {
-      didAugment = true;
       percentHeal += augment.healPercent;
     }
+    // MP Heal augments
     if (augment is PercentMpHealAugment) {
       didAugment = true;
       percentMpHeal += augment.mpHealPercent;
+      probabilityMpHeal *= probability / 100;
+    }
+    // Buff augments
+    if (
+      augment is AttackBuffAugment ||
+      augment is DefenseBuffAugment ||
+      augment is MagicBuffAugment ||
+      augment is MindBuffAugment ||
+      augment is SpeedBuffAugment ||
+      augment is AccuracyBuffAugment ||
+      augment is EvasionBuffAugment
+    ) {
+      didAugment = true;
+      probabilityBuff *= probability / 100;
     }
     if (augment is AttackBuffAugment) {
-      didAugment = true;
       atkBuff += augment.atkBuff;
     }
     if (augment is DefenseBuffAugment) {
-      didAugment = true;
       defBuff += augment.defBuff;
     }
     if (augment is MagicBuffAugment) {
-      didAugment = true;
       magBuff += augment.magBuff;
     }
     if (augment is MindBuffAugment) {
-      didAugment = true;
       mndBuff += augment.mndBuff;
     }
     if (augment is SpeedBuffAugment) {
-      didAugment = true;
       spdBuff += augment.spdBuff;
     }
     if (augment is AccuracyBuffAugment) {
-      didAugment = true;
       accBuff += augment.accBuff;
     }
     if (augment is EvasionBuffAugment) {
-      didAugment = true;
       evaBuff += augment.evaBuff;
     }
-    if (augment is PermanentAttackBuffAugment) {
+    // Permanent buff augments
+    if (
+      augment is PermanentAttackBuffAugment ||
+      augment is PermanentDefenseBuffAugment ||
+      augment is PermanentMagicBuffAugment ||
+      augment is PermanentMindBuffAugment ||
+      augment is PermanentSpeedBuffAugment ||
+      augment is PermanentAccuracyBuffAugment ||
+      augment is PermanentEvasionBuffAugment
+    ) {
       didAugment = true;
+      probabilityPermBuff *= probability / 100;
+    }
+    if (augment is PermanentAttackBuffAugment) {
       permAtkBuff += augment.permAtkBuff;
     }
     if (augment is PermanentDefenseBuffAugment) {
-      didAugment = true;
       permDefBuff += augment.permDefBuff;
     }
     if (augment is PermanentMagicBuffAugment) {
-      didAugment = true;
       permMagBuff += augment.permMagBuff;
     }
     if (augment is PermanentMindBuffAugment) {
-      didAugment = true;
       permMndBuff += augment.permMndBuff;
     }
     if (augment is PermanentSpeedBuffAugment) {
-      didAugment = true;
       permSpdBuff += augment.permSpdBuff;
     }
     if (augment is PermanentAccuracyBuffAugment) {
-      didAugment = true;
       permAccBuff += augment.permAccBuff;
     }
     if (augment is PermanentEvasionBuffAugment) {
-      didAugment = true;
       permEvaBuff += augment.permEvaBuff;
     }
+    // ATB increase augments
     if (augment is AtbIncreaseAugment) {
       didAugment = true;
       atbIncrease += augment.atbIncrease;
+      probabilityAtbIncrease *= probability / 100;
     }
+    // Ailment augments
     if (augment is ParalysisAugment) {
       didAugment = true;
       par.duration += augment.parDuration;
       par.chance += augment.parChance;
+      probabilityAilment *= probability / 100;
+    }
+    // Ailment cleanse augments
+    if (
+      augment is PoisonCleanserAugment ||
+      augment is ParalysisCleanserAugment ||
+      augment is HeavyCleanserAugment ||
+      augment is SilenceCleanserAugment ||
+      augment is TerrorCleanserAugment
+    ) {
+      didAugment = true;
+      probabilityAilmentCleanse *= probability / 100;
     }
     if (augment is PoisonCleanserAugment) {
-      didAugment = true;
       ailmentCleanses.add('PSN');
     }
     if (augment is ParalysisCleanserAugment) {
-      didAugment = true;
       ailmentCleanses.add('PAR');
     }
     if (augment is HeavyCleanserAugment) {
-      didAugment = true;
       ailmentCleanses.add('HVY');
     }
     if (augment is SilenceCleanserAugment) {
-      didAugment = true;
       ailmentCleanses.add('SIL');
     }
     if (augment is TerrorCleanserAugment) {
-      didAugment = true;
       ailmentCleanses.add('TRR');
     }
-    if (augment is AttackDebuffCleanserAugment) {
+    // Debuff cleanse augments
+    if (
+      augment is AttackDebuffCleanserAugment ||
+      augment is DefenseDebuffCleanserAugment ||
+      augment is MagicDebuffCleanserAugment ||
+      augment is MindDebuffCleanserAugment ||
+      augment is SpeedDebuffCleanserAugment ||
+      augment is AccuracyDebuffCleanserAugment ||
+      augment is EvasionDebuffCleanserAugment
+    ) {
       didAugment = true;
+      probabilityDebuffCleanse *= probability / 100;
+    }
+    if (augment is AttackDebuffCleanserAugment) {
       debuffCleanses.add('ATK');
     }
     if (augment is DefenseDebuffCleanserAugment) {
-      didAugment = true;
       debuffCleanses.add('DEF');
     }
     if (augment is MagicDebuffCleanserAugment) {
-      didAugment = true;
       debuffCleanses.add('MAG');
     }
     if (augment is MindDebuffCleanserAugment) {
-      didAugment = true;
       debuffCleanses.add('MND');
     }
     if (augment is SpeedDebuffCleanserAugment) {
-      didAugment = true;
       debuffCleanses.add('SPD');
     }
     if (augment is AccuracyDebuffCleanserAugment) {
-      didAugment = true;
       debuffCleanses.add('ACC');
     }
     if (augment is EvasionDebuffCleanserAugment) {
-      didAugment = true;
       debuffCleanses.add('EVA');
     }
+    // Damage dealt augments
     if (augment is DamageDealtBuffAugment) {
       didAugment = true;
       damageIncreasedBuff.percent += augment.dmgDealtBuff;
       damageIncreasedBuff.duration += augment.dmgDealtBuffDuration;
+      probabilityDmgIncrease *= probability / 100;
     }
+    // Damage received augments
     if (augment is DamageReceivedBuffAugment) {
       didAugment = true;
       damageReceivedBuff.percent += augment.dmgReceivedBuff;
       damageReceivedBuff.duration += augment.dmgReceivedBuffDuration;
+      probabilityDmgReduction *= probability / 100;
     }
     return didAugment;
   }
@@ -877,15 +972,26 @@ class SkillReport {
     if (newReport == null) {
       return null;
     }
-    bool didAugment = newReport.applyAugment(augment);
+    double probability = 100;
+    if (augment is ConditionedEffect) {
+      Iterable<RandomNumberRequirement> rngRequirements =
+          (augment as ConditionedEffect).effectRequirements.whereType<
+              RandomNumberRequirement>();
+      for (RandomNumberRequirement rngRequirement in rngRequirements) {
+        probability *= rngRequirement.chance / 100;
+      }
+    }
+    bool didAugment = newReport.applyAugment(augment, probability);
     if (didAugment) {
       newReport.augments.add(augment);
       if (augment is ConditionedEffect) {
-        newReport.requirements.addAll(
-          (augment as ConditionedEffect).effectRequirements.map(
-            (EffectRequirement req) => req.toString(),
-          ),
-        );
+        List<EffectRequirement> requirements =
+            (augment as ConditionedEffect).effectRequirements;
+        for (EffectRequirement requirement in requirements) {
+          if (requirement is! RandomNumberRequirement) {
+            newReport.requirements.add(requirement.toString());
+          }
+        }
       }
       if (augment is CustomAugmentRange) {
         ReportEffectRange newRange =
@@ -990,6 +1096,9 @@ class SkillReport {
   String _percentToString(double percent) =>
       percent > 0 ? '${percent.toStringAsFixed(1)}%' : '--';
 
+  String _probabilityToString(double probability) =>
+      probability < 100 ? ' (${_percentToString(probability)})' : '';
+
   String _augmentsToString() => augments.isEmpty
     ? ''
     : '\n  - AUGMENTS:\n${augments.map(
@@ -1002,30 +1111,34 @@ class SkillReport {
         (String requirement) => '    - $requirement',
       ).toSet().join('\n')}';
 
-  String _commonReport(ReportEffectRange? rangeOverride) =>
+  String _commonReport(
+    double probability, {
+    ReportEffectRange? rangeOverride,
+  }) =>
       'Dly: $delay | Acc: $accModifier | Cd: $cooldown | '
       'MP: $mpCost | T: ${turnCount?.toString().padLeft(2, '0') ?? '--'} | '
       '${_elementsToString()} | '
       '${(rangeOverride ?? effectRange).name.upperCaseFirstChar()} | '
-      '${baseSkill.prettyName}';
-  //'${baseSkill.prettyName}'
+      '${baseSkill.prettyName}'
+      '${_probabilityToString(probability)}';
+  //'${_probabilityToString(probability)}'
   //'${_augmentsToString()}'
   //'${_requirementsToString()}';
 
   String toDamageReport() => 'Pow: ${power.toStringAsFixed(2)} | '
       'Prc: ${pierce.toStringAsFixed(2)} | '
-      '${_commonReport(null)}';
+      '${_commonReport(probabilityGeneral * probabilityDamage / 100)}';
 
   String toHealingReport() =>
       'Pow: ${power < 0 ? (-power).toStringAsFixed(2) : '--'} | '
       'Fix: ${_percentToString(percentHeal)} | '
       'Rgn: $hpRegen | '
       'Drn: ${_percentToString(percentDrain)} | '
-      '${_commonReport(null)}';
+      '${_commonReport(probabilityGeneral * probabilityHeal / 100)}';
 
   String toMPHealingReport() => 'Pct: ${_percentToString(percentMpHeal)} | '
       'Flt: $flatMpHeal | '
-      '${_commonReport(null)}';
+      '${_commonReport(probabilityGeneral * probabilityMpHeal / 100)}';
 
   String toBuffReport() => 'ATK: ${atkBuff > 0 ? atkBuff : '--'} | '
       'DEF: ${defBuff > 0 ? defBuff : '--'} | '
@@ -1034,7 +1147,7 @@ class SkillReport {
       'SPD: ${spdBuff > 0 ? spdBuff : '--'} | '
       'ACC: ${accBuff > 0 ? accBuff : '--'} | '
       'EVA: ${evaBuff > 0 ? evaBuff : '--'} | '
-      '${_commonReport(null)}';
+      '${_commonReport(probabilityGeneral * probabilityBuff / 100)}';
 
   String toPermanentBuffReport() =>
       'ATK: ${permAtkBuff > 0 ? permAtkBuff : '--'} | '
@@ -1044,28 +1157,37 @@ class SkillReport {
       'SPD: ${permSpdBuff > 0 ? permSpdBuff : '--'} | '
       'ACC: ${permAccBuff > 0 ? permAccBuff : '--'} | '
       'EVA: ${permEvaBuff > 0 ? permEvaBuff : '--'} | '
-      '${_commonReport(null)}';
+      '${_commonReport(probabilityGeneral * probabilityPermBuff / 100)}';
 
   String toAtbIncreaseReport() => 'Inc: $atbIncrease | '
       'Init: $atbInitiative | '
-      '${_commonReport(customRangeAtbInitiative)}';
+      '${_commonReport(
+    probabilityGeneral * probabilityAtbIncrease / 100,
+    rangeOverride: customRangeAtbInitiative,
+  )}';
 
   String toAilmentReport() => 'PSN: $psn | PAR: $par | HVY: $hvy | SIL: $sil | '
       'TRR: $trr | SHK: ${shk > 0 ? shk : '--'} | '
       'DTH: ${dth > 0 ? dth : '--'} | '
-      '${_commonReport(null)}';
+      '${_commonReport(probabilityGeneral * probabilityAilment / 100)}';
 
-  String toAilmentCleansingReport() =>
-      '${ailmentCleanses.join(', ')} | ${_commonReport(null)}';
+  String toAilmentCleansingReport() => '${ailmentCleanses.join(', ')} | '
+      '${_commonReport(probabilityGeneral * probabilityAilmentCleanse / 100)}';
 
-  String toDebuffCleansingReport() =>
-      '${debuffCleanses.join(', ')} | ${_commonReport(null)}';
+  String toDebuffCleansingReport() => '${debuffCleanses.join(', ')} | '
+      '${_commonReport(probabilityGeneral * probabilityDebuffCleanse / 100)}';
 
   String toDamageIncreaseReport() => 'Dmg Increase: $damageIncreasedBuff | '
-      '${_commonReport(customRangeDmgIncrease)}';
+      '${_commonReport(
+    probabilityGeneral * probabilityDmgIncrease / 100,
+    rangeOverride: customRangeDmgIncrease,
+  )}';
 
   String toDamageReductionReport() => 'Dmg Reduction: $damageReceivedBuff | '
-      '${_commonReport(customRangeDmgReduction)}';
+      '${_commonReport(
+    probabilityGeneral * probabilityDmgReduction / 100,
+    rangeOverride: customRangeDmgReduction,
+  )}';
 
   static int _commonCompareTo(SkillReport foo, SkillReport bar) {
     int nameCompare =
@@ -1090,7 +1212,10 @@ class SkillReport {
       return mpCompare;
     }
     int turnCompare = (foo.turnCount ?? 0).compareTo(bar.turnCount ?? 0);
-    return -turnCompare;
+    if (turnCompare != 0) {
+      return -turnCompare;
+    }
+    return -foo.probabilityGeneral.compareTo(bar.probabilityGeneral);
   }
 
   static int damageCompareTo(SkillReport foo, SkillReport bar) {
@@ -1101,6 +1226,11 @@ class SkillReport {
     int pierceCompare = foo.pierce.compareTo(bar.pierce);
     if (pierceCompare != 0) {
       return -pierceCompare;
+    }
+    int probabilityCompare =
+        foo.probabilityDamage.compareTo(bar.probabilityDamage);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -1122,6 +1252,10 @@ class SkillReport {
     if (drainCompare != 0) {
       return -drainCompare;
     }
+    int probabilityCompare = foo.probabilityHeal.compareTo(bar.probabilityHeal);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
+    }
     return _commonCompareTo(foo, bar);
   }
 
@@ -1133,6 +1267,11 @@ class SkillReport {
     int flatCompare = foo.flatMpHeal.compareTo(bar.flatMpHeal);
     if (flatCompare != 0) {
       return -flatCompare;
+    }
+    int probabilityCompare =
+        foo.probabilityMpHeal.compareTo(bar.probabilityMpHeal);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -1166,6 +1305,10 @@ class SkillReport {
     if (evaCompare != 0) {
       return -evaCompare;
     }
+    int probabilityCompare = foo.probabilityBuff.compareTo(bar.probabilityBuff);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
+    }
     return _commonCompareTo(foo, bar);
   }
 
@@ -1198,6 +1341,11 @@ class SkillReport {
     if (evaCompare != 0) {
       return -evaCompare;
     }
+    int probabilityCompare =
+        foo.probabilityPermBuff.compareTo(bar.probabilityPermBuff);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
+    }
     return _commonCompareTo(foo, bar);
   }
 
@@ -1209,6 +1357,11 @@ class SkillReport {
     int initiativeCompare = foo.atbInitiative.compareTo(bar.atbInitiative);
     if (initiativeCompare != 0) {
       return -initiativeCompare;
+    }
+    int probabilityCompare =
+        foo.probabilityAtbIncrease.compareTo(bar.probabilityAtbIncrease);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -1242,6 +1395,11 @@ class SkillReport {
     if (dthCompare != 0) {
       return -dthCompare;
     }
+    int probabilityCompare =
+        foo.probabilityAilment.compareTo(bar.probabilityAilment);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
+    }
     return _commonCompareTo(foo, bar);
   }
 
@@ -1250,6 +1408,11 @@ class SkillReport {
         foo.ailmentCleanses.length.compareTo(bar.ailmentCleanses.length);
     if (countCompare != 0) {
       return -countCompare;
+    }
+    int probabilityCompare =
+        foo.probabilityAilmentCleanse.compareTo(bar.probabilityAilmentCleanse);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -1260,14 +1423,29 @@ class SkillReport {
     if (countCompare != 0) {
       return -countCompare;
     }
+    int probabilityCompare =
+        foo.probabilityDebuffCleanse.compareTo(bar.probabilityDebuffCleanse);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
+    }
     return _commonCompareTo(foo, bar);
   }
 
   static int damageIncreaseCompareTo(SkillReport foo, SkillReport bar) {
+    int probabilityCompare =
+        foo.probabilityDmgIncrease.compareTo(bar.probabilityDmgIncrease);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
+    }
     return -foo.damageIncreasedBuff.compareTo(bar.damageIncreasedBuff);
   }
 
   static int damageReductionCompareTo(SkillReport foo, SkillReport bar) {
+    int probabilityCompare =
+        foo.probabilityDmgReduction.compareTo(bar.probabilityDmgReduction);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
+    }
     return -foo.damageReceivedBuff.compareTo(bar.damageReceivedBuff);
   }
 }
