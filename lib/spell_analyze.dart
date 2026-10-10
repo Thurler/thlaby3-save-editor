@@ -1437,7 +1437,12 @@ class SkillReport {
     if (probabilityCompare != 0) {
       return -probabilityCompare;
     }
-    return -foo.damageIncreasedBuff.compareTo(bar.damageIncreasedBuff);
+    int damageCompare =
+        foo.damageIncreasedBuff.compareTo(bar.damageIncreasedBuff);
+    if (damageCompare != 0) {
+      return -damageCompare;
+    }
+    return _commonCompareTo(foo, bar);
   }
 
   static int damageReductionCompareTo(SkillReport foo, SkillReport bar) {
@@ -1446,6 +1451,11 @@ class SkillReport {
     if (probabilityCompare != 0) {
       return -probabilityCompare;
     }
-    return -foo.damageReceivedBuff.compareTo(bar.damageReceivedBuff);
+    int damageCompare =
+        foo.damageReceivedBuff.compareTo(bar.damageReceivedBuff);
+    if (damageCompare != 0) {
+      return -damageCompare;
+    }
+    return _commonCompareTo(foo, bar);
   }
 }
