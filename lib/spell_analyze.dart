@@ -14,10 +14,16 @@ import 'package:thlaby3_save_editor/save/enums/skills/race.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/turn_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
+
+typedef CondtionalDamageIncrease = ({
+  double increase,
+  bool Function(SkillReport) conditionCheck,
+});
 
 void main() {
   Iterable<SkillReport> char = makeReports(Character.renko);
@@ -87,6 +93,18 @@ void main() {
     SkillReport.damageReductionCompareTo,
     (SkillReport report) => report.toDamageReductionReport(),
   );
+  printReports(
+    'Stat Increase Report',
+    char.where((SkillReport report) => report.increasesStats).toList(),
+    SkillReport.statIncreaseCompareTo,
+    (SkillReport report) => report.toStatIncreaseReport(),
+  );
+  printReports(
+    'Resistance Increase Report',
+    char.where((SkillReport report) => report.increasesResistances).toList(),
+    SkillReport.resistanceIncreaseCompareTo,
+    (SkillReport report) => report.toResistanceIncreaseReport(),
+  );
 }
 
 Iterable<SkillReport> makeReports(Character character) {
@@ -105,11 +123,28 @@ Iterable<SkillReport> makeReports(Character character) {
   Map<UniqueSkill, List<SkillReport>> reportsBySkill =
       <UniqueSkill, List<SkillReport>>{};
   Map<String, double> damageIncreases = <String, double>{};
+  Map<String, CondtionalDamageIncrease> conditionalDamageIncreases =
+      <String, CondtionalDamageIncrease>{};
   for (UniqueSkill skill in baseSkills) {
     reportsBySkill[skill] = <SkillReport>[SkillReport.fromSkill(skill)];
     if (skill is DamageDealtBuffer) {
       damageIncreases[skill.prettyName] =
           (skill as DamageDealtBuffer).dmgDealtBuff;
+    }
+    if (skill is ElementMultiplierEnhancer) {
+      ElementMultiplierEnhancer elementSkill =
+          skill as ElementMultiplierEnhancer;
+      conditionalDamageIncreases[skill.prettyName] = (
+        increase: 100 * (elementSkill.multiplierIncrease - 1),
+        conditionCheck: (SkillReport report) {
+          if (report.baseSkill is! DamageSpell) {
+            return false;
+          }
+          return report.elements.any(
+            (Element element) => elementSkill.elements.contains(element),
+          );
+        },
+      );
     }
   }
   for (SkillAugment skill in augments) {
@@ -124,6 +159,23 @@ Iterable<SkillReport> makeReports(Character character) {
               report.augmentForDamageDealt(entry.value, entry.key),
         ).nonNulls,
       );
+    }
+    reportList.addAll(augmentedReports);
+  }
+  for (List<SkillReport> reportList in reportsBySkill.values) {
+    List<SkillReport> augmentedReports = <SkillReport>[];
+    for (MapEntry<String, CondtionalDamageIncrease> entry
+        in conditionalDamageIncreases.entries) {
+      for (SkillReport report in reportList) {
+        if (!entry.value.conditionCheck(report)) {
+          continue;
+        }
+        SkillReport? newReport =
+            report.augmentForDamageDealt(entry.value.increase, entry.key);
+        if (newReport != null) {
+          augmentedReports.add(newReport);
+        }
+      }
     }
     reportList.addAll(augmentedReports);
   }
@@ -195,23 +247,39 @@ void printReports(
 class PercentDuration implements Comparable<PercentDuration> {
   double percent;
   int duration;
+  bool isContinuous;
 
-  PercentDuration({required this.duration, required this.percent});
+  PercentDuration({
+    required this.duration,
+    required this.percent,
+    this.isContinuous = false,
+  });
 
-  PercentDuration clone() =>
-      PercentDuration(duration: duration, percent: percent);
+  PercentDuration.continuous(this.percent) : isContinuous = true, duration = -1;
 
-  PercentDuration.zero() : duration = 0, percent = 0;
+  PercentDuration clone() => PercentDuration(
+    duration: duration,
+    percent: percent,
+    isContinuous: isContinuous,
+  );
+
+  PercentDuration.zero() : duration = 0, percent = 0, isContinuous = false;
 
   @override
-  String toString() =>
-      percent > 0 ? '${percent.toStringAsFixed(1)}% ($duration)' : '--';
+  String toString() => percent > 0
+    ? '${percent.toStringAsFixed(1)}% (${isContinuous ? 'Inf' : duration})'
+    : '--';
 
   @override
   int compareTo(PercentDuration other) {
     int percentCompare = percent.compareTo(other.percent);
     if (percentCompare != 0) {
       return percentCompare;
+    }
+    if (isContinuous && !other.isContinuous) {
+      return -1;
+    } else if (!isContinuous && other.isContinuous) {
+      return 1;
     }
     return duration.compareTo(other.duration);
   }
@@ -379,6 +447,27 @@ class SkillReport {
   ReportEffectRange? customRangeDmgReduction;
   PercentDuration damageReceivedBuff;
 
+  // Stat increase
+  double probabilityStatIncrease;
+  int atkIncrease;
+  int defIncrease;
+  int magIncrease;
+  int mndIncrease;
+  int spdIncrease;
+  int accIncrease;
+  int evaIncrease;
+
+  // Resistance increase
+  double probabilityResIncrease;
+  int psnIncrease;
+  int parIncrease;
+  int hvyIncrease;
+  int shkIncrease;
+  int trrIncrease;
+  int silIncrease;
+  int dthIncrease;
+  int dbfIncrease;
+
   SkillReport({
     required this.probabilityGeneral,
     required this.probabilityDamage,
@@ -392,6 +481,8 @@ class SkillReport {
     required this.probabilityDebuffCleanse,
     required this.probabilityDmgIncrease,
     required this.probabilityDmgReduction,
+    required this.probabilityStatIncrease,
+    required this.probabilityResIncrease,
     required this.baseSkill,
     required this.mpCost,
     required this.delay,
@@ -444,6 +535,21 @@ class SkillReport {
     required this.damageIncreasedBuff,
     required this.damageReceivedBuff,
     required this.multiplierAmplify,
+    required this.atkIncrease,
+    required this.defIncrease,
+    required this.magIncrease,
+    required this.mndIncrease,
+    required this.spdIncrease,
+    required this.accIncrease,
+    required this.evaIncrease,
+    required this.psnIncrease,
+    required this.parIncrease,
+    required this.hvyIncrease,
+    required this.shkIncrease,
+    required this.trrIncrease,
+    required this.silIncrease,
+    required this.dthIncrease,
+    required this.dbfIncrease,
     this.customRangeAtbInitiative,
     this.customRangeDmgIncrease,
     this.customRangeDmgReduction,
@@ -463,6 +569,8 @@ class SkillReport {
     probabilityDebuffCleanse = 100,
     probabilityDmgIncrease = 100,
     probabilityDmgReduction = 100,
+    probabilityStatIncrease = 100,
+    probabilityResIncrease = 100,
     baseSkill = skill,
     multiplierAmplify = skill is DamageDealtAmplifyAugment
       ? (skill as DamageDealtAmplifyAugment).dmgDealtAmplification
@@ -605,12 +713,55 @@ class SkillReport {
           duration: (skill as DamageDealtBuffer).dmgDealtBuffDuration,
         )
       : PercentDuration.zero(),
-    damageReceivedBuff = skill is DamageReceivedBuffer
-      ? PercentDuration(
+    damageReceivedBuff = switch (skill) {
+      DamageReceivedBuffer() => PercentDuration(
           percent: (skill as DamageReceivedBuffer).dmgReceivedBuff,
           duration: (skill as DamageReceivedBuffer).dmgReceivedBuffDuration,
-        )
-      : PercentDuration.zero();
+        ),
+      PercentDamageReducer() => PercentDuration.continuous(
+          (skill as PercentDamageReducer).dmgReducedPercent,
+        ),
+      _ => PercentDuration.zero(),
+    },
+    atkIncrease =
+        skill is AttackIncreaser ? (skill as AttackIncreaser).atkIncrease : 0,
+    defIncrease =
+        skill is DefenseIncreaser ? (skill as DefenseIncreaser).defIncrease : 0,
+    magIncrease =
+        skill is MagicIncreaser ? (skill as MagicIncreaser).magIncrease : 0,
+    mndIncrease =
+        skill is MindIncreaser ? (skill as MindIncreaser).mndIncrease : 0,
+    spdIncrease =
+        skill is SpeedIncreaser ? (skill as SpeedIncreaser).spdIncrease : 0,
+    accIncrease = skill is AccuracyIncreaser
+      ? (skill as AccuracyIncreaser).accIncrease
+      : 0,
+    evaIncrease =
+        skill is EvasionIncreaser ? (skill as EvasionIncreaser).evaIncrease : 0,
+    psnIncrease = skill is PoisonResIncreaser
+      ? (skill as PoisonResIncreaser).psnIncrease
+      : 0,
+    parIncrease = skill is ParalysisResIncreaser
+      ? (skill as ParalysisResIncreaser).parIncrease
+      : 0,
+    hvyIncrease = skill is HeavyResIncreaser
+      ? (skill as HeavyResIncreaser).hvyIncrease
+      : 0,
+    shkIncrease = skill is ShockResIncreaser
+      ? (skill as ShockResIncreaser).shkIncrease
+      : 0,
+    trrIncrease = skill is TerrorResIncreaser
+      ? (skill as TerrorResIncreaser).trrIncrease
+      : 0,
+    silIncrease = skill is SilenceResIncreaser
+      ? (skill as SilenceResIncreaser).silIncrease
+      : 0,
+    dthIncrease = skill is DeathResIncreaser
+      ? (skill as DeathResIncreaser).dthIncrease
+      : 0,
+    dbfIncrease = skill is DebuffResIncreaser
+      ? (skill as DebuffResIncreaser).dbfIncrease
+      : 0;
 
   SkillReport clone() => SkillReport(
     probabilityGeneral: probabilityGeneral,
@@ -625,6 +776,8 @@ class SkillReport {
     probabilityDebuffCleanse: probabilityDebuffCleanse,
     probabilityDmgIncrease: probabilityDmgIncrease,
     probabilityDmgReduction: probabilityDmgReduction,
+    probabilityStatIncrease: probabilityStatIncrease,
+    probabilityResIncrease: probabilityResIncrease,
     baseSkill: baseSkill,
     multiplierAmplify: multiplierAmplify,
     mpCost: mpCost,
@@ -681,6 +834,21 @@ class SkillReport {
     augments: augments.toList(),
     requirements: requirements.toList(),
     turnCount: turnCount,
+    atkIncrease: atkIncrease,
+    defIncrease: defIncrease,
+    magIncrease: magIncrease,
+    mndIncrease: mndIncrease,
+    spdIncrease: spdIncrease,
+    accIncrease: accIncrease,
+    evaIncrease: evaIncrease,
+    psnIncrease: psnIncrease,
+    parIncrease: parIncrease,
+    hvyIncrease: hvyIncrease,
+    shkIncrease: shkIncrease,
+    trrIncrease: trrIncrease,
+    silIncrease: silIncrease,
+    dthIncrease: dthIncrease,
+    dbfIncrease: dbfIncrease,
   );
 
   SkillReport? _validateAugment(SkillAugment augment) {
@@ -941,11 +1109,91 @@ class SkillReport {
       probabilityDmgIncrease *= probability / 100;
     }
     // Damage received augments
-    if (augment is DamageReceivedBuffAugment) {
+    if (
+      augment is DamageReceivedBuffAugment ||
+      augment is PercentDamageReduceAugment
+    ) {
       didAugment = true;
+      probabilityDmgReduction *= probability / 100;
+    }
+    if (augment is DamageReceivedBuffAugment) {
       damageReceivedBuff.percent += augment.dmgReceivedBuff;
       damageReceivedBuff.duration += augment.dmgReceivedBuffDuration;
-      probabilityDmgReduction *= probability / 100;
+    }
+    if (augment is PercentDamageReduceAugment) {
+      damageReceivedBuff.percent += augment.dmgReducedPercent;
+    }
+    // Stat increase augments
+    if (
+      augment is AttackIncreaseAugment ||
+      augment is DefenseIncreaseAugment ||
+      augment is MagicIncreaseAugment ||
+      augment is MindIncreaseAugment ||
+      augment is SpeedIncreaseAugment ||
+      augment is AccuracyIncreaseAugment ||
+      augment is EvasionIncreaseAugment
+    ) {
+      didAugment = true;
+      probabilityStatIncrease *= probability / 100;
+    }
+    if (augment is AttackIncreaseAugment) {
+      atkIncrease += augment.atkIncrease;
+    }
+    if (augment is DefenseIncreaseAugment) {
+      defIncrease += augment.defIncrease;
+    }
+    if (augment is MagicIncreaseAugment) {
+      magIncrease += augment.magIncrease;
+    }
+    if (augment is MindIncreaseAugment) {
+      mndIncrease += augment.mndIncrease;
+    }
+    if (augment is SpeedIncreaseAugment) {
+      spdIncrease += augment.spdIncrease;
+    }
+    if (augment is AccuracyIncreaseAugment) {
+      accIncrease += augment.accIncrease;
+    }
+    if (augment is EvasionIncreaseAugment) {
+      evaIncrease += augment.evaIncrease;
+    }
+    // Resistance increase augments
+    if (
+      augment is PoisonResIncreaseAugment ||
+      augment is ParalysisResIncreaseAugment ||
+      augment is HeavyResIncreaseAugment ||
+      augment is ShockResIncreaseAugment ||
+      augment is TerrorResIncreaseAugment ||
+      augment is SilenceResIncreaseAugment ||
+      augment is DeathResIncreaseAugment ||
+      augment is DebuffResIncreaseAugment
+    ) {
+      didAugment = true;
+      probabilityResIncrease *= probability / 100;
+    }
+    if (augment is PoisonResIncreaseAugment) {
+      psnIncrease += augment.psnIncrease;
+    }
+    if (augment is ParalysisResIncreaseAugment) {
+      parIncrease += augment.parIncrease;
+    }
+    if (augment is HeavyResIncreaseAugment) {
+      hvyIncrease += augment.hvyIncrease;
+    }
+    if (augment is ShockResIncreaseAugment) {
+      shkIncrease += augment.shkIncrease;
+    }
+    if (augment is TerrorResIncreaseAugment) {
+      trrIncrease += augment.trrIncrease;
+    }
+    if (augment is SilenceResIncreaseAugment) {
+      silIncrease += augment.silIncrease;
+    }
+    if (augment is DeathResIncreaseAugment) {
+      dthIncrease += augment.dthIncrease;
+    }
+    if (augment is DebuffResIncreaseAugment) {
+      dbfIncrease += augment.dbfIncrease;
     }
     return didAugment;
   }
@@ -1089,6 +1337,25 @@ class SkillReport {
 
   bool get reducesDamage => damageReceivedBuff.percent > 0;
 
+  bool get increasesStats =>
+      atkIncrease > 0 ||
+      defIncrease > 0 ||
+      magIncrease > 0 ||
+      mndIncrease > 0 ||
+      spdIncrease > 0 ||
+      accIncrease > 0 ||
+      evaIncrease > 0;
+
+  bool get increasesResistances =>
+      psnIncrease > 0 ||
+      parIncrease > 0 ||
+      hvyIncrease > 0 ||
+      shkIncrease > 0 ||
+      trrIncrease > 0 ||
+      silIncrease > 0 ||
+      dthIncrease > 0 ||
+      dbfIncrease > 0;
+
   String _elementsToString() => elements.isEmpty
     ? '---'
     : elements.map((Element el) => el.name.toUpperCase()).join('/');
@@ -1188,6 +1455,27 @@ class SkillReport {
     probabilityGeneral * probabilityDmgReduction / 100,
     rangeOverride: customRangeDmgReduction,
   )}';
+
+  String toStatIncreaseReport() =>
+      'ATK: ${atkIncrease > 0 ? atkIncrease : '--'} | '
+      'DEF: ${defIncrease > 0 ? defIncrease : '--'} | '
+      'MAG: ${magIncrease > 0 ? magIncrease : '--'} | '
+      'MND: ${mndIncrease > 0 ? mndIncrease : '--'} | '
+      'SPD: ${spdIncrease > 0 ? spdIncrease : '--'} | '
+      'ACC: ${accIncrease > 0 ? accIncrease : '--'} | '
+      'EVA: ${evaIncrease > 0 ? evaIncrease : '--'} | '
+      '${_commonReport(probabilityGeneral * probabilityStatIncrease / 100)}';
+
+  String toResistanceIncreaseReport() =>
+      'PSN: ${psnIncrease > 0 ? psnIncrease : '--'} | '
+      'PAR: ${parIncrease > 0 ? parIncrease : '--'} | '
+      'HVY: ${hvyIncrease > 0 ? hvyIncrease : '--'} | '
+      'SHK: ${shkIncrease > 0 ? shkIncrease : '--'} | '
+      'TRR: ${trrIncrease > 0 ? trrIncrease : '--'} | '
+      'SIL: ${silIncrease > 0 ? silIncrease : '--'} | '
+      'DTH: ${dthIncrease > 0 ? dthIncrease : '--'} | '
+      'DBF: ${dbfIncrease > 0 ? dbfIncrease : '--'} | '
+      '${_commonReport(probabilityGeneral * probabilityResIncrease / 100)}';
 
   static int _commonCompareTo(SkillReport foo, SkillReport bar) {
     int nameCompare =
@@ -1432,29 +1720,107 @@ class SkillReport {
   }
 
   static int damageIncreaseCompareTo(SkillReport foo, SkillReport bar) {
-    int probabilityCompare =
-        foo.probabilityDmgIncrease.compareTo(bar.probabilityDmgIncrease);
-    if (probabilityCompare != 0) {
-      return -probabilityCompare;
-    }
     int damageCompare =
         foo.damageIncreasedBuff.compareTo(bar.damageIncreasedBuff);
     if (damageCompare != 0) {
       return -damageCompare;
     }
+    int probabilityCompare =
+        foo.probabilityDmgIncrease.compareTo(bar.probabilityDmgIncrease);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
+    }
     return _commonCompareTo(foo, bar);
   }
 
   static int damageReductionCompareTo(SkillReport foo, SkillReport bar) {
+    int damageCompare =
+        foo.damageReceivedBuff.compareTo(bar.damageReceivedBuff);
+    if (damageCompare != 0) {
+      return -damageCompare;
+    }
     int probabilityCompare =
         foo.probabilityDmgReduction.compareTo(bar.probabilityDmgReduction);
     if (probabilityCompare != 0) {
       return -probabilityCompare;
     }
-    int damageCompare =
-        foo.damageReceivedBuff.compareTo(bar.damageReceivedBuff);
-    if (damageCompare != 0) {
-      return -damageCompare;
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int statIncreaseCompareTo(SkillReport foo, SkillReport bar) {
+    int atkCompare = foo.atkIncrease.compareTo(bar.atkIncrease);
+    if (atkCompare != 0) {
+      return -atkCompare;
+    }
+    int defCompare = foo.defIncrease.compareTo(bar.defIncrease);
+    if (defCompare != 0) {
+      return -defCompare;
+    }
+    int magCompare = foo.magIncrease.compareTo(bar.magIncrease);
+    if (magCompare != 0) {
+      return -magCompare;
+    }
+    int mndCompare = foo.mndIncrease.compareTo(bar.mndIncrease);
+    if (mndCompare != 0) {
+      return -mndCompare;
+    }
+    int spdCompare = foo.spdIncrease.compareTo(bar.spdIncrease);
+    if (spdCompare != 0) {
+      return -spdCompare;
+    }
+    int accCompare = foo.accIncrease.compareTo(bar.accIncrease);
+    if (accCompare != 0) {
+      return -accCompare;
+    }
+    int evaCompare = foo.evaIncrease.compareTo(bar.evaIncrease);
+    if (evaCompare != 0) {
+      return -evaCompare;
+    }
+    int probabilityCompare =
+        foo.probabilityStatIncrease.compareTo(bar.probabilityStatIncrease);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int resistanceIncreaseCompareTo(SkillReport foo, SkillReport bar) {
+    int psnCompare = foo.psnIncrease.compareTo(bar.psnIncrease);
+    if (psnCompare != 0) {
+      return -psnCompare;
+    }
+    int parCompare = foo.parIncrease.compareTo(bar.parIncrease);
+    if (parCompare != 0) {
+      return -parCompare;
+    }
+    int hvyCompare = foo.hvyIncrease.compareTo(bar.hvyIncrease);
+    if (hvyCompare != 0) {
+      return -hvyCompare;
+    }
+    int silCompare = foo.silIncrease.compareTo(bar.silIncrease);
+    if (silCompare != 0) {
+      return -silCompare;
+    }
+    int trrCompare = foo.trrIncrease.compareTo(bar.trrIncrease);
+    if (trrCompare != 0) {
+      return -trrCompare;
+    }
+    int shkCompare = foo.shkIncrease.compareTo(bar.shkIncrease);
+    if (shkCompare != 0) {
+      return -shkCompare;
+    }
+    int dthCompare = foo.dthIncrease.compareTo(bar.dthIncrease);
+    if (dthCompare != 0) {
+      return -dthCompare;
+    }
+    int dbfCompare = foo.dbfIncrease.compareTo(bar.dbfIncrease);
+    if (dbfCompare != 0) {
+      return -dbfCompare;
+    }
+    int probabilityCompare =
+        foo.probabilityResIncrease.compareTo(bar.probabilityResIncrease);
+    if (probabilityCompare != 0) {
+      return -probabilityCompare;
     }
     return _commonCompareTo(foo, bar);
   }

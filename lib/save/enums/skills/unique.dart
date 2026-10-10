@@ -9,6 +9,7 @@ import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 // TODO(me): Determine how the following interactions resolve so they are
 // properly mapped with their behavior
 //
+// - (Generic) Do damage-enhancing effects apply to healing as well?
 // - (Generic) Do the element-based protections stack for multiple elements?
 //             E.g. Does FIR and CLD protection both proc for a FIR+CLD attack
 // - (Generic) Do the race-based damage amplifiers stack for multiple races?

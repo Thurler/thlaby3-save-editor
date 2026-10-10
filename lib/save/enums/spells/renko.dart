@@ -1526,7 +1526,7 @@ class _AbilityReadStarsFront
   int get shkIncrease => _AbilityReadStars.resIncrease;
 
   @override
-  String get description => 'Backrow halving';
+  String get description => 'Frontrow doubling';
 }
 
 class _AbilityReadMoon

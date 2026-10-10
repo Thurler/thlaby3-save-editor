@@ -113,7 +113,7 @@ enum Character {
       },
       LevelGate.fourth: <int, UniqueSkill>{
         0: warningBeacon2,
-        1: adeptBeaconSpecialist,
+        1: PassiveSkill.adeptBeaconSpecialist,
         2: signalBeacon2,
         3: abilityReadStars,
         4: abilityReadMoon,
