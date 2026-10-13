@@ -132,19 +132,10 @@ Iterable<SkillReport> makeReports(Character character) {
       damageIncreases[skill.prettyName] =
           (skill as DamageDealtBuffer).dmgDealtBuff;
     }
-    if (skill is ElementMultiplierEnhancer) {
-      ElementMultiplierEnhancer elementSkill =
-          skill as ElementMultiplierEnhancer;
+    if (skill is ElementMultiplierEnhancerSkill) {
       conditionalDamageIncreases[skill.prettyName] = (
-        increase: 100 * (elementSkill.multiplierIncrease - 1),
-        conditionCheck: (SkillReport report) {
-          if (report.baseSkill is! DamageSpell) {
-            return false;
-          }
-          return report.elements.any(
-            (Element element) => elementSkill.elements.contains(element),
-          );
-        },
+        increase: 100 * (skill.multiplierIncrease - 1),
+        conditionCheck: skill.checkValidReport,
       );
     }
     if (skill is DirectPowEnhancer) {
@@ -162,6 +153,17 @@ Iterable<SkillReport> makeReports(Character character) {
   }
   for (SkillAugment skill in augments) {
     augmentReports(reportsBySkill[skill.baseSkill], skill, damageIncreases);
+    if (skill is ElementMultiplierAugment) {
+      ElementMultiplierEnhancerSkill baseSkill =
+          skill.baseSkill as ElementMultiplierEnhancerSkill;
+      conditionalDamageIncreases[skill.description] = (
+        increase:
+            100 * (baseSkill.multiplierIncrease + skill.multiplierIncrease - 1),
+        conditionCheck: (SkillReport report) =>
+            !report.requirements.contains(baseSkill.prettyName) &&
+            baseSkill.checkValidReport(report),
+      );
+    }
   }
   for (MapEntry<String, double> entry in damageIncreases.entries) {
     for (List<SkillReport> reportList in reportsBySkill.values) {

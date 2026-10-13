@@ -1599,7 +1599,7 @@ class _AbilityReadMoonFront
   String get description => 'Backrow halving';
 }
 
-class _FirCldDamage with UniqueSkill implements ElementMultiplierEnhancer {
+class _FirCldDamage with UniqueSkill, ElementMultiplierEnhancerSkill {
   static const List<Element> elementList = <Element>[Element.fir, Element.cld];
 
   const _FirCldDamage();
@@ -1644,7 +1644,7 @@ class _FirCldDamage2
   double get multiplierIncrease => 0.1;
 }
 
-class _WndNtrDamage with UniqueSkill implements ElementMultiplierEnhancer {
+class _WndNtrDamage with UniqueSkill, ElementMultiplierEnhancerSkill {
   static const List<Element> elementList = <Element>[Element.wnd, Element.ntr];
 
   const _WndNtrDamage();
@@ -1689,7 +1689,7 @@ class _WndNtrDamage2
   double get multiplierIncrease => 0.1;
 }
 
-class _MysSpiDamage with UniqueSkill implements ElementMultiplierEnhancer {
+class _MysSpiDamage with UniqueSkill, ElementMultiplierEnhancerSkill {
   static const List<Element> elementList = <Element>[Element.mys, Element.spi];
 
   const _MysSpiDamage();
@@ -1734,7 +1734,7 @@ class _MysSpiDamage2
   double get multiplierIncrease => 0.1;
 }
 
-class _DrkPhyDamage with UniqueSkill implements ElementMultiplierEnhancer {
+class _DrkPhyDamage with UniqueSkill, ElementMultiplierEnhancerSkill {
   static const List<Element> elementList = <Element>[Element.drk, Element.phy];
 
   const _DrkPhyDamage();
