@@ -147,26 +147,38 @@ Iterable<SkillReport> makeReports(Character character) {
         },
       );
     }
+    if (skill is DirectPowEnhancer) {
+      conditionalDamageIncreases[skill.prettyName] = (
+        increase: 100 * ((skill as DirectPowEnhancer).powIncrease - 1),
+        conditionCheck: (SkillReport report) => report.baseSkill is DirectSpell,
+      );
+    }
+    if (skill is MagicPowEnhancer) {
+      conditionalDamageIncreases[skill.prettyName] = (
+        increase: 100 * ((skill as MagicPowEnhancer).powIncrease - 1),
+        conditionCheck: (SkillReport report) => report.baseSkill is MagicSpell,
+      );
+    }
   }
   for (SkillAugment skill in augments) {
     augmentReports(reportsBySkill[skill.baseSkill], skill, damageIncreases);
   }
-  for (List<SkillReport> reportList in reportsBySkill.values) {
-    List<SkillReport> augmentedReports = <SkillReport>[];
-    for (MapEntry<String, double> entry in damageIncreases.entries) {
+  for (MapEntry<String, double> entry in damageIncreases.entries) {
+    for (List<SkillReport> reportList in reportsBySkill.values) {
+      List<SkillReport> augmentedReports = <SkillReport>[];
       augmentedReports.addAll(
         reportList.map(
           (SkillReport report) =>
               report.augmentForDamageDealt(entry.value, entry.key),
         ).nonNulls,
       );
+      reportList.addAll(augmentedReports);
     }
-    reportList.addAll(augmentedReports);
   }
-  for (List<SkillReport> reportList in reportsBySkill.values) {
-    List<SkillReport> augmentedReports = <SkillReport>[];
-    for (MapEntry<String, CondtionalDamageIncrease> entry
-        in conditionalDamageIncreases.entries) {
+  for (MapEntry<String, CondtionalDamageIncrease> entry
+      in conditionalDamageIncreases.entries) {
+    for (List<SkillReport> reportList in reportsBySkill.values) {
+      List<SkillReport> augmentedReports = <SkillReport>[];
       for (SkillReport report in reportList) {
         if (!entry.value.conditionCheck(report)) {
           continue;
@@ -177,8 +189,8 @@ Iterable<SkillReport> makeReports(Character character) {
           augmentedReports.add(newReport);
         }
       }
+      reportList.addAll(augmentedReports);
     }
-    reportList.addAll(augmentedReports);
   }
   return reportsBySkill.values.expand((List<SkillReport> reports) => reports);
 }
@@ -528,7 +540,7 @@ class SkillReport {
     return newReport;
   }
 
-  bool get dealsDamage => damage._offense > 0;
+  bool get dealsDamage => damage._offense > 0 || damage.hpPercentDamage > 0;
 
   bool get providesHealing => damage._offense < 0 || heal.providesHealing;
 
@@ -798,14 +810,14 @@ class PercentDuration implements Comparable<PercentDuration> {
   int compareTo(PercentDuration other) {
     int percentCompare = percent.compareTo(other.percent);
     if (percentCompare != 0) {
-      return percentCompare;
+      return -percentCompare;
     }
     if (isContinuous && !other.isContinuous) {
       return -1;
     } else if (!isContinuous && other.isContinuous) {
       return 1;
     }
-    return duration.compareTo(other.duration);
+    return -duration.compareTo(other.duration);
   }
 }
 
@@ -916,7 +928,7 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
         return -attCompare;
       }
     }
-    int probabilityCompare = probability.compareTo(probability);
+    int probabilityCompare = probability.compareTo(other.probability);
     if (probabilityCompare != 0) {
       return -probabilityCompare;
     }
@@ -1041,8 +1053,9 @@ class DamageReport extends SkillSubReport<DamageReport> {
       <Comparable<dynamic>>[power, pierce];
 
   @override
-  String toReport() =>
-      'Pow: ${power.toStringAsFixed(2)} | Prc: ${pierce.toStringAsFixed(2)}';
+  String toReport() => 'Pow: ${power > 0 ? power.toStringAsFixed(2) : '--'} | '
+      'Prc: ${pierce.isFinite ? pierce.toStringAsFixed(2) : '--'} | '
+      'Pct: ${hpPercentDamage > 0 ? _percentToString(hpPercentDamage) : '--'}';
 }
 
 class HealReport extends SkillSubReport<HealReport> {
