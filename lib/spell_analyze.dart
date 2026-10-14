@@ -223,6 +223,30 @@ Iterable<SkillReport> makeReports(Character character) {
             baseSkill.checkValidReport(report),
       );
     }
+    if (skill is DirectPowEnhanceAugment) {
+      double basePowIncrease = skill.baseSkill is DirectPowEnhancer
+        ? (skill.baseSkill as DirectPowEnhancer).powIncrease
+        : 0;
+      conditionalDamageIncreases[skill.description] = (
+        increase: 100 *
+            (basePowIncrease + (skill as DirectPowEnhancer).powIncrease - 1),
+        conditionCheck: (SkillReport report) =>
+            !report.requirements.contains(skill.baseSkill.prettyName) &&
+            report.baseSkill is DirectSpell,
+      );
+    }
+    if (skill is MagicPowEnhanceAugment) {
+      double basePowIncrease = skill.baseSkill is MagicPowEnhancer
+        ? (skill.baseSkill as MagicPowEnhancer).powIncrease
+        : 0;
+      conditionalDamageIncreases[skill.description] = (
+        increase: 100 *
+            (basePowIncrease + (skill as MagicPowEnhancer).powIncrease - 1),
+        conditionCheck: (SkillReport report) =>
+            !report.requirements.contains(skill.baseSkill.prettyName) &&
+            report.baseSkill is MagicSpell,
+      );
+    }
   }
   for (MapEntry<String, double> entry in damageIncreases.entries) {
     for (List<SkillReport> reportList in reportsBySkill.values) {
