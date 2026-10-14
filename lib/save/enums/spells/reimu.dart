@@ -538,11 +538,11 @@ class _GreatHakureiBarrierTurnConversion
     with
         UniqueSkill,
         SkillAugmentSkill,
+        TurnCountBasedAugment,
         DefenseBuffPerTurnAugment,
         MindBuffPerTurnAugment
     implements
         SpellAugmentSkill,
-        TurnCountBasedAugment,
         TurnCountResetAugment,
         DefenseBuffAugment,
         MindBuffAugment {
@@ -788,11 +788,14 @@ class _FlashExorcismBarrierDelay
 }
 
 class _FlashExorcismBarrierTurnConversion
-    with UniqueSkill, SkillAugmentSkill, MultiplierMultiplyPerTurnAugment
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        TurnCountBasedAugment,
+        MultiplierMultiplyPerTurnAugment
     implements
         SpellAugmentSkill,
         MultiplierMultiplyAugment,
-        TurnCountBasedAugment,
         TurnCountResetAugment {
   const _FlashExorcismBarrierTurnConversion();
 
@@ -950,11 +953,14 @@ class _DreamSeal with UniqueSkill implements MagicSpell {
 }
 
 class _DreamSealTurnConversion
-    with UniqueSkill, SkillAugmentSkill, MultiplierMultiplyPerTurnAugment
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        TurnCountBasedAugment,
+        MultiplierMultiplyPerTurnAugment
     implements
         SpellAugmentSkill,
         MultiplierMultiplyAugment,
-        TurnCountBasedAugment,
         TurnCountResetAugment {
   const _DreamSealTurnConversion();
 

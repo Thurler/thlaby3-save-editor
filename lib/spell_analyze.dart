@@ -27,7 +27,7 @@ typedef CondtionalDamageIncrease = ({
 });
 
 void main() {
-  Iterable<SkillReport> char = makeReports(Character.reimu);
+  Iterable<SkillReport> char = makeReports(Character.renko);
   printReports(
     'Damage Report',
     char.where(
@@ -80,10 +80,20 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.providesAtbIncrease &&
-          report.hasValidTurnAssociation(report.atb),
+          report.hasValidTurnAssociation(report.atbIncrease),
     ).toList(),
     SkillReport.atbIncreaseCompareTo,
     (SkillReport report) => report.toAtbIncreaseReport(),
+  );
+  printReports(
+    'ATB Decrease Report',
+    char.where(
+      (SkillReport report) =>
+          report.providesAtbDecrease &&
+          report.hasValidTurnAssociation(report.atbDecrease),
+    ).toList(),
+    SkillReport.atbDecreaseCompareTo,
+    (SkillReport report) => report.toAtbDecreaseReport(),
   );
   printReports(
     'Ailment Report',
@@ -337,7 +347,8 @@ class SkillReport {
   final MpHealReport mpHeal;
   final BuffReport buff;
   final PermBuffReport permBuff;
-  final AtbReport atb;
+  final AtbIncreaseReport atbIncrease;
+  final AtbDecreaseReport atbDecrease;
   final AilmentReport ailment;
   final AilmentCleanseReport ailmentCleanse;
   final DebuffCleanseReport debuffCleanse;
@@ -363,7 +374,8 @@ class SkillReport {
     required this.mpHeal,
     required this.buff,
     required this.permBuff,
-    required this.atb,
+    required this.atbIncrease,
+    required this.atbDecrease,
     required this.ailment,
     required this.ailmentCleanse,
     required this.debuffCleanse,
@@ -420,7 +432,8 @@ class SkillReport {
     mpHeal = MpHealReport.fromSkill(skill),
     buff = BuffReport.fromSkill(skill),
     permBuff = PermBuffReport.fromSkill(skill),
-    atb = AtbReport.fromSkill(skill),
+    atbIncrease = AtbIncreaseReport.fromSkill(skill),
+    atbDecrease = AtbDecreaseReport.fromSkill(skill),
     ailment = AilmentReport.fromSkill(skill),
     ailmentCleanse = AilmentCleanseReport.fromSkill(skill),
     debuffCleanse = DebuffCleanseReport.fromSkill(skill),
@@ -443,7 +456,8 @@ class SkillReport {
     mpHeal: mpHeal.clone(),
     buff: buff.clone(),
     permBuff: permBuff.clone(),
-    atb: atb.clone(),
+    atbIncrease: atbIncrease.clone(),
+    atbDecrease: atbDecrease.clone(),
     ailment: ailment.clone(),
     ailmentCleanse: ailmentCleanse.clone(),
     debuffCleanse: debuffCleanse.clone(),
@@ -510,7 +524,8 @@ class SkillReport {
     didAugment = mpHeal.applyAugment(augment, probability) || didAugment;
     didAugment = buff.applyAugment(augment, probability) || didAugment;
     didAugment = permBuff.applyAugment(augment, probability) || didAugment;
-    didAugment = atb.applyAugment(augment, probability) || didAugment;
+    didAugment = atbIncrease.applyAugment(augment, probability) || didAugment;
+    didAugment = atbDecrease.applyAugment(augment, probability) || didAugment;
     didAugment = ailment.applyAugment(augment, probability) || didAugment;
     didAugment =
         ailmentCleanse.applyAugment(augment, probability) || didAugment;
@@ -533,7 +548,10 @@ class SkillReport {
     didAugment = buff.applyAugmentForTurns(augment, turnCount) || didAugment;
     didAugment =
         permBuff.applyAugmentForTurns(augment, turnCount) || didAugment;
-    didAugment = atb.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment =
+        atbIncrease.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment =
+        atbDecrease.applyAugmentForTurns(augment, turnCount) || didAugment;
     didAugment = ailment.applyAugmentForTurns(augment, turnCount) || didAugment;
     didAugment =
         ailmentCleanse.applyAugmentForTurns(augment, turnCount) || didAugment;
@@ -620,7 +638,9 @@ class SkillReport {
 
   bool get providesPermanentBuff => permBuff.providesBuff;
 
-  bool get providesAtbIncrease => atb.providesIncrease;
+  bool get providesAtbIncrease => atbIncrease.providesIncrease;
+
+  bool get providesAtbDecrease => atbDecrease.providesDecrease;
 
   bool get inflictsAilment => ailment.inflictsAilment;
 
@@ -648,69 +668,47 @@ class SkillReport {
         (String requirement) => '    - $requirement',
       ).toSet().join('\n')}';
 
-  String _commonReport(
-    double probability, {
-    ReportEffectRange? rangeOverride,
-  }) =>
+  String _commonReport(SkillSubReport<dynamic> subreport) =>
+      '${subreport.toReport()} | '
       'Dly: $delay | Acc: $accModifier | Cd: $cooldown | '
       'MP: $mpCost | T: ${turnCount?.toString().padLeft(2, '0') ?? '--'} | '
       '${_elementsToString(elements)} | '
-      '${(rangeOverride ?? effectRange).name.upperCaseFirstChar()} | '
+      '${(subreport.customRange ?? effectRange).name.upperCaseFirstChar()} | '
       '${baseSkill.prettyName}'
-      '${_probabilityToString(probability)}';
-  //'${_probabilityToString(probability)}'
+      '${_probabilityToString(probability * subreport.probability / 100)}';
+  //'${_probabilityToString(probability * subreport.probability / 100)}'
   //'${_augmentsToString()}'
   //'${_requirementsToString()}';
 
-  String toDamageReport() => '${damage.toReport()} | '
-      '${_commonReport(probability * damage.probability / 100)}';
+  String toDamageReport() => _commonReport(damage);
 
   String toHealingReport() =>
       'Pow: ${damage.power < 0 ? (-damage.power).toStringAsFixed(2) : '--'} | '
-      '${heal.toReport()} | '
-      '${_commonReport(probability * heal.probability / 100)}';
+      '${_commonReport(heal)}';
 
-  String toMPHealingReport() => '${mpHeal.toReport()} | '
-      '${_commonReport(probability * mpHeal.probability / 100)}';
+  String toMPHealingReport() => _commonReport(mpHeal);
 
-  String toBuffReport() => '${buff.toReport()} | '
-      '${_commonReport(probability * buff.probability / 100)}';
+  String toBuffReport() => _commonReport(buff);
 
-  String toPermanentBuffReport() => '${permBuff.toReport()} | '
-      '${_commonReport(probability * permBuff.probability / 100)}';
+  String toPermanentBuffReport() => _commonReport(permBuff);
 
-  String toAtbIncreaseReport() => '${atb.toReport()} | '
-      '${_commonReport(
-    probability * atb.probability / 100,
-    rangeOverride: atb.customRange,
-  )}';
+  String toAtbIncreaseReport() => _commonReport(atbIncrease);
 
-  String toAilmentReport() => '${ailment.toReport()} | '
-      '${_commonReport(probability * ailment.probability / 100)}';
+  String toAtbDecreaseReport() => _commonReport(atbDecrease);
 
-  String toAilmentCleansingReport() => '${ailmentCleanse.toReport()} | '
-      '${_commonReport(probability * ailmentCleanse.probability / 100)}';
+  String toAilmentReport() => _commonReport(ailment);
 
-  String toDebuffCleansingReport() => '${debuffCleanse.toReport()} | '
-      '${_commonReport(probability * debuffCleanse.probability / 100)}';
+  String toAilmentCleansingReport() => _commonReport(ailmentCleanse);
 
-  String toDamageIncreaseReport() => '${damageIncrease.toReport()} | '
-      '${_commonReport(
-    probability * damageIncrease.probability / 100,
-    rangeOverride: damageIncrease.customRange,
-  )}';
+  String toDebuffCleansingReport() => _commonReport(debuffCleanse);
 
-  String toDamageReductionReport() => '${damageReduction.toReport()} | '
-      '${_commonReport(
-    probability * damageReduction.probability / 100,
-    rangeOverride: damageReduction.customRange,
-  )}';
+  String toDamageIncreaseReport() => _commonReport(damageIncrease);
 
-  String toStatIncreaseReport() => '${statIncrease.toReport()} | '
-      '${_commonReport(probability * statIncrease.probability / 100)}';
+  String toDamageReductionReport() => _commonReport(damageReduction);
 
-  String toResistanceIncreaseReport() => '${resIncrease.toReport()} | '
-      '${_commonReport(probability * resIncrease.probability / 100)}';
+  String toStatIncreaseReport() => _commonReport(statIncrease);
+
+  String toResistanceIncreaseReport() => _commonReport(resIncrease);
 
   static int _commonCompareTo(SkillReport foo, SkillReport bar) {
     int nameCompare =
@@ -786,7 +784,15 @@ class SkillReport {
   }
 
   static int atbIncreaseCompareTo(SkillReport foo, SkillReport bar) {
-    int atbCompare = foo.atb.compareTo(bar.atb);
+    int atbCompare = foo.atbIncrease.compareTo(bar.atbIncrease);
+    if (atbCompare != 0) {
+      return atbCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int atbDecreaseCompareTo(SkillReport foo, SkillReport bar) {
+    int atbCompare = foo.atbDecrease.compareTo(bar.atbDecrease);
     if (atbCompare != 0) {
       return atbCompare;
     }
@@ -892,7 +898,7 @@ class PercentDuration implements Comparable<PercentDuration> {
 }
 
 class AilmentData implements Comparable<AilmentData> {
-  int duration;
+  double duration;
   double chance;
 
   AilmentData({required this.duration, required this.chance});
@@ -902,8 +908,9 @@ class AilmentData implements Comparable<AilmentData> {
   AilmentData.zero() : duration = 0, chance = 0;
 
   @override
-  String toString() =>
-      chance > 0 ? '$duration (${chance.toStringAsFixed(1)}%)' : '--';
+  String toString() => chance > 0
+    ? '${duration.toStringAsFixed(0)} (${chance.toStringAsFixed(1)}%)'
+    : '--';
 
   @override
   int compareTo(AilmentData other) {
@@ -966,7 +973,13 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
 
   bool affectedByTurns;
 
-  SkillSubReport({required this.probability, required this.affectedByTurns});
+  ReportEffectRange? customRange;
+
+  SkillSubReport({
+    required this.probability,
+    required this.affectedByTurns,
+    this.customRange,
+  });
 
   SkillSubReport.fromSkill() : probability = 100, affectedByTurns = false;
 
@@ -977,6 +990,18 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
     bool didAugment = applyAugmentEffects(augment);
     if (didAugment) {
       this.probability *= probability / 100;
+      AugmentRange? newRange;
+      if (augment is CustomAugmentRange) {
+        newRange = augment.augmentRange;
+      } else if (
+        augment is SpellNaturalAugmentChainSkill &&
+        augment.baseAugment is CustomAugmentRange
+      ) {
+        newRange = (augment.baseAugment as CustomAugmentRange).augmentRange;
+      }
+      if (newRange != null) {
+        customRange = ReportEffectRange.fromAugmentRange(newRange);
+      }
     }
     return didAugment;
   }
@@ -1042,6 +1067,7 @@ class DamageReport extends SkillSubReport<DamageReport> {
     required this.spdFactor,
     required this.hpPercentDamage,
     required this.multiplierAmplify,
+    super.customRange,
   });
 
   DamageReport.fromSkill(UniqueSkill skill) :
@@ -1072,6 +1098,7 @@ class DamageReport extends SkillSubReport<DamageReport> {
   DamageReport clone() => DamageReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
+    customRange: customRange,
     multiplier: multiplier,
     defGuard: defGuard,
     mndGuard: mndGuard,
@@ -1156,6 +1183,7 @@ class HealReport extends SkillSubReport<HealReport> {
     required this.percentDrain,
     required this.hpRegen,
     required this.percentHeal,
+    super.customRange,
   });
 
   HealReport.fromSkill(Skill skill) :
@@ -1177,6 +1205,7 @@ class HealReport extends SkillSubReport<HealReport> {
   HealReport clone() => HealReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
+    customRange: customRange,
     percentDrain: percentDrain,
     hpRegen: hpRegen.clone(),
     percentHeal: percentHeal,
@@ -1223,6 +1252,7 @@ class MpHealReport extends SkillSubReport<MpHealReport> {
     required super.affectedByTurns,
     required this.percentHeal,
     required this.flatHeal,
+    super.customRange,
   });
 
   MpHealReport.fromSkill(Skill skill) :
@@ -1237,6 +1267,7 @@ class MpHealReport extends SkillSubReport<MpHealReport> {
   MpHealReport clone() => MpHealReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
+    customRange: customRange,
     percentHeal: percentHeal,
     flatHeal: flatHeal,
   );
@@ -1282,6 +1313,7 @@ class BuffReport extends SkillSubReport<BuffReport> {
     required this.spd,
     required this.acc,
     required this.eva,
+    super.customRange,
   });
 
   BuffReport.fromSkill(Skill skill) :
@@ -1301,6 +1333,7 @@ class BuffReport extends SkillSubReport<BuffReport> {
   BuffReport clone() => BuffReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
+    customRange: customRange,
     atk: atk,
     def: def,
     mag: mag,
@@ -1403,6 +1436,7 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
     required this.spd,
     required this.acc,
     required this.eva,
+    super.customRange,
   });
 
   PermBuffReport.fromSkill(Skill skill) :
@@ -1436,6 +1470,7 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
   PermBuffReport clone() => PermBuffReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
+    customRange: customRange,
     atk: atk,
     def: def,
     mag: mag,
@@ -1497,22 +1532,21 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
       'EVA: ${eva > 0 ? eva : '--'}';
 }
 
-class AtbReport extends SkillSubReport<AtbReport> {
+class AtbIncreaseReport extends SkillSubReport<AtbIncreaseReport> {
   int increase;
   int initiative;
-  ReportEffectRange? _customRange;
   ReportEffectRange? customRangeAtbInitiative;
 
-  AtbReport({
+  AtbIncreaseReport({
     required super.probability,
     required super.affectedByTurns,
     required this.increase,
     required this.initiative,
     this.customRangeAtbInitiative,
-    ReportEffectRange? customRange,
-  }) : _customRange = customRange;
+    super.customRange,
+  });
 
-  AtbReport.fromSkill(Skill skill) :
+  AtbIncreaseReport.fromSkill(Skill skill) :
     increase = skill is AtbIncreaser && skill is! AtbInitiativeIncreaser
       ? (skill as AtbIncreaser).atbIncrease
       : 0,
@@ -1526,18 +1560,19 @@ class AtbReport extends SkillSubReport<AtbReport> {
       : null,
     super.fromSkill();
 
+  @override
   ReportEffectRange? get customRange =>
-      _customRange ?? customRangeAtbInitiative;
+      super.customRange ?? customRangeAtbInitiative;
 
   bool get providesIncrease => increase > 0 || initiative > 0;
 
   @override
-  AtbReport clone() => AtbReport(
+  AtbIncreaseReport clone() => AtbIncreaseReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
+    customRange: customRange,
     increase: increase,
     initiative: initiative,
-    customRange: _customRange,
     customRangeAtbInitiative: customRangeAtbInitiative,
   );
 
@@ -1547,10 +1582,6 @@ class AtbReport extends SkillSubReport<AtbReport> {
     if (augment is AtbIncreaseAugment) {
       didAugment = true;
       increase += augment.atbIncrease;
-    }
-    if (augment is CustomAugmentRange) {
-      didAugment = true;
-      _customRange = ReportEffectRange.fromAugmentRange(augment.augmentRange);
     }
     return didAugment;
   }
@@ -1565,6 +1596,59 @@ class AtbReport extends SkillSubReport<AtbReport> {
 
   @override
   String toReport() => 'Inc: $increase | Init: $initiative';
+}
+
+class AtbDecreaseReport extends SkillSubReport<AtbDecreaseReport> {
+  int flatDecrease;
+  double percentDecrease;
+
+  AtbDecreaseReport({
+    required super.probability,
+    required super.affectedByTurns,
+    required this.flatDecrease,
+    required this.percentDecrease,
+    super.customRange,
+  });
+
+  AtbDecreaseReport.fromSkill(Skill skill) :
+    flatDecrease = 0,
+    percentDecrease = skill is PercentAtbDecreaser
+      ? (skill as PercentAtbDecreaser).atbDecreaseFactor
+      : 0,
+    super.fromSkill();
+
+  bool get providesDecrease => flatDecrease > 0 || percentDecrease > 0;
+
+  @override
+  AtbDecreaseReport clone() => AtbDecreaseReport(
+    probability: probability,
+    affectedByTurns: affectedByTurns,
+    customRange: customRange,
+    flatDecrease: flatDecrease,
+    percentDecrease: percentDecrease,
+  );
+
+  @override
+  bool applyAugmentEffects(SkillAugment augment) {
+    bool didAugment = false;
+    if (augment is PercentAtbDecreaseAugment) {
+      didAugment = true;
+      percentDecrease += augment.atbDecreaseFactor;
+    }
+    return didAugment;
+  }
+
+  @override
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
+
+  @override
+  List<Comparable<dynamic>> get comparisonAttributes =>
+      <Comparable<dynamic>>[flatDecrease, percentDecrease];
+
+  @override
+  String toReport() =>
+      'Flt: $flatDecrease | Pct: ${_percentToString(percentDecrease * 100)}';
 }
 
 class AilmentReport extends SkillSubReport<AilmentReport> {
@@ -1586,25 +1670,26 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
     required this.trr,
     required this.shk,
     required this.dth,
+    super.customRange,
   });
 
   AilmentReport.fromSkill(Skill skill) :
     psn = AilmentData.zero(),
     par = skill is ParalysisInflictor
       ? AilmentData(
-          duration: (skill as ParalysisInflictor).parDuration,
+          duration: (skill as ParalysisInflictor).parDuration.toDouble(),
           chance: (skill as ParalysisInflictor).parChance,
         )
       : AilmentData.zero(),
     hvy = AilmentData.zero(),
     sil = skill is SilenceInflictor
       ? AilmentData(
-          duration: (skill as SilenceInflictor).silDuration,
+          duration: (skill as SilenceInflictor).silDuration.toDouble(),
           chance: (skill as SilenceInflictor).silChance,
         )
       : AilmentData.zero(),
     trr = AilmentData.zero(),
-    shk = 0,
+    shk = skill is ShockInflictor ? (skill as ShockInflictor).shkChance : 0,
     dth = 0,
     super.fromSkill();
 
@@ -1621,6 +1706,7 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
   AilmentReport clone() => AilmentReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
+    customRange: customRange,
     psn: psn.clone(),
     par: par.clone(),
     hvy: hvy.clone(),
@@ -1642,8 +1728,34 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
   }
 
   @override
-  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
-      false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) {
+    bool didAugment = false;
+    if (augment is ParalysisPerTurnAugment) {
+      didAugment = true;
+      par.duration += augment.parDurationForTurns(turnCount);
+      par.chance += augment.parChanceForTurns(turnCount);
+    }
+    if (augment is SilencePerTurnAugment) {
+      didAugment = true;
+      sil.duration += augment.silDurationForTurns(turnCount);
+      sil.chance += augment.silChanceForTurns(turnCount);
+    }
+    if (augment is ShockPerTurnAugment) {
+      didAugment = true;
+      shk += augment.shkChanceForTurns(turnCount);
+    }
+    if (augment is ParalysisMultiplierPerTurnAugment) {
+      didAugment = true;
+      par.duration *= augment.parDurationMultForTurns(turnCount);
+      par.chance *= augment.parChanceMultForTurns(turnCount);
+    }
+    if (augment is SilenceMultiplierPerTurnAugment) {
+      didAugment = true;
+      sil.duration *= augment.silDurationMultForTurns(turnCount);
+      sil.chance *= augment.silChanceMultForTurns(turnCount);
+    }
+    return didAugment;
+  }
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
@@ -1651,7 +1763,8 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
 
   @override
   String toReport() => 'PSN: $psn | PAR: $par | HVY: $hvy | SIL: $sil | '
-      'TRR: $trr | SHK: ${shk > 0 ? shk : '--'} | DTH: ${dth > 0 ? dth : '--'}';
+      'TRR: $trr | SHK: ${shk > 0 ? _percentToString(shk) : '--'} | '
+      'DTH: ${dth > 0 ? _percentToString(dth) : '--'}';
 }
 
 class AilmentCleanseReport extends SkillSubReport<AilmentCleanseReport> {
@@ -1661,6 +1774,7 @@ class AilmentCleanseReport extends SkillSubReport<AilmentCleanseReport> {
     required super.probability,
     required super.affectedByTurns,
     required this.ailmentCleanses,
+    super.customRange,
   });
 
   AilmentCleanseReport.fromSkill(Skill skill) :
@@ -1679,6 +1793,7 @@ class AilmentCleanseReport extends SkillSubReport<AilmentCleanseReport> {
   AilmentCleanseReport clone() => AilmentCleanseReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
+    customRange: customRange,
     ailmentCleanses: ailmentCleanses.toSet(),
   );
 
@@ -1727,6 +1842,7 @@ class DebuffCleanseReport extends SkillSubReport<DebuffCleanseReport> {
     required super.probability,
     required super.affectedByTurns,
     required this.debuffCleanses,
+    super.customRange,
   });
 
   DebuffCleanseReport.fromSkill(Skill skill) :
@@ -1747,6 +1863,7 @@ class DebuffCleanseReport extends SkillSubReport<DebuffCleanseReport> {
   DebuffCleanseReport clone() => DebuffCleanseReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
+    customRange: customRange,
     debuffCleanses: debuffCleanses.toSet(),
   );
 
@@ -1798,13 +1915,12 @@ class DebuffCleanseReport extends SkillSubReport<DebuffCleanseReport> {
 
 class DamageIncreaseReport extends SkillSubReport<DamageIncreaseReport> {
   PercentDuration damageIncreasedBuff;
-  ReportEffectRange? customRange;
 
   DamageIncreaseReport({
     required super.probability,
     required super.affectedByTurns,
     required this.damageIncreasedBuff,
-    this.customRange,
+    super.customRange,
   });
 
   DamageIncreaseReport.fromSkill(Skill skill) :
@@ -1822,8 +1938,8 @@ class DamageIncreaseReport extends SkillSubReport<DamageIncreaseReport> {
   DamageIncreaseReport clone() => DamageIncreaseReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
-    damageIncreasedBuff: damageIncreasedBuff.clone(),
     customRange: customRange,
+    damageIncreasedBuff: damageIncreasedBuff.clone(),
   );
 
   @override
@@ -1833,10 +1949,6 @@ class DamageIncreaseReport extends SkillSubReport<DamageIncreaseReport> {
       didAugment = true;
       damageIncreasedBuff.percent += augment.dmgDealtBuff;
       damageIncreasedBuff.duration += augment.dmgDealtBuffDuration;
-    }
-    if (augment is CustomAugmentRange) {
-      didAugment = true;
-      customRange = ReportEffectRange.fromAugmentRange(augment.augmentRange);
     }
     return didAugment;
   }
@@ -1855,13 +1967,12 @@ class DamageIncreaseReport extends SkillSubReport<DamageIncreaseReport> {
 
 class DamageReductionReport extends SkillSubReport<DamageReductionReport> {
   PercentDuration damageReceivedBuff;
-  ReportEffectRange? customRange;
 
   DamageReductionReport({
     required super.probability,
     required super.affectedByTurns,
     required this.damageReceivedBuff,
-    this.customRange,
+    super.customRange,
   });
 
   DamageReductionReport.fromSkill(Skill skill) :
@@ -1883,8 +1994,8 @@ class DamageReductionReport extends SkillSubReport<DamageReductionReport> {
   DamageReductionReport clone() => DamageReductionReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
-    damageReceivedBuff: damageReceivedBuff.clone(),
     customRange: customRange,
+    damageReceivedBuff: damageReceivedBuff.clone(),
   );
 
   @override
@@ -1898,10 +2009,6 @@ class DamageReductionReport extends SkillSubReport<DamageReductionReport> {
     if (augment is PercentDamageReduceAugment) {
       didAugment = true;
       damageReceivedBuff.percent += augment.dmgReducedPercent;
-    }
-    if (augment is CustomAugmentRange) {
-      didAugment = true;
-      customRange = ReportEffectRange.fromAugmentRange(augment.augmentRange);
     }
     return didAugment;
   }
@@ -1937,6 +2044,7 @@ class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
     required this.spd,
     required this.acc,
     required this.eva,
+    super.customRange,
   });
 
   StatIncreaseReport.fromSkill(Skill skill) :
@@ -1960,6 +2068,7 @@ class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
   StatIncreaseReport clone() => StatIncreaseReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
+    customRange: customRange,
     atk: atk,
     def: def,
     mag: mag,
@@ -2043,6 +2152,7 @@ class ResistanceIncreaseReport
     required this.sil,
     required this.dth,
     required this.dbf,
+    super.customRange,
   });
 
   ResistanceIncreaseReport.fromSkill(Skill skill) :
@@ -2086,6 +2196,7 @@ class ResistanceIncreaseReport
   ResistanceIncreaseReport clone() => ResistanceIncreaseReport(
     probability: probability,
     affectedByTurns: affectedByTurns,
+    customRange: customRange,
     psn: psn,
     par: par,
     hvy: hvy,

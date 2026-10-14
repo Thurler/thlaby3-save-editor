@@ -831,6 +831,7 @@ class _AssaultBeaconTurnConversion
     with
         UniqueSkill,
         SkillAugmentSkill,
+        TurnCountBasedAugment,
         AttackBuffPerTurnAugment,
         DefenseBuffPerTurnAugment,
         MagicBuffPerTurnAugment,
@@ -1179,7 +1180,7 @@ class _CelestialStasisPartyAtbCost
       const <EffectRequirement>[RandomNumberRequirement.always()];
 
   @override
-  double get atbDecreaseFactor => -0.2;
+  double get atbDecreaseFactor => 0.2;
 
   @override
   AugmentRange get augmentRange => AugmentRange.frontline;
@@ -1211,17 +1212,16 @@ class _CelestialStasisTurnGauge
 }
 
 class _CelestialStasisTurnConverion
-    with UniqueSkill, SkillAugmentSkill
-    implements
-        SpellAugmentSkill,
-        ParalysisAugment,
-        ParalysisMultiplierAugment,
-        SilenceAugment,
-        SilenceMultiplierAugment,
-        ShockAugment,
-        ShockMultiplierAugment,
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
         TurnCountBasedAugment,
-        TurnCountResetAugment {
+        ParalysisPerTurnAugment,
+        SilencePerTurnAugment,
+        ShockPerTurnAugment,
+        ParalysisMultiplierPerTurnAugment,
+        SilenceMultiplierPerTurnAugment
+    implements SpellAugmentSkill, TurnCountResetAugment {
   const _CelestialStasisTurnConverion();
 
   @override
@@ -1241,37 +1241,34 @@ class _CelestialStasisTurnConverion
   int? get turnCountCap => 10;
 
   @override
-  double get parDurationMult => 0.05;
-
-  @override
-  double get silDurationMult => 0.05;
-
-  @override
-  double get parChance => 2;
-
-  @override
-  double get silChance => 2;
-
-  @override
-  double get shkChance => 2;
-
-  @override
-  double get parChanceMult => 1;
-
-  @override
-  double get silChanceMult => 1;
-
-  @override
-  double get shkChanceMult => 1;
+  int get turnCountRequirement => 0;
 
   @override
   int get parDuration => 0;
 
   @override
+  double get parChance => 2;
+
+  @override
+  double get parDurationMult => 0.05;
+
+  @override
+  double get parChanceMult => 0;
+
+  @override
   int get silDuration => 0;
 
   @override
-  int get turnCountRequirement => 0;
+  double get silChance => 2;
+
+  @override
+  double get silDurationMult => 0.05;
+
+  @override
+  double get silChanceMult => 0;
+
+  @override
+  double get shkChance => 2;
 }
 
 class _ReadingStars with UniqueSkill implements AtbInitiativeIncreaser {

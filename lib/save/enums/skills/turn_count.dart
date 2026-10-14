@@ -5,71 +5,122 @@ import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 
 /// An interface that signals that an augment's effect is somehow conditioned on
 /// the character's turn count
-abstract interface class TurnCountBasedAugment implements SkillAugment {
+mixin TurnCountBasedAugment implements SkillAugment {
   /// Cap the effects of the turn count to the specified amount of the turn
   /// counter exceeds it. If null, no cap is applied
   int? get turnCountCap;
 
   /// Limit the effects of augment until the turn count exceeds this value
   int get turnCountRequirement;
+
+  /// Applies the cap and requirement to manipulate the given turn count
+  int _capTurns(int turns) => turnCountCap == null
+    ? (turns - turnCountRequirement)
+    : min(turnCountCap!, turns - turnCountRequirement);
 }
 
 /// A mixin that signals that an augment's effect includes resetting the
 /// character's turn count to zero
 mixin TurnCountResetAugment on SkillAugment {}
 
-int _capTurns(int turns, int penalty, int? cap) =>
-    cap == null ? (turns - penalty) : min(cap, turns - penalty);
-
 /// A mixin that combines [TurnCountBasedAugment] with
 /// [MultiplierMultiplyAugment] to amplify the effect based on turn count
-mixin MultiplierMultiplyPerTurnAugment
-    implements TurnCountBasedAugment, MultiplierMultiplyAugment {
+mixin MultiplierMultiplyPerTurnAugment on TurnCountBasedAugment
+    implements MultiplierMultiplyAugment {
   /// The final multiplier after [turns] have passed
-  double multiplierForTurns(int turns) =>
-      1 + (multiplier * _capTurns(turns, turnCountRequirement, turnCountCap));
+  double multiplierForTurns(int turns) => 1 + (multiplier * _capTurns(turns));
 }
 
 /// A mixin that combines [TurnCountBasedAugment] with [AttackBuffAugment] to
 /// amplify the attack buff
-mixin AttackBuffPerTurnAugment
-    implements TurnCountBasedAugment, AttackBuffAugment {
+mixin AttackBuffPerTurnAugment on TurnCountBasedAugment
+    implements AttackBuffAugment {
   /// The final buff after [turns] have passed
-  int atkBuffForTurns(int turns) =>
-      atkBuff * _capTurns(turns, turnCountRequirement, turnCountCap);
+  int atkBuffForTurns(int turns) => atkBuff * _capTurns(turns);
 }
 
 /// A mixin that combines [TurnCountBasedAugment] with [DefenseBuffAugment] to
 /// amplify the defense buff
-mixin DefenseBuffPerTurnAugment
-    implements TurnCountBasedAugment, DefenseBuffAugment {
+mixin DefenseBuffPerTurnAugment on TurnCountBasedAugment
+    implements DefenseBuffAugment {
   /// The final buff after [turns] have passed
-  int defBuffForTurns(int turns) =>
-      defBuff * _capTurns(turns, turnCountRequirement, turnCountCap);
+  int defBuffForTurns(int turns) => defBuff * _capTurns(turns);
 }
 
 /// A mixin that combines [TurnCountBasedAugment] with [MagicBuffAugment] to
 /// amplify the magic buff
-mixin MagicBuffPerTurnAugment
-    implements TurnCountBasedAugment, MagicBuffAugment {
+mixin MagicBuffPerTurnAugment on TurnCountBasedAugment
+    implements MagicBuffAugment {
   /// The final buff after [turns] have passed
-  int magBuffForTurns(int turns) =>
-      magBuff * _capTurns(turns, turnCountRequirement, turnCountCap);
+  int magBuffForTurns(int turns) => magBuff * _capTurns(turns);
 }
 
 /// A mixin that combines [TurnCountBasedAugment] with [MindBuffAugment] to
 /// amplify the defense buff
-mixin MindBuffPerTurnAugment implements TurnCountBasedAugment, MindBuffAugment {
+mixin MindBuffPerTurnAugment on TurnCountBasedAugment
+    implements MindBuffAugment {
   /// The final buff after [turns] have passed
-  int mndBuffForTurns(int turns) =>
-      mndBuff * _capTurns(turns, turnCountRequirement, turnCountCap);
+  int mndBuffForTurns(int turns) => mndBuff * _capTurns(turns);
 }
 
 /// A mixin that combines [TurnCountBasedAugment] with [SpeedBuffAugment] to
 /// amplify the speed buff
-mixin SpeedBuffPerTurnAugment
-    implements TurnCountBasedAugment, SpeedBuffAugment {
+mixin SpeedBuffPerTurnAugment on TurnCountBasedAugment
+    implements SpeedBuffAugment {
   /// The final buff after [turns] have passed
-  int spdBuffForTurns(int turns) =>
-      spdBuff * _capTurns(turns, turnCountRequirement, turnCountCap);
+  int spdBuffForTurns(int turns) => spdBuff * _capTurns(turns);
+}
+
+/// A mixin that combines [TurnCountBasedAugment] with [ParalysisAugment] to
+/// amplify the paralysis ailment
+mixin ParalysisPerTurnAugment on TurnCountBasedAugment
+    implements ParalysisAugment {
+  /// The final duration after [turns] have passed
+  int parDurationForTurns(int turns) => parDuration * _capTurns(turns);
+
+  /// The final chance after [turns] have passed
+  double parChanceForTurns(int turns) => parChance * _capTurns(turns);
+}
+
+/// A mixin that combines [TurnCountBasedAugment] with [SilenceAugment] to
+/// amplify the silence ailment
+mixin SilencePerTurnAugment on TurnCountBasedAugment implements SilenceAugment {
+  /// The final duration after [turns] have passed
+  int silDurationForTurns(int turns) => silDuration * _capTurns(turns);
+
+  /// The final chance after [turns] have passed
+  double silChanceForTurns(int turns) => silChance * _capTurns(turns);
+}
+
+/// A mixin that combines [TurnCountBasedAugment] with [ShockAugment] to
+/// amplify the shock ailment
+mixin ShockPerTurnAugment on TurnCountBasedAugment implements ShockAugment {
+  /// The final chance after [turns] have passed
+  double shkChanceForTurns(int turns) => shkChance * _capTurns(turns);
+}
+
+/// A mixin that combines [TurnCountBasedAugment] with
+/// [ParalysisMultiplierAugment] to amplify the paralysis ailment
+mixin ParalysisMultiplierPerTurnAugment on TurnCountBasedAugment
+    implements ParalysisMultiplierAugment {
+  /// The final duration multiplier after [turns] have passed
+  double parDurationMultForTurns(int turns) =>
+      1 + (parDurationMult * _capTurns(turns));
+
+  /// The final chance multiplier after [turns] have passed
+  double parChanceMultForTurns(int turns) =>
+      1 + (parChanceMult * _capTurns(turns));
+}
+
+/// A mixin that combines [TurnCountBasedAugment] with
+/// [SilenceMultiplierAugment] to amplify the Silence ailment
+mixin SilenceMultiplierPerTurnAugment on TurnCountBasedAugment
+    implements SilenceMultiplierAugment {
+  /// The final duration multiplier after [turns] have passed
+  double silDurationMultForTurns(int turns) =>
+      1 + (silDurationMult * _capTurns(turns));
+
+  /// The final chance multiplier after [turns] have passed
+  double silChanceMultForTurns(int turns) =>
+      1 + (silChanceMult * _capTurns(turns));
 }
