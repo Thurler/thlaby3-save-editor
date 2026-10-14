@@ -27,82 +27,131 @@ typedef CondtionalDamageIncrease = ({
 });
 
 void main() {
-  Iterable<SkillReport> char = makeReports(Character.renko);
+  Iterable<SkillReport> char = makeReports(Character.reimu);
   printReports(
     'Damage Report',
-    char.where((SkillReport report) => report.dealsDamage).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.dealsDamage && report.hasValidTurnAssociation(report.damage),
+    ).toList(),
     SkillReport.damageCompareTo,
     (SkillReport report) => report.toDamageReport(),
   );
   printReports(
     'Healing Report',
-    char.where((SkillReport report) => report.providesHealing).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.providesHealing && report.hasValidTurnAssociation(report.heal),
+    ).toList(),
     SkillReport.healingCompareTo,
     (SkillReport report) => report.toHealingReport(),
   );
   printReports(
     'MP Healing Report',
-    char.where((SkillReport report) => report.providesMpHealing).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.providesMpHealing &&
+          report.hasValidTurnAssociation(report.mpHeal),
+    ).toList(),
     SkillReport.mpHealingCompareTo,
     (SkillReport report) => report.toMPHealingReport(),
   );
   printReports(
     'Buff Report',
-    char.where((SkillReport report) => report.providesBuff).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.providesBuff && report.hasValidTurnAssociation(report.buff),
+    ).toList(),
     SkillReport.buffCompareTo,
     (SkillReport report) => report.toBuffReport(),
   );
   printReports(
     'Permanent Buff Report',
-    char.where((SkillReport report) => report.providesPermanentBuff).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.providesPermanentBuff &&
+          report.hasValidTurnAssociation(report.permBuff),
+    ).toList(),
     SkillReport.permanentBuffCompareTo,
     (SkillReport report) => report.toPermanentBuffReport(),
   );
   printReports(
     'ATB Increase Report',
-    char.where((SkillReport report) => report.providesAtbIncrease).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.providesAtbIncrease &&
+          report.hasValidTurnAssociation(report.atb),
+    ).toList(),
     SkillReport.atbIncreaseCompareTo,
     (SkillReport report) => report.toAtbIncreaseReport(),
   );
   printReports(
     'Ailment Report',
-    char.where((SkillReport report) => report.inflictsAilment).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.inflictsAilment &&
+          report.hasValidTurnAssociation(report.ailment),
+    ).toList(),
     SkillReport.ailmentCompareTo,
     (SkillReport report) => report.toAilmentReport(),
   );
   printReports(
     'Ailment Cleanse Report',
-    char.where((SkillReport report) => report.cleansesAilment).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.cleansesAilment &&
+          report.hasValidTurnAssociation(report.ailmentCleanse),
+    ).toList(),
     SkillReport.ailmentCleansingCompareTo,
     (SkillReport report) => report.toAilmentCleansingReport(),
   );
   printReports(
     'Debuff Cleanse Report',
-    char.where((SkillReport report) => report.cleansesDebuff).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.cleansesDebuff &&
+          report.hasValidTurnAssociation(report.debuffCleanse),
+    ).toList(),
     SkillReport.debuffCleansingCompareTo,
     (SkillReport report) => report.toDebuffCleansingReport(),
   );
   printReports(
     'Damage Increase Report',
-    char.where((SkillReport report) => report.increasesDamage).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.increasesDamage &&
+          report.hasValidTurnAssociation(report.damageIncrease),
+    ).toList(),
     SkillReport.damageIncreaseCompareTo,
     (SkillReport report) => report.toDamageIncreaseReport(),
   );
   printReports(
     'Damage Reduction Report',
-    char.where((SkillReport report) => report.reducesDamage).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.reducesDamage &&
+          report.hasValidTurnAssociation(report.damageReduction),
+    ).toList(),
     SkillReport.damageReductionCompareTo,
     (SkillReport report) => report.toDamageReductionReport(),
   );
   printReports(
     'Stat Increase Report',
-    char.where((SkillReport report) => report.increasesStats).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.increasesStats &&
+          report.hasValidTurnAssociation(report.statIncrease),
+    ).toList(),
     SkillReport.statIncreaseCompareTo,
     (SkillReport report) => report.toStatIncreaseReport(),
   );
   printReports(
     'Resistance Increase Report',
-    char.where((SkillReport report) => report.increasesResistances).toList(),
+    char.where(
+      (SkillReport report) =>
+          report.increasesResistances &&
+          report.hasValidTurnAssociation(report.resIncrease),
+    ).toList(),
     SkillReport.resistanceIncreaseCompareTo,
     (SkillReport report) => report.toResistanceIncreaseReport(),
   );
@@ -479,7 +528,25 @@ class SkillReport {
     bool didAugment = false;
     // Subreport turn augments
     didAugment = damage.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment = heal.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment = mpHeal.applyAugmentForTurns(augment, turnCount) || didAugment;
     didAugment = buff.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment =
+        permBuff.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment = atb.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment = ailment.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment =
+        ailmentCleanse.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment =
+        debuffCleanse.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment =
+        damageIncrease.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment =
+        damageReduction.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment =
+        statIncrease.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment =
+        resIncrease.applyAugmentForTurns(augment, turnCount) || didAugment;
     return didAugment;
   }
 
@@ -539,6 +606,9 @@ class SkillReport {
     newReport.requirements.add(requirement);
     return newReport;
   }
+
+  bool hasValidTurnAssociation(SkillSubReport<dynamic> subreport) =>
+      turnCount == null || subreport.affectedByTurns;
 
   bool get dealsDamage => damage._offense > 0 || damage.hpPercentDamage > 0;
 
@@ -894,9 +964,11 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
     implements Comparable<R> {
   double probability;
 
-  SkillSubReport({required this.probability});
+  bool affectedByTurns;
 
-  SkillSubReport.fromSkill() : probability = 100;
+  SkillSubReport({required this.probability, required this.affectedByTurns});
+
+  SkillSubReport.fromSkill() : probability = 100, affectedByTurns = false;
 
   R clone();
 
@@ -911,7 +983,16 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
 
   bool applyAugmentEffects(SkillAugment augment);
 
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount);
+  @nonVirtual
+  bool applyAugmentForTurns(SkillAugment augment, int turnCount) {
+    bool didAugment = applyAugmentEffectsForTurns(augment, turnCount);
+    if (didAugment) {
+      affectedByTurns = true;
+    }
+    return didAugment;
+  }
+
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount);
 
   String toReport();
 
@@ -950,6 +1031,7 @@ class DamageReport extends SkillSubReport<DamageReport> {
 
   DamageReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.multiplier,
     required this.defGuard,
     required this.mndGuard,
@@ -989,6 +1071,7 @@ class DamageReport extends SkillSubReport<DamageReport> {
   @override
   DamageReport clone() => DamageReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     multiplier: multiplier,
     defGuard: defGuard,
     mndGuard: mndGuard,
@@ -1043,7 +1126,7 @@ class DamageReport extends SkillSubReport<DamageReport> {
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) {
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) {
     bool didAugment = false;
     if (augment is MultiplierMultiplyPerTurnAugment) {
       didAugment = true;
@@ -1069,6 +1152,7 @@ class HealReport extends SkillSubReport<HealReport> {
 
   HealReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.percentDrain,
     required this.hpRegen,
     required this.percentHeal,
@@ -1092,6 +1176,7 @@ class HealReport extends SkillSubReport<HealReport> {
   @override
   HealReport clone() => HealReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     percentDrain: percentDrain,
     hpRegen: hpRegen.clone(),
     percentHeal: percentHeal,
@@ -1117,7 +1202,8 @@ class HealReport extends SkillSubReport<HealReport> {
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) => false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
@@ -1134,6 +1220,7 @@ class MpHealReport extends SkillSubReport<MpHealReport> {
 
   MpHealReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.percentHeal,
     required this.flatHeal,
   });
@@ -1149,6 +1236,7 @@ class MpHealReport extends SkillSubReport<MpHealReport> {
   @override
   MpHealReport clone() => MpHealReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     percentHeal: percentHeal,
     flatHeal: flatHeal,
   );
@@ -1164,7 +1252,8 @@ class MpHealReport extends SkillSubReport<MpHealReport> {
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) => false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
@@ -1185,6 +1274,7 @@ class BuffReport extends SkillSubReport<BuffReport> {
 
   BuffReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.atk,
     required this.def,
     required this.mag,
@@ -1210,6 +1300,7 @@ class BuffReport extends SkillSubReport<BuffReport> {
   @override
   BuffReport clone() => BuffReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     atk: atk,
     def: def,
     mag: mag,
@@ -1254,7 +1345,7 @@ class BuffReport extends SkillSubReport<BuffReport> {
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) {
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) {
     bool didAugment = false;
     if (augment is AttackBuffPerTurnAugment) {
       didAugment = true;
@@ -1304,6 +1395,7 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
 
   PermBuffReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.atk,
     required this.def,
     required this.mag,
@@ -1343,6 +1435,7 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
   @override
   PermBuffReport clone() => PermBuffReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     atk: atk,
     def: def,
     mag: mag,
@@ -1387,7 +1480,8 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) => false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
@@ -1411,6 +1505,7 @@ class AtbReport extends SkillSubReport<AtbReport> {
 
   AtbReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.increase,
     required this.initiative,
     this.customRangeAtbInitiative,
@@ -1439,6 +1534,7 @@ class AtbReport extends SkillSubReport<AtbReport> {
   @override
   AtbReport clone() => AtbReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     increase: increase,
     initiative: initiative,
     customRange: _customRange,
@@ -1460,7 +1556,8 @@ class AtbReport extends SkillSubReport<AtbReport> {
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) => false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
@@ -1481,6 +1578,7 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
 
   AilmentReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.psn,
     required this.par,
     required this.hvy,
@@ -1522,6 +1620,7 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
   @override
   AilmentReport clone() => AilmentReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     psn: psn.clone(),
     par: par.clone(),
     hvy: hvy.clone(),
@@ -1543,7 +1642,8 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) => false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
@@ -1559,6 +1659,7 @@ class AilmentCleanseReport extends SkillSubReport<AilmentCleanseReport> {
 
   AilmentCleanseReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.ailmentCleanses,
   });
 
@@ -1577,6 +1678,7 @@ class AilmentCleanseReport extends SkillSubReport<AilmentCleanseReport> {
   @override
   AilmentCleanseReport clone() => AilmentCleanseReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     ailmentCleanses: ailmentCleanses.toSet(),
   );
 
@@ -1607,7 +1709,8 @@ class AilmentCleanseReport extends SkillSubReport<AilmentCleanseReport> {
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) => false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
@@ -1622,6 +1725,7 @@ class DebuffCleanseReport extends SkillSubReport<DebuffCleanseReport> {
 
   DebuffCleanseReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.debuffCleanses,
   });
 
@@ -1642,6 +1746,7 @@ class DebuffCleanseReport extends SkillSubReport<DebuffCleanseReport> {
   @override
   DebuffCleanseReport clone() => DebuffCleanseReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     debuffCleanses: debuffCleanses.toSet(),
   );
 
@@ -1680,7 +1785,8 @@ class DebuffCleanseReport extends SkillSubReport<DebuffCleanseReport> {
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) => false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
@@ -1696,6 +1802,7 @@ class DamageIncreaseReport extends SkillSubReport<DamageIncreaseReport> {
 
   DamageIncreaseReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.damageIncreasedBuff,
     this.customRange,
   });
@@ -1714,6 +1821,7 @@ class DamageIncreaseReport extends SkillSubReport<DamageIncreaseReport> {
   @override
   DamageIncreaseReport clone() => DamageIncreaseReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     damageIncreasedBuff: damageIncreasedBuff.clone(),
     customRange: customRange,
   );
@@ -1734,7 +1842,8 @@ class DamageIncreaseReport extends SkillSubReport<DamageIncreaseReport> {
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) => false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
@@ -1750,6 +1859,7 @@ class DamageReductionReport extends SkillSubReport<DamageReductionReport> {
 
   DamageReductionReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.damageReceivedBuff,
     this.customRange,
   });
@@ -1772,6 +1882,7 @@ class DamageReductionReport extends SkillSubReport<DamageReductionReport> {
   @override
   DamageReductionReport clone() => DamageReductionReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     damageReceivedBuff: damageReceivedBuff.clone(),
     customRange: customRange,
   );
@@ -1796,7 +1907,8 @@ class DamageReductionReport extends SkillSubReport<DamageReductionReport> {
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) => false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
@@ -1817,6 +1929,7 @@ class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
 
   StatIncreaseReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.atk,
     required this.def,
     required this.mag,
@@ -1846,6 +1959,7 @@ class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
   @override
   StatIncreaseReport clone() => StatIncreaseReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     atk: atk,
     def: def,
     mag: mag,
@@ -1890,7 +2004,8 @@ class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) => false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
@@ -1919,6 +2034,7 @@ class ResistanceIncreaseReport
 
   ResistanceIncreaseReport({
     required super.probability,
+    required super.affectedByTurns,
     required this.psn,
     required this.par,
     required this.hvy,
@@ -1969,6 +2085,7 @@ class ResistanceIncreaseReport
   @override
   ResistanceIncreaseReport clone() => ResistanceIncreaseReport(
     probability: probability,
+    affectedByTurns: affectedByTurns,
     psn: psn,
     par: par,
     hvy: hvy,
@@ -2018,7 +2135,8 @@ class ResistanceIncreaseReport
   }
 
   @override
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) => false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
