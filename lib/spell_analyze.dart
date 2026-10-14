@@ -204,12 +204,20 @@ void augmentReports(
 ) {
   List<SkillReport> augmentedReports;
   if (skill is TurnCountBasedAugment) {
-    Set<int> turns = <int>{1};
-    if (skill.turnCountCap != null) {
-      int cap = skill.turnCountCap!;
-      turns.addAll(<int>[cap ~/ 4, cap ~/ 2, cap * 3 ~/ 4, cap]);
+    Set<int> turns = <int>{skill.turnCountRequirement + 1};
+    int? cap = skill.turnCountCap;
+    int requirement = skill.turnCountRequirement;
+    if (cap == null) {
+      turns.addAll(
+        <int>[5, 10, 15, 20].map((int i) => requirement + i),
+      );
     } else {
-      turns.addAll(<int>[5, 10, 15, 20]);
+      int gap = cap - skill.turnCountRequirement;
+      turns.addAll(
+        <int>[gap ~/ 4, gap ~/ 2, 3 * gap ~/ 4, gap].map(
+          (int i) => requirement + i,
+        ),
+      );
     }
     augmentedReports = <SkillReport>[];
     for (int turnCount in turns) {
@@ -501,16 +509,6 @@ class SkillReport {
           }
         }
       }
-      if (augment is CustomAugmentRange) {
-        ReportEffectRange newRange =
-            ReportEffectRange.fromAugmentRange(augment.augmentRange);
-        if (augment is DamageDealtBuffAugment) {
-          newReport.damageIncrease.customRange = newRange;
-        }
-        if (augment is DamageReceivedBuffAugment) {
-          newReport.damageReduction.customRange = newRange;
-        }
-      }
     }
     return didAugment ? newReport : null;
   }
@@ -614,7 +612,7 @@ class SkillReport {
   String toAtbIncreaseReport() => '${atb.toReport()} | '
       '${_commonReport(
     probability * atb.probability / 100,
-    rangeOverride: atb.customRangeAtbInitiative,
+    rangeOverride: atb.customRange,
   )}';
 
   String toAilmentReport() => '${ailment.toReport()} | '
@@ -1037,6 +1035,10 @@ class DamageReport extends SkillSubReport<DamageReport> {
         spdFactor += augment.pow;
       }
     }
+    if (augment is HpPercentDamageAugment) {
+      didAugment = true;
+      hpPercentDamage += augment.hpPercentDamage;
+    }
     return didAugment;
   }
 
@@ -1052,7 +1054,7 @@ class DamageReport extends SkillSubReport<DamageReport> {
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
-      <Comparable<dynamic>>[power, pierce];
+      <Comparable<dynamic>>[power, pierce, hpPercentDamage];
 
   @override
   String toReport() => 'Pow: ${power > 0 ? power.toStringAsFixed(2) : '--'} | '
@@ -1254,13 +1256,25 @@ class BuffReport extends SkillSubReport<BuffReport> {
   @override
   bool applyAugmentForTurns(SkillAugment augment, int turnCount) {
     bool didAugment = false;
+    if (augment is AttackBuffPerTurnAugment) {
+      didAugment = true;
+      atk += augment.atkBuffForTurns(turnCount);
+    }
     if (augment is DefenseBuffPerTurnAugment) {
       didAugment = true;
       def += augment.defBuffForTurns(turnCount);
     }
+    if (augment is MagicBuffPerTurnAugment) {
+      didAugment = true;
+      mag += augment.magBuffForTurns(turnCount);
+    }
     if (augment is MindBuffPerTurnAugment) {
       didAugment = true;
       mnd += augment.mndBuffForTurns(turnCount);
+    }
+    if (augment is SpeedBuffPerTurnAugment) {
+      didAugment = true;
+      spd += augment.spdBuffForTurns(turnCount);
     }
     return didAugment;
   }
@@ -1392,6 +1406,7 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
 class AtbReport extends SkillSubReport<AtbReport> {
   int increase;
   int initiative;
+  ReportEffectRange? _customRange;
   ReportEffectRange? customRangeAtbInitiative;
 
   AtbReport({
@@ -1399,7 +1414,8 @@ class AtbReport extends SkillSubReport<AtbReport> {
     required this.increase,
     required this.initiative,
     this.customRangeAtbInitiative,
-  });
+    ReportEffectRange? customRange,
+  }) : _customRange = customRange;
 
   AtbReport.fromSkill(Skill skill) :
     increase = skill is AtbIncreaser && skill is! AtbInitiativeIncreaser
@@ -1415,6 +1431,9 @@ class AtbReport extends SkillSubReport<AtbReport> {
       : null,
     super.fromSkill();
 
+  ReportEffectRange? get customRange =>
+      _customRange ?? customRangeAtbInitiative;
+
   bool get providesIncrease => increase > 0 || initiative > 0;
 
   @override
@@ -1422,6 +1441,7 @@ class AtbReport extends SkillSubReport<AtbReport> {
     probability: probability,
     increase: increase,
     initiative: initiative,
+    customRange: _customRange,
     customRangeAtbInitiative: customRangeAtbInitiative,
   );
 
@@ -1431,6 +1451,10 @@ class AtbReport extends SkillSubReport<AtbReport> {
     if (augment is AtbIncreaseAugment) {
       didAugment = true;
       increase += augment.atbIncrease;
+    }
+    if (augment is CustomAugmentRange) {
+      didAugment = true;
+      _customRange = ReportEffectRange.fromAugmentRange(augment.augmentRange);
     }
     return didAugment;
   }
@@ -1702,6 +1726,10 @@ class DamageIncreaseReport extends SkillSubReport<DamageIncreaseReport> {
       damageIncreasedBuff.percent += augment.dmgDealtBuff;
       damageIncreasedBuff.duration += augment.dmgDealtBuffDuration;
     }
+    if (augment is CustomAugmentRange) {
+      didAugment = true;
+      customRange = ReportEffectRange.fromAugmentRange(augment.augmentRange);
+    }
     return didAugment;
   }
 
@@ -1759,6 +1787,10 @@ class DamageReductionReport extends SkillSubReport<DamageReductionReport> {
     if (augment is PercentDamageReduceAugment) {
       didAugment = true;
       damageReceivedBuff.percent += augment.dmgReducedPercent;
+    }
+    if (augment is CustomAugmentRange) {
+      didAugment = true;
+      customRange = ReportEffectRange.fromAugmentRange(augment.augmentRange);
     }
     return didAugment;
   }

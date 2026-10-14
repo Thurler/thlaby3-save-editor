@@ -828,16 +828,15 @@ class _AssaultBeaconTurnGauge
 }
 
 class _AssaultBeaconTurnConversion
-    with UniqueSkill, SkillAugmentSkill
-    implements
-        SpellAugmentSkill,
-        AttackBuffAugment,
-        DefenseBuffAugment,
-        MagicBuffAugment,
-        MindBuffAugment,
-        SpeedBuffAugment,
-        TurnCountBasedAugment,
-        TurnCountResetAugment {
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        AttackBuffPerTurnAugment,
+        DefenseBuffPerTurnAugment,
+        MagicBuffPerTurnAugment,
+        MindBuffPerTurnAugment,
+        SpeedBuffPerTurnAugment
+    implements SpellAugmentSkill, TurnCountResetAugment {
   const _AssaultBeaconTurnConversion();
 
   @override
@@ -854,6 +853,12 @@ class _AssaultBeaconTurnConversion
   SpellSkill get baseSkill => assaultBeacon;
 
   @override
+  int? get turnCountCap => 15;
+
+  @override
+  int get turnCountRequirement => 3;
+
+  @override
   int get atkBuff => 4;
 
   @override
@@ -867,9 +872,6 @@ class _AssaultBeaconTurnConversion
 
   @override
   int get spdBuff => 4;
-
-  @override
-  int? get turnCountCap => 15; // Could be less, check interaction resolution
 }
 
 class _AssaultBeacon2
@@ -1267,6 +1269,9 @@ class _CelestialStasisTurnConverion
 
   @override
   int get silDuration => 0;
+
+  @override
+  int get turnCountRequirement => 0;
 }
 
 class _ReadingStars with UniqueSkill implements AtbInitiativeIncreaser {

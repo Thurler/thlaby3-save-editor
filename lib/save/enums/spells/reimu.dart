@@ -565,6 +565,9 @@ class _GreatHakureiBarrierTurnConversion
   int? get turnCountCap => null;
 
   @override
+  int get turnCountRequirement => 0;
+
+  @override
   int get defBuff => 4;
 
   @override
@@ -810,6 +813,9 @@ class _FlashExorcismBarrierTurnConversion
   int? get turnCountCap => null;
 
   @override
+  int get turnCountRequirement => 0;
+
+  @override
   double get multiplier => 0.1;
 }
 
@@ -966,6 +972,9 @@ class _DreamSealTurnConversion
 
   @override
   int? get turnCountCap => 20;
+
+  @override
+  int get turnCountRequirement => 0;
 
   @override
   double get multiplier => 0.08;
