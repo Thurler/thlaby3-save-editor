@@ -76,6 +76,16 @@ void main() {
     (SkillReport report) => report.printReport(report.permBuff),
   );
   printReports(
+    'Debuff Report',
+    char.where(
+      (SkillReport report) =>
+          report.providesDebuff &&
+          report.hasValidTurnAssociation(report.debuff),
+    ).toList(),
+    SkillReport.debuffCompareTo,
+    (SkillReport report) => report.printReport(report.debuff),
+  );
+  printReports(
     'ATB Increase Report',
     char.where(
       (SkillReport report) =>
@@ -183,6 +193,9 @@ Iterable<SkillReport> makeReports(Character character) {
   Map<UniqueSkill, List<SkillReport>> reportsBySkill =
       <UniqueSkill, List<SkillReport>>{};
   Map<String, double> damageBuffIncreases = <String, double>{};
+  Map<String, double> buffIncreases = <String, double>{};
+  Map<String, AilmentData> debuffIncreases = <String, AilmentData>{};
+  Map<String, AilmentData> ailmentIncreases = <String, AilmentData>{};
   Map<String, CondtionalDamageIncrease> conditionalDamageIncreases =
       <String, CondtionalDamageIncrease>{};
   for (UniqueSkill skill in baseSkills) {
@@ -190,6 +203,25 @@ Iterable<SkillReport> makeReports(Character character) {
     if (skill is DamageDealtBuffer) {
       damageBuffIncreases[skill.prettyName] =
           (skill as DamageDealtBuffer).dmgDealtBuff;
+    }
+    if (skill is BuffMultiplierEnhancer) {
+      buffIncreases[skill.prettyName] =
+          (skill as BuffMultiplierEnhancer).buffDurationIncrease;
+    }
+    if (skill is DebuffMultiplierEnhancer) {
+      DebuffMultiplierEnhancer debuffSkill = skill as DebuffMultiplierEnhancer;
+      debuffIncreases[skill.prettyName] = AilmentData(
+        duration: debuffSkill.debuffDurationIncrease,
+        chance: debuffSkill.debuffChanceIncrease,
+      );
+    }
+    if (skill is AilmentMultiplierEnhancer) {
+      AilmentMultiplierEnhancer ailmentSkill =
+          skill as AilmentMultiplierEnhancer;
+      ailmentIncreases[skill.prettyName] = AilmentData(
+        duration: ailmentSkill.durationIncrease,
+        chance: ailmentSkill.chanceIncrease,
+      );
     }
     if (skill is ElementMultiplierEnhancerSkill) {
       conditionalDamageIncreases[skill.prettyName] = (
@@ -259,6 +291,32 @@ Iterable<SkillReport> makeReports(Character character) {
       );
     }
     reportList.addAll(augmentedReports);
+  }
+  for (MapEntry<String, double> entry in buffIncreases.entries) {
+    for (List<SkillReport> reportList in reportsBySkill.values) {
+      List<SkillReport> newReports = reportList.map(
+        (SkillReport report) => report.augmentForBuffs(entry.value, entry.key),
+      ).nonNulls.toList();
+      reportList.addAll(newReports);
+    }
+  }
+  for (MapEntry<String, AilmentData> entry in debuffIncreases.entries) {
+    for (List<SkillReport> reportList in reportsBySkill.values) {
+      List<SkillReport> newReports = reportList.map(
+        (SkillReport report) =>
+            report.augmentForDebuffs(entry.value, entry.key),
+      ).nonNulls.toList();
+      reportList.addAll(newReports);
+    }
+  }
+  for (MapEntry<String, AilmentData> entry in ailmentIncreases.entries) {
+    for (List<SkillReport> reportList in reportsBySkill.values) {
+      List<SkillReport> newReports = reportList.map(
+        (SkillReport report) =>
+            report.augmentForAilment(entry.value, entry.key),
+      ).nonNulls.toList();
+      reportList.addAll(newReports);
+    }
   }
   for (MapEntry<String, CondtionalDamageIncrease> entry
       in conditionalDamageIncreases.entries) {
@@ -371,6 +429,7 @@ class SkillReport {
   final MpHealReport mpHeal;
   final BuffReport buff;
   final PermBuffReport permBuff;
+  final DebuffReport debuff;
   final AtbIncreaseReport atbIncrease;
   final AtbDecreaseReport atbDecrease;
   final AilmentReport ailment;
@@ -398,6 +457,7 @@ class SkillReport {
     required this.mpHeal,
     required this.buff,
     required this.permBuff,
+    required this.debuff,
     required this.atbIncrease,
     required this.atbDecrease,
     required this.ailment,
@@ -456,6 +516,7 @@ class SkillReport {
     mpHeal = MpHealReport.fromSkill(skill),
     buff = BuffReport.fromSkill(skill),
     permBuff = PermBuffReport.fromSkill(skill),
+    debuff = DebuffReport.fromSkill(skill),
     atbIncrease = AtbIncreaseReport.fromSkill(skill),
     atbDecrease = AtbDecreaseReport.fromSkill(skill),
     ailment = AilmentReport.fromSkill(skill),
@@ -483,6 +544,7 @@ class SkillReport {
       mpHeal: mpHeal.clone(),
       buff: buff.clone(),
       permBuff: permBuff.clone(),
+      debuff: debuff.clone(),
       atbIncrease: atbIncrease.clone(),
       atbDecrease: atbDecrease.clone(),
       ailment: ailment.clone(),
@@ -554,6 +616,7 @@ class SkillReport {
     didAugment = mpHeal.applyAugment(augment, probability) || didAugment;
     didAugment = buff.applyAugment(augment, probability) || didAugment;
     didAugment = permBuff.applyAugment(augment, probability) || didAugment;
+    didAugment = debuff.applyAugment(augment, probability) || didAugment;
     didAugment = atbIncrease.applyAugment(augment, probability) || didAugment;
     didAugment = atbDecrease.applyAugment(augment, probability) || didAugment;
     didAugment = ailment.applyAugment(augment, probability) || didAugment;
@@ -578,6 +641,7 @@ class SkillReport {
     didAugment = buff.applyAugmentForTurns(augment, turnCount) || didAugment;
     didAugment =
         permBuff.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment = debuff.applyAugmentForTurns(augment, turnCount) || didAugment;
     didAugment =
         atbIncrease.applyAugmentForTurns(augment, turnCount) || didAugment;
     didAugment =
@@ -655,6 +719,54 @@ class SkillReport {
     return newReport;
   }
 
+  SkillReport? augmentForBuffs(double multiplier, String requirement) {
+    if (!buff.providesBuff) {
+      return null;
+    }
+    SkillReport newReport = clone();
+    newReport.buff.atk *= multiplier;
+    newReport.buff.def *= multiplier;
+    newReport.buff.mag *= multiplier;
+    newReport.buff.mnd *= multiplier;
+    newReport.buff.spd *= multiplier;
+    newReport.buff.acc *= multiplier;
+    newReport.buff.eva *= multiplier;
+    newReport.requirements.add(requirement);
+    return newReport;
+  }
+
+  SkillReport? augmentForDebuffs(AilmentData multiplier, String requirement) {
+    if (!debuff.providesDebuff) {
+      return null;
+    }
+    SkillReport newReport = clone();
+    newReport.debuff.atk.applyMultiplier(multiplier);
+    newReport.debuff.def.applyMultiplier(multiplier);
+    newReport.debuff.mag.applyMultiplier(multiplier);
+    newReport.debuff.mnd.applyMultiplier(multiplier);
+    newReport.debuff.spd.applyMultiplier(multiplier);
+    newReport.debuff.acc.applyMultiplier(multiplier);
+    newReport.debuff.eva.applyMultiplier(multiplier);
+    newReport.requirements.add(requirement);
+    return newReport;
+  }
+
+  SkillReport? augmentForAilment(AilmentData multiplier, String requirement) {
+    if (!ailment.inflictsAilment) {
+      return null;
+    }
+    SkillReport newReport = clone();
+    newReport.ailment.psn.applyMultiplier(multiplier);
+    newReport.ailment.par.applyMultiplier(multiplier);
+    newReport.ailment.hvy.applyMultiplier(multiplier);
+    newReport.ailment.sil.applyMultiplier(multiplier);
+    newReport.ailment.trr.applyMultiplier(multiplier);
+    newReport.ailment.shk *= multiplier.chance;
+    newReport.ailment.dth *= multiplier.chance;
+    newReport.requirements.add(requirement);
+    return newReport;
+  }
+
   bool hasValidTurnAssociation(SkillSubReport<dynamic> subreport) =>
       turnCount == null || turnCount == 0 || subreport.affectedByTurns;
 
@@ -667,6 +779,8 @@ class SkillReport {
   bool get providesBuff => buff.providesBuff;
 
   bool get providesPermanentBuff => permBuff.providesBuff;
+
+  bool get providesDebuff => debuff.providesDebuff;
 
   bool get providesAtbIncrease => atbIncrease.providesIncrease;
 
@@ -775,6 +889,14 @@ class SkillReport {
     int buffCompare = foo.permBuff.compareTo(bar.permBuff);
     if (buffCompare != 0) {
       return -buffCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int debuffCompareTo(SkillReport foo, SkillReport bar) {
+    int debuffCompare = foo.debuff.compareTo(bar.debuff);
+    if (debuffCompare != 0) {
+      return -debuffCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -915,6 +1037,11 @@ class AilmentData implements Comparable<AilmentData> {
       return durationCompare;
     }
     return chance.compareTo(other.chance);
+  }
+
+  void applyMultiplier(AilmentData multiplier) {
+    duration *= multiplier.duration;
+    chance *= multiplier.chance;
   }
 }
 
@@ -1304,13 +1431,13 @@ class MpHealReport extends SkillSubReport<MpHealReport> {
 }
 
 class BuffReport extends SkillSubReport<BuffReport> {
-  int atk;
-  int def;
-  int mag;
-  int mnd;
-  int spd;
-  int acc;
-  int eva;
+  double atk;
+  double def;
+  double mag;
+  double mnd;
+  double spd;
+  double acc;
+  double eva;
 
   BuffReport({
     required super.probability,
@@ -1326,13 +1453,20 @@ class BuffReport extends SkillSubReport<BuffReport> {
   });
 
   BuffReport.fromSkill(Skill skill) :
-    atk = skill is AttackBuffer ? (skill as AttackBuffer).atkBuff : 0,
-    def = skill is DefenseBuffer ? (skill as DefenseBuffer).defBuff : 0,
-    mag = skill is MagicBuffer ? (skill as MagicBuffer).magBuff : 0,
-    mnd = skill is MindBuffer ? (skill as MindBuffer).mndBuff : 0,
-    spd = skill is SpeedBuffer ? (skill as SpeedBuffer).spdBuff : 0,
-    acc = skill is AccuracyBuffer ? (skill as AccuracyBuffer).accBuff : 0,
-    eva = skill is EvasionBuffer ? (skill as EvasionBuffer).evaBuff : 0,
+    atk =
+        skill is AttackBuffer ? (skill as AttackBuffer).atkBuff.toDouble() : 0,
+    def = skill is DefenseBuffer
+      ? (skill as DefenseBuffer).defBuff.toDouble()
+      : 0,
+    mag = skill is MagicBuffer ? (skill as MagicBuffer).magBuff.toDouble() : 0,
+    mnd = skill is MindBuffer ? (skill as MindBuffer).mndBuff.toDouble() : 0,
+    spd = skill is SpeedBuffer ? (skill as SpeedBuffer).spdBuff.toDouble() : 0,
+    acc = skill is AccuracyBuffer
+      ? (skill as AccuracyBuffer).accBuff.toDouble()
+      : 0,
+    eva = skill is EvasionBuffer
+      ? (skill as EvasionBuffer).evaBuff.toDouble()
+      : 0,
     super.fromSkill();
 
   bool get providesBuff =>
@@ -1417,13 +1551,13 @@ class BuffReport extends SkillSubReport<BuffReport> {
       <Comparable<dynamic>>[atk, def, mag, mnd, spd, acc, eva];
 
   @override
-  String toReport() => 'ATK: ${atk > 0 ? atk : '--'} | '
-      'DEF: ${def > 0 ? def : '--'} | '
-      'MAG: ${mag > 0 ? mag : '--'} | '
-      'MND: ${mnd > 0 ? mnd : '--'} | '
-      'SPD: ${spd > 0 ? spd : '--'} | '
-      'ACC: ${acc > 0 ? acc : '--'} | '
-      'EVA: ${eva > 0 ? eva : '--'}';
+  String toReport() => 'ATK: ${atk > 0 ? atk.toStringAsFixed(1) : '--'} | '
+      'DEF: ${def > 0 ? def.toStringAsFixed(1) : '--'} | '
+      'MAG: ${mag > 0 ? mag.toStringAsFixed(1) : '--'} | '
+      'MND: ${mnd > 0 ? mnd.toStringAsFixed(1) : '--'} | '
+      'SPD: ${spd > 0 ? spd.toStringAsFixed(1) : '--'} | '
+      'ACC: ${acc > 0 ? acc.toStringAsFixed(1) : '--'} | '
+      'EVA: ${eva > 0 ? eva.toStringAsFixed(1) : '--'}';
 }
 
 class PermBuffReport extends SkillSubReport<PermBuffReport> {
@@ -1539,6 +1673,77 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
       'SPD: ${spd > 0 ? spd : '--'} | '
       'ACC: ${acc > 0 ? acc : '--'} | '
       'EVA: ${eva > 0 ? eva : '--'}';
+}
+
+class DebuffReport extends SkillSubReport<DebuffReport> {
+  AilmentData atk;
+  AilmentData def;
+  AilmentData mag;
+  AilmentData mnd;
+  AilmentData spd;
+  AilmentData acc;
+  AilmentData eva;
+
+  DebuffReport({
+    required super.probability,
+    required super.affectedByTurns,
+    required this.atk,
+    required this.def,
+    required this.mag,
+    required this.mnd,
+    required this.spd,
+    required this.acc,
+    required this.eva,
+    super.customRange,
+  });
+
+  DebuffReport.fromSkill(_) :
+    atk = AilmentData.zero(),
+    def = AilmentData.zero(),
+    mag = AilmentData.zero(),
+    mnd = AilmentData.zero(),
+    spd = AilmentData.zero(),
+    acc = AilmentData.zero(),
+    eva = AilmentData.zero(),
+    super.fromSkill();
+
+  bool get providesDebuff =>
+      atk.duration > 0 ||
+      def.duration > 0 ||
+      mag.duration > 0 ||
+      mnd.duration > 0 ||
+      spd.duration > 0 ||
+      acc.duration > 0 ||
+      eva.duration > 0;
+
+  @override
+  DebuffReport clone() => DebuffReport(
+    probability: probability,
+    affectedByTurns: affectedByTurns,
+    customRange: customRange,
+    atk: atk.clone(),
+    def: def.clone(),
+    mag: mag.clone(),
+    mnd: mnd.clone(),
+    spd: spd.clone(),
+    acc: acc.clone(),
+    eva: eva.clone(),
+  );
+
+  @override
+  bool applyAugmentEffects(SkillAugment augment) => false;
+
+  @override
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
+
+  @override
+  List<Comparable<dynamic>> get comparisonAttributes =>
+      <Comparable<dynamic>>[atk, def, mag, mnd, spd, acc, eva];
+
+  @override
+  String toReport() => 'ATK: $atk | DEF: $def | MAG: $mag | MND: $mnd | '
+      'SPD: $spd | ACC: $acc | EVA: $eva';
 }
 
 class AtbIncreaseReport extends SkillSubReport<AtbIncreaseReport> {
