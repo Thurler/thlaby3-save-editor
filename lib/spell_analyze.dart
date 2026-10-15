@@ -464,36 +464,42 @@ class SkillReport {
     damageIncrease = DamageIncreaseReport.fromSkill(skill),
     damageReduction = DamageReductionReport.fromSkill(skill),
     statIncrease = StatIncreaseReport.fromSkill(skill),
-    resIncrease = ResistanceIncreaseReport.fromSkill(skill);
+    resIncrease = ResistanceIncreaseReport.fromSkill(skill) {
+    heal.associatedDamageReport = damage;
+  }
 
-  SkillReport clone() => SkillReport(
-    probability: probability,
-    baseSkill: baseSkill,
-    mpCost: mpCost,
-    delay: delay,
-    elements: elements,
-    effectRange: effectRange,
-    cooldown: cooldown,
-    accModifier: accModifier,
-    damage: damage.clone(),
-    heal: heal.clone(),
-    mpHeal: mpHeal.clone(),
-    buff: buff.clone(),
-    permBuff: permBuff.clone(),
-    atbIncrease: atbIncrease.clone(),
-    atbDecrease: atbDecrease.clone(),
-    ailment: ailment.clone(),
-    ailmentCleanse: ailmentCleanse.clone(),
-    debuffCleanse: debuffCleanse.clone(),
-    damageIncrease: damageIncrease.clone(),
-    damageReduction: damageReduction.clone(),
-    statIncrease: statIncrease.clone(),
-    resIncrease: resIncrease.clone(),
-    baseAugments: baseAugments.toList(),
-    augments: augments.toList(),
-    requirements: requirements.toList(),
-    turnCount: turnCount,
-  );
+  SkillReport clone() {
+    SkillReport newReport = SkillReport(
+      probability: probability,
+      baseSkill: baseSkill,
+      mpCost: mpCost,
+      delay: delay,
+      elements: elements,
+      effectRange: effectRange,
+      cooldown: cooldown,
+      accModifier: accModifier,
+      damage: damage.clone(),
+      heal: heal.clone(),
+      mpHeal: mpHeal.clone(),
+      buff: buff.clone(),
+      permBuff: permBuff.clone(),
+      atbIncrease: atbIncrease.clone(),
+      atbDecrease: atbDecrease.clone(),
+      ailment: ailment.clone(),
+      ailmentCleanse: ailmentCleanse.clone(),
+      debuffCleanse: debuffCleanse.clone(),
+      damageIncrease: damageIncrease.clone(),
+      damageReduction: damageReduction.clone(),
+      statIncrease: statIncrease.clone(),
+      resIncrease: resIncrease.clone(),
+      baseAugments: baseAugments.toList(),
+      augments: augments.toList(),
+      requirements: requirements.toList(),
+      turnCount: turnCount,
+    );
+    newReport.heal.associatedDamageReport = newReport.damage;
+    return newReport;
+  }
 
   SkillReport? _validateAugment(SkillAugment augment) {
     SkillReport newReport = clone();
@@ -1200,6 +1206,7 @@ class HealReport extends SkillSubReport<HealReport> {
   double percentDrain;
   PercentDuration hpRegen;
   double percentHeal;
+  late DamageReport associatedDamageReport;
 
   HealReport({
     required super.probability,
@@ -1234,6 +1241,10 @@ class HealReport extends SkillSubReport<HealReport> {
     hpRegen: hpRegen.clone(),
     percentHeal: percentHeal,
   );
+
+  @override
+  bool get affectedByTurns =>
+      super.affectedByTurns || associatedDamageReport.affectedByTurns;
 
   @override
   bool applyAugmentEffects(SkillAugment augment) {
