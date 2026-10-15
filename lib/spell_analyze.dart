@@ -287,7 +287,7 @@ void augmentReports(
 ) {
   List<SkillReport> augmentedReports;
   if (skill is TurnCountBasedAugment) {
-    Set<int> turns = <int>{skill.turnCountRequirement + 1};
+    Set<int> turns = <int>{0, skill.turnCountRequirement + 1};
     int? cap = skill.turnCountCap;
     int requirement = skill.turnCountRequirement;
     if (cap == null) {
@@ -650,7 +650,7 @@ class SkillReport {
   }
 
   bool hasValidTurnAssociation(SkillSubReport<dynamic> subreport) =>
-      turnCount == null || subreport.affectedByTurns;
+      turnCount == null || turnCount == 0 || subreport.affectedByTurns;
 
   bool get dealsDamage => damage._offense > 0 || damage.hpPercentDamage > 0;
 
