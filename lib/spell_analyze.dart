@@ -182,13 +182,13 @@ Iterable<SkillReport> makeReports(Character character) {
   }
   Map<UniqueSkill, List<SkillReport>> reportsBySkill =
       <UniqueSkill, List<SkillReport>>{};
-  Map<String, double> damageIncreases = <String, double>{};
+  Map<String, double> damageBuffIncreases = <String, double>{};
   Map<String, CondtionalDamageIncrease> conditionalDamageIncreases =
       <String, CondtionalDamageIncrease>{};
   for (UniqueSkill skill in baseSkills) {
     reportsBySkill[skill] = <SkillReport>[SkillReport.fromSkill(skill)];
     if (skill is DamageDealtBuffer) {
-      damageIncreases[skill.prettyName] =
+      damageBuffIncreases[skill.prettyName] =
           (skill as DamageDealtBuffer).dmgDealtBuff;
     }
     if (skill is ElementMultiplierEnhancerSkill) {
@@ -211,7 +211,7 @@ Iterable<SkillReport> makeReports(Character character) {
     }
   }
   for (SkillAugment skill in augments) {
-    augmentReports(reportsBySkill[skill.baseSkill], skill, damageIncreases);
+    augmentReports(reportsBySkill[skill.baseSkill], skill, damageBuffIncreases);
     if (skill is ElementMultiplierAugment) {
       ElementMultiplierEnhancerSkill baseSkill =
           skill.baseSkill as ElementMultiplierEnhancerSkill;
@@ -248,17 +248,17 @@ Iterable<SkillReport> makeReports(Character character) {
       );
     }
   }
-  for (MapEntry<String, double> entry in damageIncreases.entries) {
-    for (List<SkillReport> reportList in reportsBySkill.values) {
-      List<SkillReport> augmentedReports = <SkillReport>[];
+  for (List<SkillReport> reportList in reportsBySkill.values) {
+    List<SkillReport> augmentedReports = <SkillReport>[];
+    for (MapEntry<String, double> entry in damageBuffIncreases.entries) {
       augmentedReports.addAll(
         reportList.map(
           (SkillReport report) =>
               report.augmentForDamageDealt(entry.value, entry.key),
         ).nonNulls,
       );
-      reportList.addAll(augmentedReports);
     }
+    reportList.addAll(augmentedReports);
   }
   for (MapEntry<String, CondtionalDamageIncrease> entry
       in conditionalDamageIncreases.entries) {
@@ -283,7 +283,7 @@ Iterable<SkillReport> makeReports(Character character) {
 void augmentReports(
   List<SkillReport>? currentReports,
   SkillAugment skill,
-  Map<String, double> damageIncreases,
+  Map<String, double> damageBuffIncreases,
 ) {
   List<SkillReport> augmentedReports;
   if (skill is TurnCountBasedAugment) {
@@ -317,12 +317,12 @@ void augmentReports(
   }
   if (skill is NaturalAugmentChain) {
     for (NaturalAugment chainSkill in skill.chainAugments) {
-      augmentReports(augmentedReports, chainSkill, damageIncreases);
+      augmentReports(augmentedReports, chainSkill, damageBuffIncreases);
     }
   }
   currentReports?.addAll(augmentedReports);
   if (skill is DamageDealtBuffer) {
-    damageIncreases[skill.description] =
+    damageBuffIncreases[skill.description] =
         (skill as DamageDealtBuffer).dmgDealtBuff;
   }
 }
