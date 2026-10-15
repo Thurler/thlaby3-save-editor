@@ -766,7 +766,7 @@ class SkillReport {
   static int damageCompareTo(SkillReport foo, SkillReport bar) {
     int damageCompare = foo.damage.compareTo(bar.damage);
     if (damageCompare != 0) {
-      return damageCompare;
+      return -damageCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -778,7 +778,7 @@ class SkillReport {
     }
     int healCompare = foo.heal.compareTo(bar.heal);
     if (healCompare != 0) {
-      return healCompare;
+      return -healCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -786,7 +786,7 @@ class SkillReport {
   static int mpHealingCompareTo(SkillReport foo, SkillReport bar) {
     int healCompare = foo.mpHeal.compareTo(bar.mpHeal);
     if (healCompare != 0) {
-      return healCompare;
+      return -healCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -794,7 +794,7 @@ class SkillReport {
   static int buffCompareTo(SkillReport foo, SkillReport bar) {
     int buffCompare = foo.buff.compareTo(bar.buff);
     if (buffCompare != 0) {
-      return buffCompare;
+      return -buffCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -802,7 +802,7 @@ class SkillReport {
   static int permanentBuffCompareTo(SkillReport foo, SkillReport bar) {
     int buffCompare = foo.permBuff.compareTo(bar.permBuff);
     if (buffCompare != 0) {
-      return buffCompare;
+      return -buffCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -810,7 +810,7 @@ class SkillReport {
   static int atbIncreaseCompareTo(SkillReport foo, SkillReport bar) {
     int atbCompare = foo.atbIncrease.compareTo(bar.atbIncrease);
     if (atbCompare != 0) {
-      return atbCompare;
+      return -atbCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -818,7 +818,7 @@ class SkillReport {
   static int atbDecreaseCompareTo(SkillReport foo, SkillReport bar) {
     int atbCompare = foo.atbDecrease.compareTo(bar.atbDecrease);
     if (atbCompare != 0) {
-      return atbCompare;
+      return -atbCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -826,7 +826,7 @@ class SkillReport {
   static int ailmentCompareTo(SkillReport foo, SkillReport bar) {
     int ailmentCompare = foo.ailment.compareTo(bar.ailment);
     if (ailmentCompare != 0) {
-      return ailmentCompare;
+      return -ailmentCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -834,7 +834,7 @@ class SkillReport {
   static int ailmentCleansingCompareTo(SkillReport foo, SkillReport bar) {
     int cleanseCompare = foo.ailmentCleanse.compareTo(bar.ailmentCleanse);
     if (cleanseCompare != 0) {
-      return cleanseCompare;
+      return -cleanseCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -842,7 +842,7 @@ class SkillReport {
   static int debuffCleansingCompareTo(SkillReport foo, SkillReport bar) {
     int cleanseCompare = foo.debuffCleanse.compareTo(bar.debuffCleanse);
     if (cleanseCompare != 0) {
-      return cleanseCompare;
+      return -cleanseCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -866,7 +866,7 @@ class SkillReport {
   static int statIncreaseCompareTo(SkillReport foo, SkillReport bar) {
     int statCompare = foo.statIncrease.compareTo(bar.statIncrease);
     if (statCompare != 0) {
-      return statCompare;
+      return -statCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -874,7 +874,7 @@ class SkillReport {
   static int resistanceIncreaseCompareTo(SkillReport foo, SkillReport bar) {
     int resCompare = foo.resIncrease.compareTo(bar.resIncrease);
     if (resCompare != 0) {
-      return resCompare;
+      return -resCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -910,14 +910,14 @@ class PercentDuration implements Comparable<PercentDuration> {
   int compareTo(PercentDuration other) {
     int percentCompare = percent.compareTo(other.percent);
     if (percentCompare != 0) {
-      return -percentCompare;
+      return percentCompare;
     }
     if (isContinuous && !other.isContinuous) {
-      return -1;
-    } else if (!isContinuous && other.isContinuous) {
       return 1;
+    } else if (!isContinuous && other.isContinuous) {
+      return -1;
     }
-    return -duration.compareTo(other.duration);
+    return duration.compareTo(other.duration);
   }
 }
 
@@ -1055,12 +1055,12 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
     for (int i = 0; i < att.length; i++) {
       int attCompare = att[i].compareTo(otherAtt[i]);
       if (attCompare != 0) {
-        return -attCompare;
+        return attCompare;
       }
     }
     int probabilityCompare = probability.compareTo(other.probability);
     if (probabilityCompare != 0) {
-      return -probabilityCompare;
+      return probabilityCompare;
     }
     return 0;
   }
