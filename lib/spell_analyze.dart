@@ -35,7 +35,7 @@ void main() {
           report.dealsDamage && report.hasValidTurnAssociation(report.damage),
     ).toList(),
     SkillReport.damageCompareTo,
-    (SkillReport report) => report.toDamageReport(),
+    (SkillReport report) => report.printReport(report.damage),
   );
   printReports(
     'Healing Report',
@@ -44,7 +44,7 @@ void main() {
           report.providesHealing && report.hasValidTurnAssociation(report.heal),
     ).toList(),
     SkillReport.healingCompareTo,
-    (SkillReport report) => report.toHealingReport(),
+    (SkillReport report) => report.printReport(report.heal),
   );
   printReports(
     'MP Healing Report',
@@ -54,7 +54,7 @@ void main() {
           report.hasValidTurnAssociation(report.mpHeal),
     ).toList(),
     SkillReport.mpHealingCompareTo,
-    (SkillReport report) => report.toMPHealingReport(),
+    (SkillReport report) => report.printReport(report.mpHeal),
   );
   printReports(
     'Buff Report',
@@ -63,7 +63,7 @@ void main() {
           report.providesBuff && report.hasValidTurnAssociation(report.buff),
     ).toList(),
     SkillReport.buffCompareTo,
-    (SkillReport report) => report.toBuffReport(),
+    (SkillReport report) => report.printReport(report.buff),
   );
   printReports(
     'Permanent Buff Report',
@@ -73,7 +73,7 @@ void main() {
           report.hasValidTurnAssociation(report.permBuff),
     ).toList(),
     SkillReport.permanentBuffCompareTo,
-    (SkillReport report) => report.toPermanentBuffReport(),
+    (SkillReport report) => report.printReport(report.permBuff),
   );
   printReports(
     'ATB Increase Report',
@@ -83,7 +83,7 @@ void main() {
           report.hasValidTurnAssociation(report.atbIncrease),
     ).toList(),
     SkillReport.atbIncreaseCompareTo,
-    (SkillReport report) => report.toAtbIncreaseReport(),
+    (SkillReport report) => report.printReport(report.atbIncrease),
   );
   printReports(
     'ATB Decrease Report',
@@ -93,7 +93,7 @@ void main() {
           report.hasValidTurnAssociation(report.atbDecrease),
     ).toList(),
     SkillReport.atbDecreaseCompareTo,
-    (SkillReport report) => report.toAtbDecreaseReport(),
+    (SkillReport report) => report.printReport(report.atbDecrease),
   );
   printReports(
     'Ailment Report',
@@ -103,7 +103,7 @@ void main() {
           report.hasValidTurnAssociation(report.ailment),
     ).toList(),
     SkillReport.ailmentCompareTo,
-    (SkillReport report) => report.toAilmentReport(),
+    (SkillReport report) => report.printReport(report.ailment),
   );
   printReports(
     'Ailment Cleanse Report',
@@ -113,7 +113,7 @@ void main() {
           report.hasValidTurnAssociation(report.ailmentCleanse),
     ).toList(),
     SkillReport.ailmentCleansingCompareTo,
-    (SkillReport report) => report.toAilmentCleansingReport(),
+    (SkillReport report) => report.printReport(report.ailmentCleanse),
   );
   printReports(
     'Debuff Cleanse Report',
@@ -123,7 +123,7 @@ void main() {
           report.hasValidTurnAssociation(report.debuffCleanse),
     ).toList(),
     SkillReport.debuffCleansingCompareTo,
-    (SkillReport report) => report.toDebuffCleansingReport(),
+    (SkillReport report) => report.printReport(report.debuffCleanse),
   );
   printReports(
     'Damage Increase Report',
@@ -133,7 +133,7 @@ void main() {
           report.hasValidTurnAssociation(report.damageIncrease),
     ).toList(),
     SkillReport.damageIncreaseCompareTo,
-    (SkillReport report) => report.toDamageIncreaseReport(),
+    (SkillReport report) => report.printReport(report.damageIncrease),
   );
   printReports(
     'Damage Reduction Report',
@@ -143,7 +143,7 @@ void main() {
           report.hasValidTurnAssociation(report.damageReduction),
     ).toList(),
     SkillReport.damageReductionCompareTo,
-    (SkillReport report) => report.toDamageReductionReport(),
+    (SkillReport report) => report.printReport(report.damageReduction),
   );
   printReports(
     'Stat Increase Report',
@@ -153,7 +153,7 @@ void main() {
           report.hasValidTurnAssociation(report.statIncrease),
     ).toList(),
     SkillReport.statIncreaseCompareTo,
-    (SkillReport report) => report.toStatIncreaseReport(),
+    (SkillReport report) => report.printReport(report.statIncrease),
   );
   printReports(
     'Resistance Increase Report',
@@ -163,7 +163,7 @@ void main() {
           report.hasValidTurnAssociation(report.resIncrease),
     ).toList(),
     SkillReport.resistanceIncreaseCompareTo,
-    (SkillReport report) => report.toResistanceIncreaseReport(),
+    (SkillReport report) => report.printReport(report.resIncrease),
   );
 }
 
@@ -698,7 +698,7 @@ class SkillReport {
         (String requirement) => '    - $requirement',
       ).toSet().join('\n')}';
 
-  String _commonReport(SkillSubReport<dynamic> subreport) =>
+  String printReport(SkillSubReport<dynamic> subreport) =>
       '${subreport.toReport()} | '
       'Dly: $delay | Acc: $accModifier | Cd: $cooldown | '
       'MP: $mpCost | T: ${turnCount?.toString().padLeft(2, '0') ?? '--'} | '
@@ -709,36 +709,6 @@ class SkillReport {
   //'${_probabilityToString(probability * subreport.probability / 100)}'
   //'${_augmentsToString()}'
   //'${_requirementsToString()}';
-
-  String toDamageReport() => _commonReport(damage);
-
-  String toHealingReport() =>
-      'Pow: ${damage.power < 0 ? (-damage.power).toStringAsFixed(2) : '--'} | '
-      '${_commonReport(heal)}';
-
-  String toMPHealingReport() => _commonReport(mpHeal);
-
-  String toBuffReport() => _commonReport(buff);
-
-  String toPermanentBuffReport() => _commonReport(permBuff);
-
-  String toAtbIncreaseReport() => _commonReport(atbIncrease);
-
-  String toAtbDecreaseReport() => _commonReport(atbDecrease);
-
-  String toAilmentReport() => _commonReport(ailment);
-
-  String toAilmentCleansingReport() => _commonReport(ailmentCleanse);
-
-  String toDebuffCleansingReport() => _commonReport(debuffCleanse);
-
-  String toDamageIncreaseReport() => _commonReport(damageIncrease);
-
-  String toDamageReductionReport() => _commonReport(damageReduction);
-
-  String toStatIncreaseReport() => _commonReport(statIncrease);
-
-  String toResistanceIncreaseReport() => _commonReport(resIncrease);
 
   static int _commonCompareTo(SkillReport foo, SkillReport bar) {
     int nameCompare =
@@ -778,10 +748,6 @@ class SkillReport {
   }
 
   static int healingCompareTo(SkillReport foo, SkillReport bar) {
-    int powerCompare = (-foo.damage.power).compareTo(-bar.damage.power);
-    if (powerCompare != 0) {
-      return -powerCompare;
-    }
     int healCompare = foo.heal.compareTo(bar.heal);
     if (healCompare != 0) {
       return -healCompare;
@@ -1146,7 +1112,7 @@ class DamageReport extends SkillSubReport<DamageReport> {
     bool didAugment = false;
     if (augment is DamageDealtAmplifyAugment) {
       didAugment = true;
-      multiplierAmplify = augment.dmgDealtAmplification;
+      multiplierAmplify *= augment.dmgDealtAmplification;
     }
     if (augment is MultiplierAugment) {
       didAugment = true;
@@ -1242,6 +1208,8 @@ class HealReport extends SkillSubReport<HealReport> {
     percentHeal: percentHeal,
   );
 
+  double get power => associatedDamageReport.power;
+
   @override
   bool get affectedByTurns =>
       super.affectedByTurns || associatedDamageReport.affectedByTurns;
@@ -1270,11 +1238,17 @@ class HealReport extends SkillSubReport<HealReport> {
       false;
 
   @override
-  List<Comparable<dynamic>> get comparisonAttributes =>
-      <Comparable<dynamic>>[percentHeal, hpRegen, percentDrain];
+  List<Comparable<dynamic>> get comparisonAttributes => <Comparable<dynamic>>[
+    associatedDamageReport.power < 0 ? -associatedDamageReport.power : 0,
+    percentHeal,
+    hpRegen,
+    percentDrain,
+  ];
 
   @override
-  String toReport() => 'Fix: ${_percentToString(percentHeal)} | '
+  String toReport() =>
+      'Pow: ${power < 0 ? (-power).toStringAsFixed(2) : '--'} | '
+      'Fix: ${_percentToString(percentHeal)} | '
       'Rgn: $hpRegen | Drn: ${_percentToString(percentDrain)}';
 }
 
