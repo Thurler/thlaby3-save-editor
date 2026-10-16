@@ -86,6 +86,16 @@ void main() {
     (SkillReport report) => report.printReport(report.debuff),
   );
   printReports(
+    'Debuff Amplification Report',
+    char.where(
+      (SkillReport report) =>
+          report.amplifiesDebuff &&
+          report.hasValidTurnAssociation(report.debuffAmplification),
+    ).toList(),
+    SkillReport.debuffAmplificationCompareTo,
+    (SkillReport report) => report.printReport(report.debuffAmplification),
+  );
+  printReports(
     'ATB Increase Report',
     char.where(
       (SkillReport report) =>
@@ -430,6 +440,7 @@ class SkillReport {
   final BuffReport buff;
   final PermBuffReport permBuff;
   final DebuffReport debuff;
+  final DebuffAmplificationReport debuffAmplification;
   final AtbIncreaseReport atbIncrease;
   final AtbDecreaseReport atbDecrease;
   final AilmentReport ailment;
@@ -458,6 +469,7 @@ class SkillReport {
     required this.buff,
     required this.permBuff,
     required this.debuff,
+    required this.debuffAmplification,
     required this.atbIncrease,
     required this.atbDecrease,
     required this.ailment,
@@ -509,6 +521,7 @@ class SkillReport {
         ...skill.castRequirements.map(
           (EffectRequirement req) => req.toString(),
         ),
+      if (skill is TurnCountResetSkill) 'Resets turn counter',
     ],
     turnCount = null,
     damage = DamageReport.fromSkill(skill),
@@ -517,6 +530,7 @@ class SkillReport {
     buff = BuffReport.fromSkill(skill),
     permBuff = PermBuffReport.fromSkill(skill),
     debuff = DebuffReport.fromSkill(skill),
+    debuffAmplification = DebuffAmplificationReport.fromSkill(skill),
     atbIncrease = AtbIncreaseReport.fromSkill(skill),
     atbDecrease = AtbDecreaseReport.fromSkill(skill),
     ailment = AilmentReport.fromSkill(skill),
@@ -545,6 +559,7 @@ class SkillReport {
       buff: buff.clone(),
       permBuff: permBuff.clone(),
       debuff: debuff.clone(),
+      debuffAmplification: debuffAmplification.clone(),
       atbIncrease: atbIncrease.clone(),
       atbDecrease: atbDecrease.clone(),
       ailment: ailment.clone(),
@@ -617,6 +632,8 @@ class SkillReport {
     didAugment = buff.applyAugment(augment, probability) || didAugment;
     didAugment = permBuff.applyAugment(augment, probability) || didAugment;
     didAugment = debuff.applyAugment(augment, probability) || didAugment;
+    didAugment =
+        debuffAmplification.applyAugment(augment, probability) || didAugment;
     didAugment = atbIncrease.applyAugment(augment, probability) || didAugment;
     didAugment = atbDecrease.applyAugment(augment, probability) || didAugment;
     didAugment = ailment.applyAugment(augment, probability) || didAugment;
@@ -642,6 +659,8 @@ class SkillReport {
     didAugment =
         permBuff.applyAugmentForTurns(augment, turnCount) || didAugment;
     didAugment = debuff.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment = debuffAmplification.applyAugmentForTurns(augment, turnCount) ||
+        didAugment;
     didAugment =
         atbIncrease.applyAugmentForTurns(augment, turnCount) || didAugment;
     didAugment =
@@ -782,6 +801,8 @@ class SkillReport {
 
   bool get providesDebuff => debuff.providesDebuff;
 
+  bool get amplifiesDebuff => debuffAmplification.amplifiesDebuff;
+
   bool get providesAtbIncrease => atbIncrease.providesIncrease;
 
   bool get providesAtbDecrease => atbDecrease.providesDecrease;
@@ -821,10 +842,10 @@ class SkillReport {
       '${_elementsToString(elements)} | '
       '${(subreport.customRange ?? effectRange).name.upperCaseFirstChar()} | '
       '${baseSkill.prettyName}'
-      '${_probabilityToString(probability * subreport.probability / 100)}';
-  //'${_probabilityToString(probability * subreport.probability / 100)}'
-  //'${_augmentsToString()}'
-  //'${_requirementsToString()}';
+      //'${_probabilityToString(probability * subreport.probability / 100)}';
+      '${_probabilityToString(probability * subreport.probability / 100)}'
+      '${_augmentsToString()}'
+      '${_requirementsToString()}';
 
   static int _commonCompareTo(SkillReport foo, SkillReport bar) {
     int nameCompare =
@@ -899,6 +920,15 @@ class SkillReport {
     int debuffCompare = foo.debuff.compareTo(bar.debuff);
     if (debuffCompare != 0) {
       return -debuffCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int debuffAmplificationCompareTo(SkillReport foo, SkillReport bar) {
+    int debuffAmpCompare =
+        foo.debuffAmplification.compareTo(bar.debuffAmplification);
+    if (debuffAmpCompare != 0) {
+      return -debuffAmpCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -1090,6 +1120,13 @@ enum ReportEffectRange {
     InitiativeRange.self => ReportEffectRange.self,
     InitiativeRange.frontline => ReportEffectRange.allAllies,
   };
+
+  factory ReportEffectRange.fromDebuffAmplificationRange(
+    DebuffAmplificationRange range,
+  ) =>
+      switch (range) {
+    DebuffAmplificationRange.allEnemies => ReportEffectRange.allEnemies,
+  };
 }
 
 abstract class SkillSubReport<R extends SkillSubReport<R>>
@@ -1106,7 +1143,9 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
     this.customRange,
   });
 
-  SkillSubReport.fromSkill() : probability = 100, affectedByTurns = false;
+  SkillSubReport.fromSkill({this.customRange}) :
+    probability = 100,
+    affectedByTurns = false;
 
   R clone();
 
@@ -1746,6 +1785,97 @@ class DebuffReport extends SkillSubReport<DebuffReport> {
   @override
   String toReport() => 'ATK: $atk | DEF: $def | MAG: $mag | MND: $mnd | '
       'SPD: $spd | ACC: $acc | EVA: $eva';
+}
+
+class DebuffAmplificationReport
+    extends SkillSubReport<DebuffAmplificationReport> {
+  double atk;
+  double def;
+  double mag;
+  double mnd;
+  double spd;
+  double acc;
+  double eva;
+
+  DebuffAmplificationReport({
+    required super.probability,
+    required super.affectedByTurns,
+    required this.atk,
+    required this.def,
+    required this.mag,
+    required this.mnd,
+    required this.spd,
+    required this.acc,
+    required this.eva,
+    super.customRange,
+  });
+
+  DebuffAmplificationReport.fromSkill(Skill skill) :
+    atk = skill is AttackDebuffAmplifier
+      ? (skill as AttackDebuffAmplifier).atkDebuffMultiplier - 1
+      : 0,
+    def = skill is DefenseDebuffAmplifier
+      ? (skill as DefenseDebuffAmplifier).defDebuffMultiplier - 1
+      : 0,
+    mag = skill is MagicDebuffAmplifier
+      ? (skill as MagicDebuffAmplifier).magDebuffMultiplier - 1
+      : 0,
+    mnd = skill is MindDebuffAmplifier
+      ? (skill as MindDebuffAmplifier).mndDebuffMultiplier - 1
+      : 0,
+    spd = skill is SpeedDebuffAmplifier
+      ? (skill as SpeedDebuffAmplifier).spdDebuffMultiplier - 1
+      : 0,
+    acc = skill is AccuracyDebuffAmplifier
+      ? (skill as AccuracyDebuffAmplifier).accDebuffMultiplier - 1
+      : 0,
+    eva = skill is EvasionDebuffAmplifier
+      ? (skill as EvasionDebuffAmplifier).evaDebuffMultiplier - 1
+      : 0,
+    super.fromSkill(
+      customRange: skill is DebuffAmplifier
+        ? ReportEffectRange.fromDebuffAmplificationRange(
+            (skill as DebuffAmplifier).amplificationRange,
+          )
+        : null,
+    );
+
+  bool get amplifiesDebuff =>
+      atk > 0 || def > 0 || mag > 0 || mnd > 0 || spd > 0 || acc > 0 || eva > 0;
+
+  @override
+  DebuffAmplificationReport clone() => DebuffAmplificationReport(
+    probability: probability,
+    affectedByTurns: affectedByTurns,
+    customRange: customRange,
+    atk: atk,
+    def: def,
+    mag: mag,
+    mnd: mnd,
+    spd: spd,
+    acc: acc,
+    eva: eva,
+  );
+
+  @override
+  bool applyAugmentEffects(SkillAugment augment) => false;
+
+  @override
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
+
+  @override
+  List<Comparable<dynamic>> get comparisonAttributes =>
+      <Comparable<dynamic>>[atk, def, mag, mnd, spd, acc, eva];
+
+  @override
+  String toReport() => 'ATK: ${_percentToString(atk * 100)} | '
+      'DEF: ${_percentToString(def * 100)} | '
+      'MAG: ${_percentToString(mag * 100)} | '
+      'MND: ${_percentToString(mnd * 100)} | '
+      'SPD: ${_percentToString(spd * 100)} | '
+      'ACC: ${_percentToString(acc * 100)} | '
+      'EVA: ${_percentToString(eva * 100)}';
 }
 
 class AtbIncreaseReport extends SkillSubReport<AtbIncreaseReport> {
