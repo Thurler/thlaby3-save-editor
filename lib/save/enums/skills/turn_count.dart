@@ -1,7 +1,12 @@
 import 'dart:math';
 
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
+
+/// An interface that signals that a skill's effect includes resetting the
+/// character's turn count to zero
+abstract interface class TurnCountReset {}
 
 /// An interface that signals that an augment's effect is somehow conditioned on
 /// the character's turn count
@@ -19,9 +24,11 @@ mixin TurnCountBasedAugment implements SkillAugment {
     : min(turnCountCap!, turns - turnCountRequirement);
 }
 
-/// A mixin that signals that an augment's effect includes resetting the
-/// character's turn count to zero
-mixin TurnCountResetAugment on SkillAugment {}
+/// A mixin that implements [TurnCountReset] logic into [UniqueSkill]
+mixin TurnCountResetSkill on UniqueSkill implements TurnCountReset {}
+
+/// A mixin that implements [TurnCountReset] logic into [SkillAugment]
+mixin TurnCountResetAugment on SkillAugment implements TurnCountReset {}
 
 /// A mixin that combines [TurnCountBasedAugment] with
 /// [MultiplierMultiplyAugment] to amplify the effect based on turn count
