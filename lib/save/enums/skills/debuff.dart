@@ -1,3 +1,56 @@
+/// An enumeration of debuff amplification range values
+enum DebuffAmplificationRange {
+  allEnemies,
+}
+
+/// An interface for skills that amplify existing debuffs on a target
+abstract interface class DebuffAmplifier {
+  /// The amplification effect's range
+  DebuffAmplificationRange get amplificationRange;
+}
+
+/// An interface for skills that amplify atk debuffs on a target
+abstract interface class AttackDebuffAmplifier implements DebuffAmplifier {
+  /// How much an existing atk debuff is multiplied by
+  double get atkDebuffMultiplier;
+}
+
+/// An interface for skills that amplify def debuffs on a target
+abstract interface class DefenseDebuffAmplifier implements DebuffAmplifier {
+  /// How much an existing def debuff is multiplied by
+  double get defDebuffMultiplier;
+}
+
+/// An interface for skills that amplify mag debuffs on a target
+abstract interface class MagicDebuffAmplifier implements DebuffAmplifier {
+  /// How much an existing mag debuff is multiplied by
+  double get magDebuffMultiplier;
+}
+
+/// An interface for skills that amplify mnd debuffs on a target
+abstract interface class MindDebuffAmplifier implements DebuffAmplifier {
+  /// How much an existing mnd debuff is multiplied by
+  double get mndDebuffMultiplier;
+}
+
+/// An interface for skills that amplify spd debuffs on a target
+abstract interface class SpeedDebuffAmplifier implements DebuffAmplifier {
+  /// How much an existing spd debuff is multiplied by
+  double get spdDebuffMultiplier;
+}
+
+/// An interface for skills that amplify acc debuffs on a target
+abstract interface class AccuracyDebuffAmplifier implements DebuffAmplifier {
+  /// How much an existing acc debuff is multiplied by
+  double get accDebuffMultiplier;
+}
+
+/// An interface for skills that amplify eva debuffs on a target
+abstract interface class EvasionDebuffAmplifier implements DebuffAmplifier {
+  /// How much an existing eva debuff is multiplied by
+  double get evaDebuffMultiplier;
+}
+
 /// An interface for skills that completely cleanse attack debuffs from the
 /// target
 abstract interface class AttackDebuffCleanser {}
