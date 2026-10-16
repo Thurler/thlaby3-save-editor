@@ -1,6 +1,7 @@
 import 'package:thlaby3_save_editor/save/enums/skills/focus_reaction.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
@@ -61,6 +62,8 @@ mixin UniqueSkill implements Skill {
     magicDamage,
     ailmentBoost,
     buffDebuffBoost,
+    // Maribel unique skills
+    relativePsychology,
   ];
 
   @override
@@ -165,9 +168,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Maribel skills
-  hazyBarrierDefense('Hazy Barrier Defense', 3),
-  hazyBarrierAttack('Hazy Barrier Attack', 3),
-  relativePsychology('Relative Psychology Knowledge', 3),
   noviceBarrier(
     'Novice Handmade Barrier',
     3,

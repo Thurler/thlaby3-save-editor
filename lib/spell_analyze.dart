@@ -27,7 +27,7 @@ typedef CondtionalDamageIncrease = ({
 });
 
 void main() {
-  Iterable<SkillReport> char = makeReports(Character.renko);
+  Iterable<SkillReport> char = makeReports(Character.maribel);
   printReports(
     'Damage Report',
     char.where(

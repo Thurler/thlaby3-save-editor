@@ -2,6 +2,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/focus_reaction.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/training.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 import 'package:thlaby3_save_editor/save/skill_tree.dart';
@@ -173,9 +174,9 @@ enum Character {
     ],
     <LevelGate, Map<int, UniqueSkill>>{
       LevelGate.first: <int, UniqueSkill>{
-        1: UncategorizedUniqueSkill.hazyBarrierDefense,
-        3: UncategorizedUniqueSkill.hazyBarrierAttack,
-        5: UncategorizedUniqueSkill.relativePsychology,
+        1: hazyBarrierDefense,
+        3: hazyBarrierAttack,
+        5: relativePsychology,
       },
       LevelGate.second: <int, UniqueSkill>{
         2: UncategorizedUniqueSkill.noviceBarrier,
