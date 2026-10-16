@@ -98,3 +98,12 @@ class FrontlineCharacterRequirement implements EffectRequirement {
   @override
   String toString() => '${character.name.upperCaseFirstChar()} in front';
 }
+
+/// A requirement that checks if the current character is the one starting a
+/// turn
+class SelfTurnStartRequirement implements EffectRequirement {
+  const SelfTurnStartRequirement();
+
+  @override
+  String toString() => 'Self turn start';
+}
