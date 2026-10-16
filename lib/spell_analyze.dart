@@ -800,6 +800,9 @@ class SkillReport {
 
   bool get increasesResistances => resIncrease.increasesResistances;
 
+  String get _paddedTurnCount =>
+      (turnCount ?? 0) > 0 ? turnCount.toString().padLeft(2, '0') : '--';
+
   String _augmentsToString() => augments.isEmpty
     ? ''
     : '\n  - AUGMENTS:\n${augments.map(
@@ -813,9 +816,8 @@ class SkillReport {
       ).toSet().join('\n')}';
 
   String printReport(SkillSubReport<dynamic> subreport) =>
-      '${subreport.toReport()} | '
-      'Dly: $delay | Acc: $accModifier | Cd: $cooldown | '
-      'MP: $mpCost | T: ${turnCount?.toString().padLeft(2, '0') ?? '--'} | '
+      '${subreport.toReport()} | Dly: $delay | Acc: $accModifier | '
+      'Cd: $cooldown | MP: $mpCost | T: $_paddedTurnCount | '
       '${_elementsToString(elements)} | '
       '${(subreport.customRange ?? effectRange).name.upperCaseFirstChar()} | '
       '${baseSkill.prettyName}'
