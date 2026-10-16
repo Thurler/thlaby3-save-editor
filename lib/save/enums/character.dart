@@ -179,10 +179,10 @@ enum Character {
         5: relativePsychology,
       },
       LevelGate.second: <int, UniqueSkill>{
-        2: UncategorizedUniqueSkill.noviceBarrier,
-        3: UncategorizedUniqueSkill.disorderlyBarrier,
-        4: UncategorizedUniqueSkill.hazyBarrierAttackLucidification,
-        5: UncategorizedUniqueSkill.boundaryManipulation,
+        2: noviceBarrier,
+        3: disorderlyBarrier,
+        4: hazyBarrierAttackLucidification,
+        5: boundaryManipulation,
       },
       LevelGate.third: <int, UniqueSkill>{
         1: UncategorizedUniqueSkill.noviceBarrierRecovery,

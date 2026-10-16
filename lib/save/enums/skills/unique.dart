@@ -64,6 +64,7 @@ mixin UniqueSkill implements Skill {
     buffDebuffBoost,
     // Maribel unique skills
     relativePsychology,
+    boundaryManipulation,
   ];
 
   @override
@@ -168,26 +169,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Maribel skills
-  noviceBarrier(
-    'Novice Handmade Barrier',
-    3,
-    requirements: <UniqueSkill>[hazyBarrierDefense],
-  ),
-  disorderlyBarrier(
-    'Disorderly Duplex Barrier',
-    3,
-    requirements: <UniqueSkill>[hazyBarrierAttack],
-  ),
-  hazyBarrierAttackLucidification(
-    'Hazy Barrier Attack: Barrier Lucidification',
-    3,
-    requirements: <UniqueSkill>[hazyBarrierAttack],
-  ),
-  boundaryManipulation(
-    'Boundary Manipulation',
-    3,
-    requirements: <UniqueSkill>[relativePsychology],
-  ),
   noviceBarrierRecovery(
     'Novice Handmade Barrier: Recovery Augment',
     3,

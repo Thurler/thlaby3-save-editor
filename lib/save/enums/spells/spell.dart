@@ -52,6 +52,8 @@ mixin SpellSkill on UniqueSkill {
     // Maribel spells
     hazyBarrierDefense,
     hazyBarrierAttack,
+    noviceBarrier,
+    disorderlyBarrier,
   ];
 }
 
