@@ -65,6 +65,10 @@ mixin UniqueSkill implements Skill {
     // Maribel unique skills
     relativePsychology,
     boundaryManipulation,
+    boundaryAnchoring,
+    abilitySeeBarriers,
+    relativePsychologySecrets,
+    renkosEyes,
   ];
 
   @override
@@ -169,38 +173,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Maribel skills
-  noviceBarrierRecovery(
-    'Novice Handmade Barrier: Recovery Augment',
-    3,
-    requirements: <UniqueSkill>[noviceBarrier],
-  ),
-  noviceBarrier2(
-    'Novice Handmade Barrier: Boost ↑',
-    3,
-    requirements: <UniqueSkill>[noviceBarrier],
-  ),
-  disorderlyBarrierThirdLayer(
-    'Disorderly Duplex Barrier: Third Layer',
-    3,
-    requirements: <UniqueSkill>[disorderlyBarrier],
-  ),
-  boundaryAnchoring(
-    'Boundary Anchoring',
-    3,
-    requirements: <UniqueSkill>[boundaryManipulation],
-  ),
-  abilitySeeBarriers(
-    'Ability to See Barriers',
-    3,
-    requirements: <UniqueSkill>[relativePsychology],
-  ),
-  relativePsychologySecrets(
-    'Relative Psychology Secrets',
-    3,
-    requirements: <UniqueSkill>[relativePsychology],
-  ),
-  abilityUnbridled('Ability Unbridled', 3),
-  renkosEyes("Renko's Eyes", 3),
   noviceBarrierRecovery2(
     'Novice Handmade Barrier: Recovery ↑',
     3,

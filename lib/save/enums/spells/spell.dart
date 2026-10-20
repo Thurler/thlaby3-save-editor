@@ -54,6 +54,7 @@ mixin SpellSkill on UniqueSkill {
     hazyBarrierAttack,
     noviceBarrier,
     disorderlyBarrier,
+    abilityUnbridled,
   ];
 }
 
