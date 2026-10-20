@@ -839,6 +839,10 @@ class _AssaultBeaconTurnConversion
         MindBuffPerTurnAugment,
         SpeedBuffPerTurnAugment
     implements SpellAugmentSkill, TurnCountResetAugment {
+  static const int buffCap = 48;
+
+  static const int buffPerTurn = 4;
+
   const _AssaultBeaconTurnConversion();
 
   @override
@@ -855,25 +859,25 @@ class _AssaultBeaconTurnConversion
   SpellSkill get baseSkill => assaultBeacon;
 
   @override
-  int? get turnCountCap => 15;
+  int? get turnCountCap => (buffCap ~/ buffPerTurn) + turnCountRequirement;
 
   @override
   int get turnCountRequirement => 3;
 
   @override
-  int get atkBuff => 4;
+  int get atkBuff => buffPerTurn;
 
   @override
-  int get defBuff => 4;
+  int get defBuff => buffPerTurn;
 
   @override
-  int get magBuff => 4;
+  int get magBuff => buffPerTurn;
 
   @override
-  int get mndBuff => 4;
+  int get mndBuff => buffPerTurn;
 
   @override
-  int get spdBuff => 4;
+  int get spdBuff => buffPerTurn;
 }
 
 class _AssaultBeacon2
