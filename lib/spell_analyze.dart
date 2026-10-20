@@ -6,6 +6,7 @@ import 'package:thlaby3_save_editor/save/enums/character.dart';
 import 'package:thlaby3_save_editor/save/enums/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/ailment.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/buff.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/conditional_damage.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/debuff.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/focus_reaction.dart';
@@ -21,8 +22,9 @@ import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 
-typedef CondtionalDamageIncrease = ({
-  double increase,
+typedef ConditionalDamageIncrease = ({
+  double powMultiply,
+  double multiplierMultiply,
   bool Function(SkillReport) conditionCheck,
 });
 
@@ -225,8 +227,8 @@ Iterable<SkillReport> makeReports(Character character) {
   Map<String, double> buffIncreases = <String, double>{};
   Map<String, AilmentData> debuffIncreases = <String, AilmentData>{};
   Map<String, AilmentData> ailmentIncreases = <String, AilmentData>{};
-  Map<String, CondtionalDamageIncrease> conditionalDamageIncreases =
-      <String, CondtionalDamageIncrease>{};
+  Map<String, ConditionalDamageIncrease> conditionalDamageIncreases =
+      <String, ConditionalDamageIncrease>{};
   for (UniqueSkill skill in baseSkills) {
     reportsBySkill[skill] = <SkillReport>[SkillReport.fromSkill(skill)];
     if (skill is DamageDealtBuffer) {
@@ -252,60 +254,35 @@ Iterable<SkillReport> makeReports(Character character) {
         chance: ailmentSkill.chanceIncrease,
       );
     }
-    if (skill is ElementMultiplierEnhancerSkill) {
+    if (skill is ConditionalDamageEnhancer) {
       conditionalDamageIncreases[skill.prettyName] = (
-        increase: 100 * (skill.multiplierIncrease - 1),
+        powMultiply: skill is ConditionalPowEnhancer ? skill.powMultiply : 1,
+        multiplierMultiply: skill is ConditionalMultiplierEnhancer
+          ? skill.multiplierMultiply
+          : 1,
         conditionCheck: skill.checkValidReport,
-      );
-    }
-    if (skill is DirectPowEnhancer) {
-      conditionalDamageIncreases[skill.prettyName] = (
-        increase: 100 * ((skill as DirectPowEnhancer).powIncrease - 1),
-        conditionCheck: (SkillReport report) => report.baseSkill is DirectSpell,
-      );
-    }
-    if (skill is MagicPowEnhancer) {
-      conditionalDamageIncreases[skill.prettyName] = (
-        increase: 100 * ((skill as MagicPowEnhancer).powIncrease - 1),
-        conditionCheck: (SkillReport report) => report.baseSkill is MagicSpell,
       );
     }
   }
   for (SkillAugment skill in augments) {
     augmentReports(reportsBySkill[skill.baseSkill], skill, damageBuffIncreases);
-    if (skill is ElementMultiplierAugment) {
-      ElementMultiplierEnhancerSkill baseSkill =
-          skill.baseSkill as ElementMultiplierEnhancerSkill;
+    if (skill is ConditionalDamageEnhancerAugment) {
+      UniqueSkill baseSkill = skill.baseSkill;
+      double pow =
+          baseSkill is ConditionalPowEnhancer ? baseSkill.powMultiply : 1;
+      double multiplier = baseSkill is ConditionalMultiplierEnhancer
+        ? baseSkill.multiplierMultiply
+        : 1;
+      if (skill is ConditionalPowEnhancerAugment) {
+        pow += skill.powMultiply;
+      }
+      if (skill is ConditionalMultiplierEnhancerAugment) {
+        multiplier += skill.multiplierMultiply;
+      }
       conditionalDamageIncreases[skill.description] = (
-        increase:
-            100 * (baseSkill.multiplierIncrease + skill.multiplierIncrease - 1),
-        conditionCheck: (SkillReport report) =>
-            !report.requirements.contains(baseSkill.prettyName) &&
-            baseSkill.checkValidReport(report),
-      );
-    }
-    if (skill is DirectPowEnhanceAugment) {
-      double basePowIncrease = skill.baseSkill is DirectPowEnhancer
-        ? (skill.baseSkill as DirectPowEnhancer).powIncrease
-        : 0;
-      conditionalDamageIncreases[skill.description] = (
-        increase: 100 *
-            (basePowIncrease + (skill as DirectPowEnhancer).powIncrease - 1),
-        conditionCheck: (SkillReport report) =>
-            !report.requirements.contains(skill.baseSkill.prettyName) &&
-            report.baseSkill is DirectSpell,
-      );
-    }
-    if (skill is MagicPowEnhanceAugment) {
-      double basePowIncrease = skill.baseSkill is MagicPowEnhancer
-        ? (skill.baseSkill as MagicPowEnhancer).powIncrease
-        : 0;
-      conditionalDamageIncreases[skill.description] = (
-        increase: 100 *
-            (basePowIncrease + (skill as MagicPowEnhancer).powIncrease - 1),
-        conditionCheck: (SkillReport report) =>
-            !report.requirements.contains(skill.baseSkill.prettyName) &&
-            report.baseSkill is MagicSpell,
+        powMultiply: pow,
+        multiplierMultiply: multiplier,
+        conditionCheck: skill.checkValidReport,
       );
     }
   }
@@ -347,7 +324,7 @@ Iterable<SkillReport> makeReports(Character character) {
       reportList.addAll(newReports);
     }
   }
-  for (MapEntry<String, CondtionalDamageIncrease> entry
+  for (MapEntry<String, ConditionalDamageIncrease> entry
       in conditionalDamageIncreases.entries) {
     for (List<SkillReport> reportList in reportsBySkill.values) {
       List<SkillReport> augmentedReports = <SkillReport>[];
@@ -356,7 +333,7 @@ Iterable<SkillReport> makeReports(Character character) {
           continue;
         }
         SkillReport? newReport =
-            report.augmentForDamageDealt(entry.value.increase, entry.key);
+            report.augmentForConditionalDamage(entry.value, entry.key);
         if (newReport != null) {
           augmentedReports.add(newReport);
         }
@@ -409,8 +386,11 @@ void augmentReports(
   }
   currentReports?.addAll(augmentedReports);
   if (skill is DamageDealtBuffer) {
-    damageBuffIncreases[skill.description] =
-        (skill as DamageDealtBuffer).dmgDealtBuff;
+    double increase = (skill as DamageDealtBuffer).dmgDealtBuff;
+    if (skill.baseSkill is DamageDealtBuffer) {
+      increase += (skill.baseSkill as DamageDealtBuffer).dmgDealtBuff;
+    }
+    damageBuffIncreases[skill.description] = increase;
   }
 }
 
@@ -514,6 +494,9 @@ class SkillReport {
       KoReactioner() => ReportEffectRange.fromKoEffectRange(
           (skill as KoReactioner).effectRange,
         ),
+      CustomRangeEffect() => ReportEffectRange.fromSkillRange(
+          (skill as CustomRangeEffect).effectRange,
+        ),
       _ => ReportEffectRange.self,
     },
     cooldown = skill is CooldownSpell ? skill.cooldown : 0,
@@ -614,6 +597,20 @@ class SkillReport {
       augments.contains(augment.baseAugment)
     ) {
       return null;
+    }
+    if (augment is ConditionedEffect) {
+      List<EffectRequirement> requirements =
+          (augment as ConditionedEffect).effectRequirements;
+      Iterable<LearnedSkillRequirement> skillRequirements =
+          requirements.whereType<LearnedSkillRequirement>();
+      Iterable<SkillAugmentSkill> requiredAugments = skillRequirements.map(
+        (LearnedSkillRequirement requirement) => requirement.skill,
+      ).whereType<SkillAugmentSkill>();
+      if (
+        requiredAugments.isNotEmpty && !augments.containsAny(requiredAugments)
+      ) {
+        return null;
+      }
     }
     if (augment is SkillAugmentSkill) {
       newReport.baseAugments.add(augment);
@@ -760,6 +757,24 @@ class SkillReport {
     SkillReport newReport = clone();
     newReport.damage.multiplier *=
         1 + ((multiplier / 100) * damage.multiplierAmplify);
+    newReport.requirements.add(requirement);
+    return newReport;
+  }
+
+  SkillReport? augmentForConditionalDamage(
+    ConditionalDamageIncrease increase,
+    String requirement,
+  ) {
+    if (damage.power <= 0) {
+      return null;
+    }
+    SkillReport newReport = clone();
+    newReport.damage.atkFactor *= increase.powMultiply;
+    newReport.damage.magFactor *= increase.powMultiply;
+    newReport.damage.defFactor *= increase.powMultiply;
+    newReport.damage.mndFactor *= increase.powMultiply;
+    newReport.damage.spdFactor *= increase.powMultiply;
+    newReport.damage.multiplier *= increase.multiplierMultiply;
     newReport.requirements.add(requirement);
     return newReport;
   }
@@ -1151,6 +1166,10 @@ enum ReportEffectRange {
   backline,
   party;
 
+  factory ReportEffectRange.fromSkillRange(SkillRange range) => switch (range) {
+    SkillRange.allEnemies => ReportEffectRange.allEnemies,
+  };
+
   factory ReportEffectRange.fromKoEffectRange(KoEffectRange range) =>
       switch (range) {
     KoEffectRange.self => ReportEffectRange.self,
@@ -1187,6 +1206,7 @@ enum ReportEffectRange {
     DebuffAmplificationRange range,
   ) =>
       switch (range) {
+    DebuffAmplificationRange.frontline => ReportEffectRange.allAllies,
     DebuffAmplificationRange.allEnemies => ReportEffectRange.allEnemies,
   };
 }

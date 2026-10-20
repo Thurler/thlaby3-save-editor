@@ -2,6 +2,7 @@ import 'package:thlaby3_save_editor/save/enums/character.dart';
 import 'package:thlaby3_save_editor/save/enums/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/ailment.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/buff.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/conditional_damage.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/debuff.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/heal.dart';
@@ -81,22 +82,22 @@ const NaturalAugment abilityReadStarsFront = _AbilityReadStarsFront();
 const UniqueSkill abilityReadMoon = _AbilityReadMoon();
 const NaturalAugment abilityReadMoonFront = _AbilityReadMoonFront();
 
-const UniqueSkill firCldDamage = _FirCldDamage();
+const ElementMultiplierEnhancerSkill firCldDamage = _FirCldDamage();
 const SkillAugmentSkill firCldDamage2 = _FirCldDamage2();
 
-const UniqueSkill wndNtrDamage = _WndNtrDamage();
+const ElementMultiplierEnhancerSkill wndNtrDamage = _WndNtrDamage();
 const SkillAugmentSkill wndNtrDamage2 = _WndNtrDamage2();
 
-const UniqueSkill mysSpiDamage = _MysSpiDamage();
+const ElementMultiplierEnhancerSkill mysSpiDamage = _MysSpiDamage();
 const SkillAugmentSkill mysSpiDamage2 = _MysSpiDamage2();
 
-const UniqueSkill drkPhyDamage = _DrkPhyDamage();
+const ElementMultiplierEnhancerSkill drkPhyDamage = _DrkPhyDamage();
 const SkillAugmentSkill drkPhyDamage2 = _DrkPhyDamage2();
 
-const UniqueSkill directDamage = _DirectDamage();
+const ConditionalPowEnhancer directDamage = _DirectDamage();
 const SkillAugmentSkill directDamage2 = _DirectDamage2();
 
-const UniqueSkill magicDamage = _MagicDamage();
+const ConditionalPowEnhancer magicDamage = _MagicDamage();
 const SkillAugmentSkill magicDamage2 = _MagicDamage2();
 
 const UniqueSkill ailmentBoost = _AilmentBoost();
@@ -1619,12 +1620,15 @@ class _FirCldDamage with UniqueSkill, ElementMultiplierEnhancerSkill {
   List<Element> get elements => elementList;
 
   @override
-  double get multiplierIncrease => 1.1;
+  double get multiplierMultiply => 1.1;
 }
 
 class _FirCldDamage2
-    with UniqueSkill, SkillAugmentSkill
-    implements ElementMultiplierAugment {
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        ConditionalDamageEnhancerAugment,
+        ConditionalMultiplierEnhancerAugment {
   const _FirCldDamage2();
 
   @override
@@ -1637,13 +1641,10 @@ class _FirCldDamage2
   List<UniqueSkill> get requirements => const <UniqueSkill>[firCldDamage];
 
   @override
-  UniqueSkill get baseSkill => firCldDamage;
+  ConditionalMultiplierEnhancer get baseSkill => firCldDamage;
 
   @override
-  List<Element> get elements => _FirCldDamage.elementList;
-
-  @override
-  double get multiplierIncrease => 0.1;
+  double get multiplierMultiply => 0.1;
 }
 
 class _WndNtrDamage with UniqueSkill, ElementMultiplierEnhancerSkill {
@@ -1664,12 +1665,15 @@ class _WndNtrDamage with UniqueSkill, ElementMultiplierEnhancerSkill {
   List<Element> get elements => elementList;
 
   @override
-  double get multiplierIncrease => 1.1;
+  double get multiplierMultiply => 1.1;
 }
 
 class _WndNtrDamage2
-    with UniqueSkill, SkillAugmentSkill
-    implements ElementMultiplierAugment {
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        ConditionalDamageEnhancerAugment,
+        ConditionalMultiplierEnhancerAugment {
   const _WndNtrDamage2();
 
   @override
@@ -1682,13 +1686,10 @@ class _WndNtrDamage2
   List<UniqueSkill> get requirements => const <UniqueSkill>[wndNtrDamage];
 
   @override
-  UniqueSkill get baseSkill => wndNtrDamage;
+  ConditionalMultiplierEnhancer get baseSkill => wndNtrDamage;
 
   @override
-  List<Element> get elements => _WndNtrDamage.elementList;
-
-  @override
-  double get multiplierIncrease => 0.1;
+  double get multiplierMultiply => 0.1;
 }
 
 class _MysSpiDamage with UniqueSkill, ElementMultiplierEnhancerSkill {
@@ -1709,12 +1710,15 @@ class _MysSpiDamage with UniqueSkill, ElementMultiplierEnhancerSkill {
   List<Element> get elements => elementList;
 
   @override
-  double get multiplierIncrease => 1.1;
+  double get multiplierMultiply => 1.1;
 }
 
 class _MysSpiDamage2
-    with UniqueSkill, SkillAugmentSkill
-    implements ElementMultiplierAugment {
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        ConditionalDamageEnhancerAugment,
+        ConditionalMultiplierEnhancerAugment {
   const _MysSpiDamage2();
 
   @override
@@ -1727,13 +1731,10 @@ class _MysSpiDamage2
   List<UniqueSkill> get requirements => const <UniqueSkill>[mysSpiDamage];
 
   @override
-  UniqueSkill get baseSkill => mysSpiDamage;
+  ConditionalMultiplierEnhancer get baseSkill => mysSpiDamage;
 
   @override
-  List<Element> get elements => _MysSpiDamage.elementList;
-
-  @override
-  double get multiplierIncrease => 0.1;
+  double get multiplierMultiply => 0.1;
 }
 
 class _DrkPhyDamage with UniqueSkill, ElementMultiplierEnhancerSkill {
@@ -1754,12 +1755,15 @@ class _DrkPhyDamage with UniqueSkill, ElementMultiplierEnhancerSkill {
   List<Element> get elements => elementList;
 
   @override
-  double get multiplierIncrease => 1.1;
+  double get multiplierMultiply => 1.1;
 }
 
 class _DrkPhyDamage2
-    with UniqueSkill, SkillAugmentSkill
-    implements ElementMultiplierAugment {
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        ConditionalDamageEnhancerAugment,
+        ConditionalMultiplierEnhancerAugment {
   const _DrkPhyDamage2();
 
   @override
@@ -1772,16 +1776,13 @@ class _DrkPhyDamage2
   List<UniqueSkill> get requirements => const <UniqueSkill>[drkPhyDamage];
 
   @override
-  UniqueSkill get baseSkill => drkPhyDamage;
+  ConditionalMultiplierEnhancer get baseSkill => drkPhyDamage;
 
   @override
-  List<Element> get elements => _DrkPhyDamage.elementList;
-
-  @override
-  double get multiplierIncrease => 0.1;
+  double get multiplierMultiply => 0.1;
 }
 
-class _DirectDamage with UniqueSkill implements DirectPowEnhancer {
+class _DirectDamage with UniqueSkill, DirectPowEnhancer {
   const _DirectDamage();
 
   @override
@@ -1794,12 +1795,15 @@ class _DirectDamage with UniqueSkill implements DirectPowEnhancer {
   List<UniqueSkill> get requirements => const <UniqueSkill>[];
 
   @override
-  double get powIncrease => 1.08;
+  double get powMultiply => 1.08;
 }
 
 class _DirectDamage2
-    with UniqueSkill, SkillAugmentSkill
-    implements DirectPowEnhanceAugment {
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        ConditionalDamageEnhancerAugment,
+        ConditionalPowEnhancerAugment {
   const _DirectDamage2();
 
   @override
@@ -1813,13 +1817,13 @@ class _DirectDamage2
       const <UniqueSkill>[firCldDamage2, ailmentBoost, buffDebuffBoost];
 
   @override
-  UniqueSkill get baseSkill => directDamage;
+  ConditionalPowEnhancer get baseSkill => directDamage;
 
   @override
-  double get powIncrease => 0.08;
+  double get powMultiply => 0.08;
 }
 
-class _MagicDamage with UniqueSkill implements MagicPowEnhancer {
+class _MagicDamage with UniqueSkill, MagicPowEnhancer {
   const _MagicDamage();
 
   @override
@@ -1832,12 +1836,15 @@ class _MagicDamage with UniqueSkill implements MagicPowEnhancer {
   List<UniqueSkill> get requirements => const <UniqueSkill>[];
 
   @override
-  double get powIncrease => 1.08;
+  double get powMultiply => 1.08;
 }
 
 class _MagicDamage2
-    with UniqueSkill, SkillAugmentSkill
-    implements MagicPowEnhanceAugment {
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        ConditionalDamageEnhancerAugment,
+        ConditionalPowEnhancerAugment {
   const _MagicDamage2();
 
   @override
@@ -1851,10 +1858,10 @@ class _MagicDamage2
       const <UniqueSkill>[ailmentBoost, buffDebuffBoost, drkPhyDamage2];
 
   @override
-  UniqueSkill get baseSkill => magicDamage;
+  ConditionalPowEnhancer get baseSkill => magicDamage;
 
   @override
-  double get powIncrease => 0.08;
+  double get powMultiply => 0.08;
 }
 
 class _AilmentBoost with UniqueSkill implements AilmentMultiplierEnhancer {

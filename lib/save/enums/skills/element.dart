@@ -1,4 +1,5 @@
 import 'package:thlaby3_save_editor/save/enums/element.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/conditional_damage.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
 import 'package:thlaby3_save_editor/spell_analyze.dart';
@@ -7,9 +8,6 @@ import 'package:thlaby3_save_editor/spell_analyze.dart';
 abstract interface class ElementMultiplierEnhancer {
   /// The elements that will have damage increased
   List<Element> get elements;
-
-  /// How much damage multiplier will be multiplied by
-  double get multiplierIncrease;
 }
 
 /// An interface for skills that offer passive protection against elements
@@ -24,9 +22,8 @@ abstract interface class ElementProtector {
 /// A mixin that merges [ElementMultiplierEnhancer] functionality to a
 /// [UniqueSkill]
 mixin ElementMultiplierEnhancerSkill on UniqueSkill
-    implements ElementMultiplierEnhancer {
-  /// A function that checks if this skill can be bound to a report, applying
-  /// the multiplier increase
+    implements ElementMultiplierEnhancer, ConditionalMultiplierEnhancer {
+  @override
   bool checkValidReport(SkillReport report) {
     if (report.baseSkill is! DamageSpell) {
       return false;

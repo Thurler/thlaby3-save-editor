@@ -92,32 +92,6 @@ mixin PowAugment on SpellAugment {
   double get pow;
 }
 
-/// A mixin for skills that offer passive enhancements when using direct spells
-mixin DirectPowEnhancer {
-  /// How much pow will be multiplied by
-  double get powIncrease;
-}
-
-/// A mixin for skills that boost passive enhancements when using direct spells
-mixin DirectPowEnhanceAugment on SkillAugment implements DirectPowEnhancer {
-  /// How much pow multiplicand will be increased by
-  @override
-  double get powIncrease;
-}
-
-/// A mixin for skills that offer passive enhancements when using magic spells
-mixin MagicPowEnhancer {
-  /// How much pow will be multiplied by
-  double get powIncrease;
-}
-
-/// A mixin for skills that boost passive enhancements when using magic spells
-mixin MagicPowEnhanceAugment on SkillAugment implements MagicPowEnhancer {
-  /// How much pow multiplicand will be increased by
-  @override
-  double get powIncrease;
-}
-
 /// A mixin for augments that change a spell's multiplier
 mixin MultiplierAugment on SpellAugment {
   @override

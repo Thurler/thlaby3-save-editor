@@ -1,5 +1,6 @@
 import 'package:thlaby3_save_editor/save/enums/skills/ailment.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/buff.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/conditional_damage.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/debuff.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/focus_reaction.dart';
@@ -11,6 +12,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
+import 'package:thlaby3_save_editor/spell_analyze.dart';
 
 enum AugmentRange {
   self,
@@ -406,13 +408,36 @@ mixin AllDebuffCleanserAugment on SkillAugment
         EvasionDebuffCleanserAugment,
         AllDebuffCleanser {}
 
+mixin ConditionalDamageEnhancerAugment on SkillAugment
+    implements ConditionalDamageEnhancer {
+  bool _baseValidReport(SkillReport report) =>
+      baseSkill is! ConditionalDamageEnhancer ||
+      (baseSkill as ConditionalDamageEnhancer).checkValidReport(report);
+
+  @override
+  bool checkValidReport(SkillReport report) =>
+      !report.requirements.contains(baseSkill.prettyName) &&
+      _baseValidReport(report);
+}
+
 /// A mixin for augments that change a element multiplier enhancer's
 /// multiplicand
-mixin ElementMultiplierAugment on SkillAugment
-    implements ElementMultiplierEnhancer {
-  /// How much damage multiplier multiplicand is increased by
+mixin ConditionalPowEnhancerAugment
+    on SkillAugment, ConditionalDamageEnhancerAugment
+    implements ConditionalPowEnhancer {
+  /// How much the pow multiplicand is increased by
   @override
-  double get multiplierIncrease;
+  double get powMultiply;
+}
+
+/// A mixin for augments that change a element multiplier enhancer's
+/// multiplicand
+mixin ConditionalMultiplierEnhancerAugment
+    on SkillAugment, ConditionalDamageEnhancerAugment
+    implements ConditionalMultiplierEnhancer {
+  /// How much the multiplier multiplicand is increased by
+  @override
+  double get multiplierMultiply;
 }
 
 /// A mixin for augments that change an element protector's protection

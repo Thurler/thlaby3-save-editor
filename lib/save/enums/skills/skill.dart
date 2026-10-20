@@ -25,3 +25,13 @@ abstract interface class ConditionedEffect {
   /// The requirements that must be met to make the skill effect trigger
   List<EffectRequirement> get effectRequirements;
 }
+
+enum SkillRange {
+  allEnemies;
+}
+
+/// A mixin that customized the range of a skill's effect
+mixin CustomRangeEffect on Skill {
+  /// The range to apply to the skill's effects
+  SkillRange get effectRange;
+}

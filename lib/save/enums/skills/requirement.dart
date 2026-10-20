@@ -6,6 +6,17 @@ import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 /// requirements
 abstract interface class EffectRequirement {}
 
+/// A requirement that performa a logical or of the child requirements
+class LogicalOrRequirement implements EffectRequirement {
+  /// The children of the logical OR statement
+  final List<EffectRequirement> children;
+
+  const LogicalOrRequirement(this.children);
+
+  @override
+  String toString() => children.join(', OR ');
+}
+
 /// A requirement that checks a random number to decide if the effect triggers
 class RandomNumberRequirement implements EffectRequirement {
   /// The percent chance used to determine if the effect will trigger
@@ -106,4 +117,23 @@ class SelfTurnStartRequirement implements EffectRequirement {
 
   @override
   String toString() => 'Self turn start';
+}
+
+/// A requirement that checks if the attacker has buffs tied to them
+class AttackerWithBuffsRequirement implements EffectRequirement {
+  const AttackerWithBuffsRequirement();
+
+  @override
+  String toString() => 'Attacker has buffs';
+}
+
+/// A requirement that checks if any frontliner is afflicted with the specified
+/// ailment
+class FrontlineWithCondition implements EffectRequirement {
+  final String condition;
+
+  const FrontlineWithCondition(this.condition);
+
+  @override
+  String toString() => 'Any frontliner with $condition';
 }

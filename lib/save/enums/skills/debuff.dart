@@ -1,5 +1,6 @@
 /// An enumeration of debuff amplification range values
 enum DebuffAmplificationRange {
+  frontline,
   allEnemies,
 }
 
