@@ -1484,8 +1484,14 @@ class HealReport extends SkillSubReport<HealReport> {
   }
 
   @override
-  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
-      false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) {
+    bool didAugment = false;
+    if (augment is PercentHealPerTurnAugment) {
+      didAugment = true;
+      percentHeal += augment.healPercentForTurns(turnCount);
+    }
+    return didAugment;
+  }
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes => <Comparable<dynamic>>[

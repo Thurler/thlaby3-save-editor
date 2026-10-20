@@ -136,3 +136,13 @@ mixin SilenceMultiplierPerTurnAugment on TurnCountBasedAugment
   double silChanceMultForTurns(int turns) =>
       1 + (silChanceMult * _effectTurns(turns));
 }
+
+mixin PercentHealPerTurnAugment on TurnCountBasedAugment
+    implements PercentHealAugment {
+  /// The base healPercent to add, regardless of how many turns have passed
+  double get baseHealPercent;
+
+  /// The final percent heal increase after [turns] have passed
+  double healPercentForTurns(int turns) =>
+      baseHealPercent + (healPercent * _effectTurns(turns));
+}
