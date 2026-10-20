@@ -51,6 +51,80 @@ abstract interface class EvasionDebuffAmplifier implements DebuffAmplifier {
   double get evaDebuffMultiplier;
 }
 
+/// An interface for skills that amplify all debuffs on a target
+mixin AllDebuffAmplifier
+    implements
+        AttackDebuffAmplifier,
+        DefenseDebuffAmplifier,
+        MagicDebuffAmplifier,
+        MindDebuffAmplifier,
+        SpeedDebuffAmplifier,
+        AccuracyDebuffAmplifier,
+        EvasionDebuffAmplifier {}
+
+/// An interface for skills that provide a permanent attack debuff
+abstract interface class PermanentAttackDebuffer {
+  /// The debuff intensity
+  int get permAtkDebuff;
+
+  /// The debuff cap
+  double get permAtkDebuffCap;
+}
+
+/// An interface for skills that provide a permanent defense debuff
+abstract interface class PermanentDefenseDebuffer {
+  /// The debuff intensity
+  int get permDefDebuff;
+
+  /// The debuff cap
+  double get permDefDebuffCap;
+}
+
+/// An interface for skills that provide a permanent magic debuff
+abstract interface class PermanentMagicDebuffer {
+  /// The debuff intensity
+  int get permMagDebuff;
+
+  /// The debuff cap
+  double get permMagDebuffCap;
+}
+
+/// An interface for skills that provide a permanent mind debuff
+abstract interface class PermanentMindDebuffer {
+  /// The debuff intensity
+  int get permMndDebuff;
+
+  /// The debuff cap
+  double get permMndDebuffCap;
+}
+
+/// An interface for skills that provide a permanent speed debuff
+abstract interface class PermanentSpeedDebuffer {
+  /// The debuff intensity
+  int get permSpdDebuff;
+
+  /// The debuff cap
+  double get permSpdDebuffCap;
+}
+
+/// An interface for skills that provide a permanent accuracy debuff
+abstract interface class PermanentAccuracyDebuffer {
+  /// The debuff intensity
+  int get permAccDebuff;
+
+  /// The debuff cap
+  double get permAccDebuffCap;
+}
+
+/// An interface for skills that provide a permanent evasion debuff
+abstract interface class PermanentEvasionDebuffer {
+  /// The debuff intensity
+  int get permEvaDebuff;
+
+  /// The debuff cap
+  double get permEvaDebuffCap;
+}
+
 /// An interface for skills that completely cleanse attack debuffs from the
 /// target
 abstract interface class AttackDebuffCleanser {}

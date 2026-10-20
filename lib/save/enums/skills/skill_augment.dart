@@ -160,6 +160,10 @@ mixin PermanentAttackBuffAugment on SkillAugment
   /// How much the buff intensity increases by
   @override
   int get permAtkBuff;
+
+  /// How much the buff cap increases by
+  @override
+  double get permAtkBuffCap;
 }
 
 /// A mixin for augments that change a spell's permanent defense buff
@@ -168,6 +172,10 @@ mixin PermanentDefenseBuffAugment on SkillAugment
   /// How much the buff intensity increases by
   @override
   int get permDefBuff;
+
+  /// How much the buff cap increases by
+  @override
+  double get permDefBuffCap;
 }
 
 /// A mixin for augments that change a spell's permanent magic buff
@@ -176,6 +184,10 @@ mixin PermanentMagicBuffAugment on SkillAugment
   /// How much the buff intensity increases by
   @override
   int get permMagBuff;
+
+  /// How much the buff cap increases by
+  @override
+  double get permMagBuffCap;
 }
 
 /// A mixin for augments that change a spell's permanent mind buff
@@ -183,6 +195,10 @@ mixin PermanentMindBuffAugment on SkillAugment implements PermanentMindBuffer {
   /// How much the buff intensity increases by
   @override
   int get permMndBuff;
+
+  /// How much the buff cap increases by
+  @override
+  double get permMndBuffCap;
 }
 
 /// A mixin for augments that change a spell's permanent speed buff
@@ -191,6 +207,10 @@ mixin PermanentSpeedBuffAugment on SkillAugment
   /// How much the buff intensity increases by
   @override
   int get permSpdBuff;
+
+  /// How much the buff cap increases by
+  @override
+  double get permSpdBuffCap;
 }
 
 /// A mixin for augments that change a spell's permanent accuracy buff
@@ -199,6 +219,10 @@ mixin PermanentAccuracyBuffAugment on SkillAugment
   /// How much the buff intensity increases by
   @override
   int get permAccBuff;
+
+  /// How much the buff cap increases by
+  @override
+  double get permAccBuffCap;
 }
 
 /// A mixin for augments that change a spell's permanent accuracy buff
@@ -207,6 +231,10 @@ mixin PermanentEvasionBuffAugment on SkillAugment
   /// How much the buff intensity increases by
   @override
   int get permEvaBuff;
+
+  /// How much the buff cap increases by
+  @override
+  double get permEvaBuffCap;
 }
 
 /// A mixin for augments that change a spell's HP regen buff
@@ -277,6 +305,17 @@ mixin SilenceAugment on SkillAugment implements SilenceInflictor {
   /// How much the ailment chance increases by
   @override
   double get silChance;
+}
+
+/// A mixin for augments that change a skill's terror infliction
+mixin TerrorAugment on SkillAugment implements TerrorInflictor {
+  /// How much the ailment duration increases by
+  @override
+  int get trrDuration;
+
+  /// How much the ailment chance increases by
+  @override
+  double get trrChance;
 }
 
 /// A mixin for augments that change a skill's shock infliction

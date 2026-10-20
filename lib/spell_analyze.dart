@@ -86,6 +86,16 @@ void main() {
     (SkillReport report) => report.printReport(report.debuff),
   );
   printReports(
+    'Permanent Debuff Report',
+    char.where(
+      (SkillReport report) =>
+          report.providesPermanentDebuff &&
+          report.hasValidTurnAssociation(report.permDebuff),
+    ).toList(),
+    SkillReport.permanentDebuffCompareTo,
+    (SkillReport report) => report.printReport(report.permDebuff),
+  );
+  printReports(
     'Debuff Amplification Report',
     char.where(
       (SkillReport report) =>
@@ -449,6 +459,7 @@ class SkillReport {
   final BuffReport buff;
   final PermBuffReport permBuff;
   final DebuffReport debuff;
+  final PermDebuffReport permDebuff;
   final DebuffAmplificationReport debuffAmplification;
   final AtbIncreaseReport atbIncrease;
   final AtbDecreaseReport atbDecrease;
@@ -478,6 +489,7 @@ class SkillReport {
     required this.buff,
     required this.permBuff,
     required this.debuff,
+    required this.permDebuff,
     required this.debuffAmplification,
     required this.atbIncrease,
     required this.atbDecrease,
@@ -539,6 +551,7 @@ class SkillReport {
     buff = BuffReport.fromSkill(skill),
     permBuff = PermBuffReport.fromSkill(skill),
     debuff = DebuffReport.fromSkill(skill),
+    permDebuff = PermDebuffReport.fromSkill(skill),
     debuffAmplification = DebuffAmplificationReport.fromSkill(skill),
     atbIncrease = AtbIncreaseReport.fromSkill(skill),
     atbDecrease = AtbDecreaseReport.fromSkill(skill),
@@ -568,6 +581,7 @@ class SkillReport {
       buff: buff.clone(),
       permBuff: permBuff.clone(),
       debuff: debuff.clone(),
+      permDebuff: permDebuff.clone(),
       debuffAmplification: debuffAmplification.clone(),
       atbIncrease: atbIncrease.clone(),
       atbDecrease: atbDecrease.clone(),
@@ -641,6 +655,7 @@ class SkillReport {
     didAugment = buff.applyAugment(augment, probability) || didAugment;
     didAugment = permBuff.applyAugment(augment, probability) || didAugment;
     didAugment = debuff.applyAugment(augment, probability) || didAugment;
+    didAugment = permDebuff.applyAugment(augment, probability) || didAugment;
     didAugment =
         debuffAmplification.applyAugment(augment, probability) || didAugment;
     didAugment = atbIncrease.applyAugment(augment, probability) || didAugment;
@@ -668,6 +683,8 @@ class SkillReport {
     didAugment =
         permBuff.applyAugmentForTurns(augment, turnCount) || didAugment;
     didAugment = debuff.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment =
+        permDebuff.applyAugmentForTurns(augment, turnCount) || didAugment;
     didAugment = debuffAmplification.applyAugmentForTurns(augment, turnCount) ||
         didAugment;
     didAugment =
@@ -810,6 +827,8 @@ class SkillReport {
 
   bool get providesDebuff => debuff.providesDebuff;
 
+  bool get providesPermanentDebuff => permDebuff.providesDebuff;
+
   bool get amplifiesDebuff => debuffAmplification.amplifiesDebuff;
 
   bool get providesAtbIncrease => atbIncrease.providesIncrease;
@@ -927,6 +946,14 @@ class SkillReport {
 
   static int debuffCompareTo(SkillReport foo, SkillReport bar) {
     int debuffCompare = foo.debuff.compareTo(bar.debuff);
+    if (debuffCompare != 0) {
+      return -debuffCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int permanentDebuffCompareTo(SkillReport foo, SkillReport bar) {
+    int debuffCompare = foo.permDebuff.compareTo(bar.permDebuff);
     if (debuffCompare != 0) {
       return -debuffCompare;
     }
@@ -1083,6 +1110,32 @@ class AilmentData implements Comparable<AilmentData> {
   void applyMultiplier(AilmentData multiplier) {
     duration *= multiplier.duration;
     chance *= multiplier.chance;
+  }
+}
+
+class PermanentBuff implements Comparable<PermanentBuff> {
+  double percent;
+  double cap;
+
+  PermanentBuff({required this.percent, required this.cap});
+
+  PermanentBuff clone() => PermanentBuff(percent: percent, cap: cap);
+
+  PermanentBuff.zero() : percent = 0, cap = 0;
+
+  @override
+  String toString() => percent > 0
+    ? '${percent.toStringAsFixed(0)} '
+        '(${cap.isFinite ? cap.toStringAsFixed(0) : '--'})'
+    : '--';
+
+  @override
+  int compareTo(PermanentBuff other) {
+    int percentCompare = percent.compareTo(other.percent);
+    if (percentCompare != 0) {
+      return percentCompare;
+    }
+    return cap.compareTo(other.cap);
   }
 }
 
@@ -1611,13 +1664,13 @@ class BuffReport extends SkillSubReport<BuffReport> {
 }
 
 class PermBuffReport extends SkillSubReport<PermBuffReport> {
-  int atk;
-  int def;
-  int mag;
-  int mnd;
-  int spd;
-  int acc;
-  int eva;
+  PermanentBuff atk;
+  PermanentBuff def;
+  PermanentBuff mag;
+  PermanentBuff mnd;
+  PermanentBuff spd;
+  PermanentBuff acc;
+  PermanentBuff eva;
 
   PermBuffReport({
     required super.probability,
@@ -1634,30 +1687,57 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
 
   PermBuffReport.fromSkill(Skill skill) :
     atk = skill is PermanentAttackBuffer
-      ? (skill as PermanentAttackBuffer).permAtkBuff
-      : 0,
+      ? PermanentBuff(
+          percent: (skill as PermanentAttackBuffer).permAtkBuff.toDouble(),
+          cap: (skill as PermanentAttackBuffer).permAtkBuffCap,
+        )
+      : PermanentBuff.zero(),
     def = skill is PermanentDefenseBuffer
-      ? (skill as PermanentDefenseBuffer).permDefBuff
-      : 0,
+      ? PermanentBuff(
+          percent: (skill as PermanentDefenseBuffer).permDefBuff.toDouble(),
+          cap: (skill as PermanentDefenseBuffer).permDefBuffCap,
+        )
+      : PermanentBuff.zero(),
     mag = skill is PermanentMagicBuffer
-      ? (skill as PermanentMagicBuffer).permMagBuff
-      : 0,
+      ? PermanentBuff(
+          percent: (skill as PermanentMagicBuffer).permMagBuff.toDouble(),
+          cap: (skill as PermanentMagicBuffer).permMagBuffCap,
+        )
+      : PermanentBuff.zero(),
     mnd = skill is PermanentMindBuffer
-      ? (skill as PermanentMindBuffer).permMndBuff
-      : 0,
+      ? PermanentBuff(
+          percent: (skill as PermanentMindBuffer).permMndBuff.toDouble(),
+          cap: (skill as PermanentMindBuffer).permMndBuffCap,
+        )
+      : PermanentBuff.zero(),
     spd = skill is PermanentSpeedBuffer
-      ? (skill as PermanentSpeedBuffer).permSpdBuff
-      : 0,
+      ? PermanentBuff(
+          percent: (skill as PermanentSpeedBuffer).permSpdBuff.toDouble(),
+          cap: (skill as PermanentSpeedBuffer).permSpdBuffCap,
+        )
+      : PermanentBuff.zero(),
     acc = skill is PermanentAccuracyBuffer
-      ? (skill as PermanentAccuracyBuffer).permAccBuff
-      : 0,
+      ? PermanentBuff(
+          percent: (skill as PermanentAccuracyBuffer).permAccBuff.toDouble(),
+          cap: (skill as PermanentAccuracyBuffer).permAccBuffCap,
+        )
+      : PermanentBuff.zero(),
     eva = skill is PermanentEvasionBuffer
-      ? (skill as PermanentEvasionBuffer).permEvaBuff
-      : 0,
+      ? PermanentBuff(
+          percent: (skill as PermanentEvasionBuffer).permEvaBuff.toDouble(),
+          cap: (skill as PermanentEvasionBuffer).permEvaBuffCap,
+        )
+      : PermanentBuff.zero(),
     super.fromSkill();
 
   bool get providesBuff =>
-      atk > 0 || def > 0 || mag > 0 || mnd > 0 || spd > 0 || acc > 0 || eva > 0;
+      atk.percent > 0 ||
+      def.percent > 0 ||
+      mag.percent > 0 ||
+      mnd.percent > 0 ||
+      spd.percent > 0 ||
+      acc.percent > 0 ||
+      eva.percent > 0;
 
   @override
   PermBuffReport clone() => PermBuffReport(
@@ -1678,31 +1758,38 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
     bool didAugment = false;
     if (augment is PermanentAttackBuffAugment) {
       didAugment = true;
-      atk += augment.permAtkBuff;
+      atk.percent += augment.permAtkBuff;
+      atk.cap += augment.permAtkBuffCap;
     }
     if (augment is PermanentDefenseBuffAugment) {
       didAugment = true;
-      def += augment.permDefBuff;
+      def.percent += augment.permDefBuff;
+      def.cap += augment.permDefBuffCap;
     }
     if (augment is PermanentMagicBuffAugment) {
       didAugment = true;
-      mag += augment.permMagBuff;
+      mag.percent += augment.permMagBuff;
+      mag.cap += augment.permMagBuffCap;
     }
     if (augment is PermanentMindBuffAugment) {
       didAugment = true;
-      mnd += augment.permMndBuff;
+      mnd.percent += augment.permMndBuff;
+      mnd.cap += augment.permMndBuffCap;
     }
     if (augment is PermanentSpeedBuffAugment) {
       didAugment = true;
-      spd += augment.permSpdBuff;
+      spd.percent += augment.permSpdBuff;
+      spd.cap += augment.permSpdBuffCap;
     }
     if (augment is PermanentAccuracyBuffAugment) {
       didAugment = true;
-      acc += augment.permAccBuff;
+      acc.percent += augment.permAccBuff;
+      acc.cap += augment.permAccBuffCap;
     }
     if (augment is PermanentEvasionBuffAugment) {
       didAugment = true;
-      eva += augment.permEvaBuff;
+      eva.percent += augment.permEvaBuff;
+      eva.cap += augment.permEvaBuffCap;
     }
     return didAugment;
   }
@@ -1716,13 +1803,8 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
       <Comparable<dynamic>>[atk, def, mag, mnd, spd, acc, eva];
 
   @override
-  String toReport() => 'ATK: ${atk > 0 ? atk : '--'} | '
-      'DEF: ${def > 0 ? def : '--'} | '
-      'MAG: ${mag > 0 ? mag : '--'} | '
-      'MND: ${mnd > 0 ? mnd : '--'} | '
-      'SPD: ${spd > 0 ? spd : '--'} | '
-      'ACC: ${acc > 0 ? acc : '--'} | '
-      'EVA: ${eva > 0 ? eva : '--'}';
+  String toReport() => 'ATK: $atk | DEF: $def | MAG: $mag | MND: $mnd | '
+      'SPD: $spd | ACC: $acc | EVA: $eva';
 }
 
 class DebuffReport extends SkillSubReport<DebuffReport> {
@@ -1796,6 +1878,113 @@ class DebuffReport extends SkillSubReport<DebuffReport> {
       'SPD: $spd | ACC: $acc | EVA: $eva';
 }
 
+class PermDebuffReport extends SkillSubReport<PermDebuffReport> {
+  PermanentBuff atk;
+  PermanentBuff def;
+  PermanentBuff mag;
+  PermanentBuff mnd;
+  PermanentBuff spd;
+  PermanentBuff acc;
+  PermanentBuff eva;
+
+  PermDebuffReport({
+    required super.probability,
+    required super.affectedByTurns,
+    required this.atk,
+    required this.def,
+    required this.mag,
+    required this.mnd,
+    required this.spd,
+    required this.acc,
+    required this.eva,
+    super.customRange,
+  });
+
+  PermDebuffReport.fromSkill(Skill skill) :
+    atk = skill is PermanentAttackDebuffer
+      ? PermanentBuff(
+          percent: (skill as PermanentAttackDebuffer).permAtkDebuff.toDouble(),
+          cap: (skill as PermanentAttackDebuffer).permAtkDebuffCap,
+        )
+      : PermanentBuff.zero(),
+    def = skill is PermanentDefenseDebuffer
+      ? PermanentBuff(
+          percent: (skill as PermanentDefenseDebuffer).permDefDebuff.toDouble(),
+          cap: (skill as PermanentDefenseDebuffer).permDefDebuffCap,
+        )
+      : PermanentBuff.zero(),
+    mag = skill is PermanentMagicDebuffer
+      ? PermanentBuff(
+          percent: (skill as PermanentMagicDebuffer).permMagDebuff.toDouble(),
+          cap: (skill as PermanentMagicDebuffer).permMagDebuffCap,
+        )
+      : PermanentBuff.zero(),
+    mnd = skill is PermanentMindDebuffer
+      ? PermanentBuff(
+          percent: (skill as PermanentMindDebuffer).permMndDebuff.toDouble(),
+          cap: (skill as PermanentMindDebuffer).permMndDebuffCap,
+        )
+      : PermanentBuff.zero(),
+    spd = skill is PermanentSpeedDebuffer
+      ? PermanentBuff(
+          percent: (skill as PermanentSpeedDebuffer).permSpdDebuff.toDouble(),
+          cap: (skill as PermanentSpeedDebuffer).permSpdDebuffCap,
+        )
+      : PermanentBuff.zero(),
+    acc = skill is PermanentAccuracyDebuffer
+      ? PermanentBuff(
+          percent:
+              (skill as PermanentAccuracyDebuffer).permAccDebuff.toDouble(),
+          cap: (skill as PermanentAccuracyDebuffer).permAccDebuffCap,
+        )
+      : PermanentBuff.zero(),
+    eva = skill is PermanentEvasionDebuffer
+      ? PermanentBuff(
+          percent: (skill as PermanentEvasionDebuffer).permEvaDebuff.toDouble(),
+          cap: (skill as PermanentEvasionDebuffer).permEvaDebuffCap,
+        )
+      : PermanentBuff.zero(),
+    super.fromSkill();
+
+  bool get providesDebuff =>
+      atk.percent > 0 ||
+      def.percent > 0 ||
+      mag.percent > 0 ||
+      mnd.percent > 0 ||
+      spd.percent > 0 ||
+      acc.percent > 0 ||
+      eva.percent > 0;
+
+  @override
+  PermDebuffReport clone() => PermDebuffReport(
+    probability: probability,
+    affectedByTurns: affectedByTurns,
+    customRange: customRange,
+    atk: atk,
+    def: def,
+    mag: mag,
+    mnd: mnd,
+    spd: spd,
+    acc: acc,
+    eva: eva,
+  );
+
+  @override
+  bool applyAugmentEffects(SkillAugment augment) => false;
+
+  @override
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
+      false;
+
+  @override
+  List<Comparable<dynamic>> get comparisonAttributes =>
+      <Comparable<dynamic>>[atk, def, mag, mnd, spd, acc, eva];
+
+  @override
+  String toReport() => 'ATK: $atk | DEF: $def | MAG: $mag | MND: $mnd | '
+      'SPD: $spd | ACC: $acc | EVA: $eva';
+}
+
 class DebuffAmplificationReport
     extends SkillSubReport<DebuffAmplificationReport> {
   double atk;
@@ -1850,7 +2039,13 @@ class DebuffAmplificationReport
     );
 
   bool get amplifiesDebuff =>
-      atk > 0 || def > 0 || mag > 0 || mnd > 0 || spd > 0 || acc > 0 || eva > 0;
+      atk != 0 ||
+      def != 0 ||
+      mag != 0 ||
+      mnd != 0 ||
+      spd != 0 ||
+      acc != 0 ||
+      eva != 0;
 
   @override
   DebuffAmplificationReport clone() => DebuffAmplificationReport(
@@ -2043,7 +2238,12 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
           chance: (skill as SilenceInflictor).silChance,
         )
       : AilmentData.zero(),
-    trr = AilmentData.zero(),
+    trr = skill is TerrorInflictor
+      ? AilmentData(
+          duration: (skill as TerrorInflictor).trrDuration.toDouble(),
+          chance: (skill as TerrorInflictor).trrChance,
+        )
+      : AilmentData.zero(),
     shk = skill is ShockInflictor ? (skill as ShockInflictor).shkChance : 0,
     dth = 0,
     super.fromSkill();
@@ -2078,6 +2278,11 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
       didAugment = true;
       par.duration += augment.parDuration;
       par.chance += augment.parChance;
+    }
+    if (augment is TerrorAugment) {
+      didAugment = true;
+      trr.duration += augment.trrDuration;
+      trr.chance += augment.trrChance;
     }
     return didAugment;
   }
@@ -2624,7 +2829,7 @@ String _elementsToString(Iterable<Element> elements) => elements.isEmpty
   : elements.map((Element el) => el.name.toUpperCase()).join('/');
 
 String _percentToString(double percent) =>
-    percent > 0 ? '${percent.toStringAsFixed(1)}%' : '--';
+    percent != 0 ? '${percent.toStringAsFixed(1)}%' : '--';
 
 String _probabilityToString(double probability) =>
     probability < 100 ? ' (${_percentToString(probability)})' : '';

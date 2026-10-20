@@ -1311,6 +1311,21 @@ class _ReimuProtagonistPrivilegesPermanent
 
   @override
   int get permSpdBuff => 4;
+
+  @override
+  double get permAtkBuffCap => double.infinity;
+
+  @override
+  double get permDefBuffCap => double.infinity;
+
+  @override
+  double get permMagBuffCap => double.infinity;
+
+  @override
+  double get permMndBuffCap => double.infinity;
+
+  @override
+  double get permSpdBuffCap => double.infinity;
 }
 
 class _ReimuProtagonistPrivilegesShare

@@ -55,42 +55,63 @@ abstract interface class AllBuffer
 abstract interface class PermanentAttackBuffer {
   /// The buff intensity
   int get permAtkBuff;
+
+  /// The buff cap
+  double get permAtkBuffCap;
 }
 
 /// An interface for skills that provide a permanent defense buff
 abstract interface class PermanentDefenseBuffer {
   /// The buff intensity
   int get permDefBuff;
+
+  /// The buff cap
+  double get permDefBuffCap;
 }
 
 /// An interface for skills that provide a permanent magic buff
 abstract interface class PermanentMagicBuffer {
   /// The buff intensity
   int get permMagBuff;
+
+  /// The buff cap
+  double get permMagBuffCap;
 }
 
 /// An interface for skills that provide a permanent mind buff
 abstract interface class PermanentMindBuffer {
   /// The buff intensity
   int get permMndBuff;
+
+  /// The buff cap
+  double get permMndBuffCap;
 }
 
 /// An interface for skills that provide a permanent speed buff
 abstract interface class PermanentSpeedBuffer {
   /// The buff intensity
   int get permSpdBuff;
+
+  /// The buff cap
+  double get permSpdBuffCap;
 }
 
 /// An interface for skills that provide a permanent accuracy buff
 abstract interface class PermanentAccuracyBuffer {
   /// The buff intensity
   int get permAccBuff;
+
+  /// The buff cap
+  double get permAccBuffCap;
 }
 
 /// An interface for skills that provide a permanent evasion buff
 abstract interface class PermanentEvasionBuffer {
   /// The buff intensity
   int get permEvaBuff;
+
+  /// The buff cap
+  double get permEvaBuffCap;
 }
 
 /// An interface for skills that provide a permanent buff for every stat
