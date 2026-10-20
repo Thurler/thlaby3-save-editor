@@ -626,7 +626,7 @@ class SkillReport {
     // General augments
     if (augment is DelayAugment || augment is CooldownAugment) {
       didAugment = true;
-      probability *= probability / 100;
+      this.probability *= probability / 100;
     }
     if (augment is DelayAugment) {
       delay += augment.delay;
