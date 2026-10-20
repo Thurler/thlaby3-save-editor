@@ -1598,7 +1598,7 @@ class _AbilityReadMoonFront
   int get dbfIncrease => _AbilityReadMoon.resIncrease;
 
   @override
-  String get description => 'Backrow halving';
+  String get description => 'Frontrow doubling';
 }
 
 class _FirCldDamage with UniqueSkill, ElementMultiplierEnhancerSkill {

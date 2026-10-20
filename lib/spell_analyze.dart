@@ -190,16 +190,25 @@ void main() {
 Iterable<SkillReport> makeReports(Character character) {
   List<UniqueSkill> baseSkills = <UniqueSkill>[];
   List<SkillAugment> augments = <SkillAugment>[];
+  List<NaturalAugment> naturalAugments = <NaturalAugment>[];
+  List<SkillAugmentSkill> naturalAugmentChains = <SkillAugmentSkill>[];
   for (UniqueSkill skill in character.flattenedUniqueSkills) {
-    if (skill is SkillAugment) {
+    if (
+      skill is NaturalAugmentChainSkill ||
+      skill is SpellNaturalAugmentChainSkill
+    ) {
+      naturalAugmentChains.add(skill as SkillAugmentSkill);
+    } else if (skill is SkillAugment) {
       augments.add(skill as SkillAugment);
     } else {
       baseSkills.add(skill);
     }
     if (skill is NaturallyAugmentedSkill) {
-      augments.addAll(skill.naturalAugments);
+      naturalAugments.addAll(skill.naturalAugments);
     }
   }
+  augments.addAll(naturalAugments);
+  augments.addAll(naturalAugmentChains);
   Map<UniqueSkill, List<SkillReport>> reportsBySkill =
       <UniqueSkill, List<SkillReport>>{};
   Map<String, double> damageBuffIncreases = <String, double>{};
