@@ -137,6 +137,8 @@ mixin SilenceMultiplierPerTurnAugment on TurnCountBasedAugment
       1 + (silChanceMult * _effectTurns(turns));
 }
 
+/// A mixin that combines [TurnCountBasedAugment] with [PercentHealAugment] to
+/// amplify the percent heal augment
 mixin PercentHealPerTurnAugment on TurnCountBasedAugment
     implements PercentHealAugment {
   /// The base healPercent to add, regardless of how many turns have passed
@@ -145,4 +147,15 @@ mixin PercentHealPerTurnAugment on TurnCountBasedAugment
   /// The final percent heal increase after [turns] have passed
   double healPercentForTurns(int turns) =>
       baseHealPercent + (healPercent * _effectTurns(turns));
+}
+
+/// A mixin that combines [TurnCountBasedAugment] with []
+mixin DamageDealtBuffPerTurnAugment on TurnCountBasedAugment
+    implements DamageDealtBuffAugment {
+  /// The final damage dealt buff intensity increase after [turns] have passed
+  double dmgDealtBuffForTurns(int turns) => dmgDealtBuff * _effectTurns(turns);
+
+  /// The final damage dealt buff duration increase after [turns] have passed
+  int dmgDealtBuffDurationForTurns(int turns) =>
+      dmgDealtBuffDuration * _effectTurns(turns);
 }

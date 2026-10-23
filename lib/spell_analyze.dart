@@ -351,21 +351,7 @@ void augmentReports(
 ) {
   List<SkillReport> augmentedReports;
   if (skill is TurnCountBasedAugment) {
-    Set<int> turns = <int>{0, skill.turnCountRequirement + 1};
-    int? cap = skill.turnCountCap;
-    int requirement = skill.turnCountRequirement;
-    if (cap == null) {
-      turns.addAll(
-        <int>[5, 10, 15, 20].map((int i) => requirement + i),
-      );
-    } else {
-      int gap = cap - skill.turnCountRequirement;
-      turns.addAll(
-        <int>[gap ~/ 4, gap ~/ 2, 3 * gap ~/ 4, gap].map(
-          (int i) => requirement + i,
-        ),
-      );
-    }
+    Set<int> turns = makeTurnsForTurnBasedAugment(skill);
     augmentedReports = <SkillReport>[];
     for (int turnCount in turns) {
       augmentedReports.addAll(
@@ -385,12 +371,68 @@ void augmentReports(
     }
   }
   currentReports?.addAll(augmentedReports);
-  if (skill is DamageDealtBuffer) {
-    double increase = (skill as DamageDealtBuffer).dmgDealtBuff;
-    if (skill.baseSkill is DamageDealtBuffer) {
-      increase += (skill.baseSkill as DamageDealtBuffer).dmgDealtBuff;
+  if (skill is DamageDealtBuffAugment) {
+    augmentDamageBuffIncreases(skill, damageBuffIncreases);
+  }
+}
+
+Set<int> makeTurnsForTurnBasedAugment(TurnCountBasedAugment skill) {
+  Set<int> turns = <int>{0, skill.turnCountRequirement + 1};
+  int? cap = skill.turnCountCap;
+  int requirement = skill.turnCountRequirement;
+  if (cap == null) {
+    turns.addAll(
+      <int>[5, 10, 15, 20].map((int i) => requirement + i),
+    );
+  } else {
+    int gap = cap - skill.turnCountRequirement;
+    turns.addAll(
+      <int>[gap ~/ 4, gap ~/ 2, 3 * gap ~/ 4, gap].map(
+        (int i) => requirement + i,
+      ),
+    );
+  }
+  return turns;
+}
+
+void augmentDamageBuffIncreases(
+  DamageDealtBuffAugment skill,
+  Map<String, double> damageBuffIncreases,
+) {
+  List<(String, double)> increases;
+  if (skill is DamageDealtBuffPerTurnAugment) {
+    increases = makeTurnsForTurnBasedAugment(skill).map(
+      (int turns) => (
+        '${skill.description} (T: $turns)',
+        skill.dmgDealtBuffForTurns(turns),
+      ),
+    ).where(
+      ((String, double) increase) => increase.$2 > 0,
+    ).toList();
+  } else {
+    increases = <(String, double)>[(skill.description, skill.dmgDealtBuff)];
+  }
+  if (skill.baseSkill is DamageDealtBuffer) {
+    DamageDealtBuffer base = skill.baseSkill as DamageDealtBuffer;
+    increases = increases.map(
+      ((String, double) increase) =>
+          (increase.$1, base.dmgDealtBuff + increase.$2),
+    ).toList();
+  }
+  if (skill is UniqueSkill) {
+    Iterable<DamageDealtBuffer> requirements =
+        (skill as UniqueSkill).allRequirements.where(
+      (UniqueSkill requirement) => requirement != skill.baseSkill,
+    ).whereType<DamageDealtBuffer>();
+    for (DamageDealtBuffer requirement in requirements) {
+      increases = increases.map(
+        ((String, double) increase) =>
+            (increase.$1, requirement.dmgDealtBuff + increase.$2),
+      ).toList();
     }
-    damageBuffIncreases[skill.description] = increase;
+  }
+  for ((String, double) increase in increases) {
+    damageBuffIncreases[increase.$1] = increase.$2;
   }
 }
 
@@ -2540,8 +2582,16 @@ class DamageIncreaseReport extends SkillSubReport<DamageIncreaseReport> {
   }
 
   @override
-  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) =>
-      false;
+  bool applyAugmentEffectsForTurns(SkillAugment augment, int turnCount) {
+    bool didAugment = false;
+    if (augment is DamageDealtBuffPerTurnAugment) {
+      didAugment = true;
+      damageIncreasedBuff.percent += augment.dmgDealtBuffForTurns(turnCount);
+      damageIncreasedBuff.duration +=
+          augment.dmgDealtBuffDurationForTurns(turnCount);
+    }
+    return didAugment;
+  }
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
