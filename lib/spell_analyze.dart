@@ -921,16 +921,20 @@ class SkillReport {
         (String requirement) => '    - $requirement',
       ).toSet().join('\n')}';
 
-  String printReport(SkillSubReport<dynamic> subreport) =>
+  String printAugmentsAndRequirements() =>
+      '${_augmentsToString()}${_requirementsToString()}';
+
+  String printReport(
+    SkillSubReport<dynamic> subreport, {
+    bool includeAugmentsAndRequirements = false,
+  }) =>
       '${subreport.toReport()} | Dly: $delay | Acc: $accModifier | '
       'Cd: $cooldown | MP: $mpCost | T: $_paddedTurnCount | '
       '${_elementsToString(elements)} | '
       '${(subreport.customRange ?? effectRange).name.upperCaseFirstChar()} | '
       '${baseSkill.prettyName}'
-      //'${_probabilityToString(probability * subreport.probability / 100)}';
       '${_probabilityToString(probability * subreport.probability / 100)}'
-      '${_augmentsToString()}'
-      '${_requirementsToString()}';
+      '${includeAugmentsAndRequirements ? printAugmentsAndRequirements() : ''}';
 
   static int _commonCompareTo(SkillReport foo, SkillReport bar) {
     int nameCompare =
@@ -957,6 +961,10 @@ class SkillReport {
     int turnCompare = (foo.turnCount ?? 0).compareTo(bar.turnCount ?? 0);
     if (turnCompare != 0) {
       return -turnCompare;
+    }
+    int elementCompare = foo.elements.length.compareTo(bar.elements.length);
+    if (elementCompare != 0) {
+      return -elementCompare;
     }
     return -foo.probability.compareTo(bar.probability);
   }
