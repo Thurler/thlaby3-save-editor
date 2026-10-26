@@ -1,3 +1,4 @@
+import 'package:thlaby3_save_editor/save/enums/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
@@ -84,6 +85,12 @@ mixin DelayAugment on SpellAugment {
 mixin CooldownAugment on SpellAugment {
   /// How much post-use cooldown increases by
   int get cooldown;
+}
+
+/// A mixin for augments that change a spell's elements
+mixin ElementAugment on SpellAugment {
+  /// The new elements associated with the spell
+  List<Element> get elements;
 }
 
 /// A mixin for augments that change a spell's pow

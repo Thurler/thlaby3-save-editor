@@ -530,7 +530,8 @@ class SkillReport {
     baseSkill = skill,
     mpCost = skill is SpellSkill ? skill.mpCost : 0,
     delay = skill is SpellSkill ? skill.delay : -1,
-    elements = skill is SpellSkill ? skill.elements : const <Element>[],
+    elements =
+        skill is SpellSkill ? skill.elements.toList() : const <Element>[],
     effectRange = switch (skill) {
       SpellSkill() => ReportEffectRange.fromSpellTargetMode(skill.targetMode),
       KoReactioner() => ReportEffectRange.fromKoEffectRange(
@@ -596,7 +597,7 @@ class SkillReport {
       baseSkill: baseSkill,
       mpCost: mpCost,
       delay: delay,
-      elements: elements,
+      elements: elements.toList(),
       effectRange: effectRange,
       cooldown: cooldown,
       accModifier: accModifier,
@@ -677,7 +678,11 @@ class SkillReport {
   bool applyAugment(SkillAugment augment, double probability) {
     bool didAugment = false;
     // General augments
-    if (augment is DelayAugment || augment is CooldownAugment) {
+    if (
+      augment is DelayAugment ||
+      augment is CooldownAugment ||
+      augment is ElementAugment
+    ) {
       didAugment = true;
       this.probability *= probability / 100;
     }
@@ -686,6 +691,9 @@ class SkillReport {
     }
     if (augment is CooldownAugment) {
       cooldown += augment.cooldown;
+    }
+    if (augment is ElementAugment) {
+      elements.addAll(augment.elements);
     }
     // Subreport augments
     didAugment = damage.applyAugment(augment, probability) || didAugment;
