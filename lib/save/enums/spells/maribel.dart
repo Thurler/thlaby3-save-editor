@@ -7,6 +7,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/debuff.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/stack_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/turn_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
@@ -267,6 +268,7 @@ class _NoviceBarrierRecovery2
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedAugment,
         TurnCountBasedAugment,
         PercentHealPerTurnAugment
     implements SpellAugmentChainSkill {
@@ -297,17 +299,18 @@ class _NoviceBarrierRecovery2
   double get healPercent => 5;
 
   @override
-  int? get turnCountCap =>
-      ((recoveryCap - baseHealPercent) ~/ healPercent) + turnCountRequirement;
+  int? get stackCountCap =>
+      ((recoveryCap - baseHealPercent) ~/ healPercent) + stackCountRequirement;
 
   @override
-  int get turnCountRequirement => 2;
+  int get stackCountRequirement => 2;
 }
 
 class _NoviceHandmadeBarrier3
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedAugment,
         TurnCountBasedAugment,
         DamageDealtBuffPerTurnAugment
     implements SpellAugmentSkill {
@@ -334,10 +337,10 @@ class _NoviceHandmadeBarrier3
   int get dmgDealtBuffDuration => 0;
 
   @override
-  int? get turnCountCap => (buffCap ~/ dmgDealtBuff) + turnCountRequirement;
+  int? get stackCountCap => (buffCap ~/ dmgDealtBuff) + stackCountRequirement;
 
   @override
-  int get turnCountRequirement => 2;
+  int get stackCountRequirement => 2;
 }
 
 class _DisorderlyDuplexBarrier

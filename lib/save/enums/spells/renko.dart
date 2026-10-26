@@ -10,6 +10,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/race.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/stack_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/turn_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
@@ -832,6 +833,7 @@ class _AssaultBeaconTurnConversion
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedAugment,
         TurnCountBasedAugment,
         AttackBuffPerTurnAugment,
         DefenseBuffPerTurnAugment,
@@ -859,10 +861,10 @@ class _AssaultBeaconTurnConversion
   SpellSkill get baseSkill => assaultBeacon;
 
   @override
-  int? get turnCountCap => (buffCap ~/ buffPerTurn) + turnCountRequirement;
+  int? get stackCountCap => (buffCap ~/ buffPerTurn) + stackCountRequirement;
 
   @override
-  int get turnCountRequirement => 3;
+  int get stackCountRequirement => 3;
 
   @override
   int get atkBuff => buffPerTurn;
@@ -1220,6 +1222,7 @@ class _CelestialStasisTurnConverion
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedAugment,
         TurnCountBasedAugment,
         ParalysisPerTurnAugment,
         SilencePerTurnAugment,
@@ -1243,10 +1246,10 @@ class _CelestialStasisTurnConverion
   SpellSkill get baseSkill => celestialStasis;
 
   @override
-  int? get turnCountCap => 10;
+  int? get stackCountCap => 10;
 
   @override
-  int get turnCountRequirement => 0;
+  int get stackCountRequirement => 0;
 
   @override
   int get parDuration => 0;

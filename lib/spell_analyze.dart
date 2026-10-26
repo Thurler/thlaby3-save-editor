@@ -16,6 +16,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/race.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/stack_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/turn_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
@@ -34,7 +35,7 @@ void main() {
     'Damage Report',
     char.where(
       (SkillReport report) =>
-          report.dealsDamage && report.hasValidTurnAssociation(report.damage),
+          report.dealsDamage && report.hasValidStackAssociation(report.damage),
     ).toList(),
     SkillReport.damageCompareTo,
     (SkillReport report) => report.printReport(report.damage),
@@ -43,7 +44,8 @@ void main() {
     'Healing Report',
     char.where(
       (SkillReport report) =>
-          report.providesHealing && report.hasValidTurnAssociation(report.heal),
+          report.providesHealing &&
+          report.hasValidStackAssociation(report.heal),
     ).toList(),
     SkillReport.healingCompareTo,
     (SkillReport report) => report.printReport(report.heal),
@@ -53,7 +55,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.providesMpHealing &&
-          report.hasValidTurnAssociation(report.mpHeal),
+          report.hasValidStackAssociation(report.mpHeal),
     ).toList(),
     SkillReport.mpHealingCompareTo,
     (SkillReport report) => report.printReport(report.mpHeal),
@@ -62,7 +64,7 @@ void main() {
     'Buff Report',
     char.where(
       (SkillReport report) =>
-          report.providesBuff && report.hasValidTurnAssociation(report.buff),
+          report.providesBuff && report.hasValidStackAssociation(report.buff),
     ).toList(),
     SkillReport.buffCompareTo,
     (SkillReport report) => report.printReport(report.buff),
@@ -72,7 +74,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.providesPermanentBuff &&
-          report.hasValidTurnAssociation(report.permBuff),
+          report.hasValidStackAssociation(report.permBuff),
     ).toList(),
     SkillReport.permanentBuffCompareTo,
     (SkillReport report) => report.printReport(report.permBuff),
@@ -82,7 +84,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.providesDebuff &&
-          report.hasValidTurnAssociation(report.debuff),
+          report.hasValidStackAssociation(report.debuff),
     ).toList(),
     SkillReport.debuffCompareTo,
     (SkillReport report) => report.printReport(report.debuff),
@@ -92,7 +94,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.providesPermanentDebuff &&
-          report.hasValidTurnAssociation(report.permDebuff),
+          report.hasValidStackAssociation(report.permDebuff),
     ).toList(),
     SkillReport.permanentDebuffCompareTo,
     (SkillReport report) => report.printReport(report.permDebuff),
@@ -102,7 +104,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.amplifiesDebuff &&
-          report.hasValidTurnAssociation(report.debuffAmplification),
+          report.hasValidStackAssociation(report.debuffAmplification),
     ).toList(),
     SkillReport.debuffAmplificationCompareTo,
     (SkillReport report) => report.printReport(report.debuffAmplification),
@@ -112,7 +114,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.providesAtbIncrease &&
-          report.hasValidTurnAssociation(report.atbIncrease),
+          report.hasValidStackAssociation(report.atbIncrease),
     ).toList(),
     SkillReport.atbIncreaseCompareTo,
     (SkillReport report) => report.printReport(report.atbIncrease),
@@ -122,7 +124,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.providesAtbDecrease &&
-          report.hasValidTurnAssociation(report.atbDecrease),
+          report.hasValidStackAssociation(report.atbDecrease),
     ).toList(),
     SkillReport.atbDecreaseCompareTo,
     (SkillReport report) => report.printReport(report.atbDecrease),
@@ -132,7 +134,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.inflictsAilment &&
-          report.hasValidTurnAssociation(report.ailment),
+          report.hasValidStackAssociation(report.ailment),
     ).toList(),
     SkillReport.ailmentCompareTo,
     (SkillReport report) => report.printReport(report.ailment),
@@ -142,7 +144,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.cleansesAilment &&
-          report.hasValidTurnAssociation(report.ailmentCleanse),
+          report.hasValidStackAssociation(report.ailmentCleanse),
     ).toList(),
     SkillReport.ailmentCleansingCompareTo,
     (SkillReport report) => report.printReport(report.ailmentCleanse),
@@ -152,7 +154,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.cleansesDebuff &&
-          report.hasValidTurnAssociation(report.debuffCleanse),
+          report.hasValidStackAssociation(report.debuffCleanse),
     ).toList(),
     SkillReport.debuffCleansingCompareTo,
     (SkillReport report) => report.printReport(report.debuffCleanse),
@@ -162,7 +164,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.increasesDamage &&
-          report.hasValidTurnAssociation(report.damageIncrease),
+          report.hasValidStackAssociation(report.damageIncrease),
     ).toList(),
     SkillReport.damageIncreaseCompareTo,
     (SkillReport report) => report.printReport(report.damageIncrease),
@@ -172,7 +174,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.reducesDamage &&
-          report.hasValidTurnAssociation(report.damageReduction),
+          report.hasValidStackAssociation(report.damageReduction),
     ).toList(),
     SkillReport.damageReductionCompareTo,
     (SkillReport report) => report.printReport(report.damageReduction),
@@ -182,7 +184,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.increasesStats &&
-          report.hasValidTurnAssociation(report.statIncrease),
+          report.hasValidStackAssociation(report.statIncrease),
     ).toList(),
     SkillReport.statIncreaseCompareTo,
     (SkillReport report) => report.printReport(report.statIncrease),
@@ -192,7 +194,7 @@ void main() {
     char.where(
       (SkillReport report) =>
           report.increasesResistances &&
-          report.hasValidTurnAssociation(report.resIncrease),
+          report.hasValidStackAssociation(report.resIncrease),
     ).toList(),
     SkillReport.resistanceIncreaseCompareTo,
     (SkillReport report) => report.printReport(report.resIncrease),
@@ -350,13 +352,13 @@ void augmentReports(
   Map<String, double> damageBuffIncreases,
 ) {
   List<SkillReport> augmentedReports;
-  if (skill is TurnCountBasedAugment) {
-    Set<int> turns = makeTurnsForTurnBasedAugment(skill);
+  if (skill is StackBasedAugment) {
+    Set<int> turns = makeTurnsForStackBasedAugment(skill);
     augmentedReports = <SkillReport>[];
     for (int turnCount in turns) {
       augmentedReports.addAll(
         currentReports?.map(
-          (SkillReport report) => report.augmentForTurns(skill, turnCount),
+          (SkillReport report) => report.augmentForStacks(skill, turnCount),
         ).nonNulls.toList() ?? <SkillReport>[],
       );
     }
@@ -376,16 +378,16 @@ void augmentReports(
   }
 }
 
-Set<int> makeTurnsForTurnBasedAugment(TurnCountBasedAugment skill) {
-  Set<int> turns = <int>{0, skill.turnCountRequirement + 1};
-  int? cap = skill.turnCountCap;
-  int requirement = skill.turnCountRequirement;
+Set<int> makeTurnsForStackBasedAugment(StackBasedAugment skill) {
+  Set<int> turns = <int>{0, skill.stackCountRequirement + 1};
+  int? cap = skill.stackCountCap;
+  int requirement = skill.stackCountRequirement;
   if (cap == null) {
     turns.addAll(
       <int>[5, 10, 15, 20].map((int i) => requirement + i),
     );
   } else {
-    int gap = cap - skill.turnCountRequirement;
+    int gap = cap - skill.stackCountRequirement;
     turns.addAll(
       <int>[gap ~/ 4, gap ~/ 2, 3 * gap ~/ 4, gap].map(
         (int i) => requirement + i,
@@ -401,7 +403,7 @@ void augmentDamageBuffIncreases(
 ) {
   List<(String, double)> increases;
   if (skill is DamageDealtBuffPerTurnAugment) {
-    increases = makeTurnsForTurnBasedAugment(skill).map(
+    increases = makeTurnsForStackBasedAugment(skill).map(
       (int turns) => (
         '${skill.description} (T: $turns)',
         skill.dmgDealtBuffForTurns(turns),
@@ -472,7 +474,7 @@ class SkillReport {
   ReportEffectRange effectRange;
   int cooldown;
   int accModifier;
-  int? turnCount;
+  Map<StackType, int> stackCounts;
 
   // Subreports
   final DamageReport damage;
@@ -522,7 +524,7 @@ class SkillReport {
     required this.damageReduction,
     required this.statIncrease,
     required this.resIncrease,
-    this.turnCount,
+    required this.stackCounts,
   });
 
   SkillReport.fromSkill(UniqueSkill skill) :
@@ -570,7 +572,7 @@ class SkillReport {
         ),
       if (skill is TurnCountResetSkill) 'Resets turn counter',
     ],
-    turnCount = null,
+    stackCounts = const <StackType, int>{},
     damage = DamageReport.fromSkill(skill),
     heal = HealReport.fromSkill(skill),
     mpHeal = MpHealReport.fromSkill(skill),
@@ -621,7 +623,7 @@ class SkillReport {
       baseAugments: baseAugments.toList(),
       augments: augments.toList(),
       requirements: requirements.toList(),
-      turnCount: turnCount,
+      stackCounts: Map<StackType, int>.from(stackCounts),
     );
     newReport.heal.associatedDamageReport = newReport.damage;
     return newReport;
@@ -720,37 +722,39 @@ class SkillReport {
     return didAugment;
   }
 
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) {
+  bool applyAugmentForStacks(SkillAugment augment, int turnCount) {
     bool didAugment = false;
     // Subreport turn augments
-    didAugment = damage.applyAugmentForTurns(augment, turnCount) || didAugment;
-    didAugment = heal.applyAugmentForTurns(augment, turnCount) || didAugment;
-    didAugment = mpHeal.applyAugmentForTurns(augment, turnCount) || didAugment;
-    didAugment = buff.applyAugmentForTurns(augment, turnCount) || didAugment;
+    didAugment = damage.applyAugmentForStacks(augment, turnCount) || didAugment;
+    didAugment = heal.applyAugmentForStacks(augment, turnCount) || didAugment;
+    didAugment = mpHeal.applyAugmentForStacks(augment, turnCount) || didAugment;
+    didAugment = buff.applyAugmentForStacks(augment, turnCount) || didAugment;
     didAugment =
-        permBuff.applyAugmentForTurns(augment, turnCount) || didAugment;
-    didAugment = debuff.applyAugmentForTurns(augment, turnCount) || didAugment;
+        permBuff.applyAugmentForStacks(augment, turnCount) || didAugment;
+    didAugment = debuff.applyAugmentForStacks(augment, turnCount) || didAugment;
     didAugment =
-        permDebuff.applyAugmentForTurns(augment, turnCount) || didAugment;
-    didAugment = debuffAmplification.applyAugmentForTurns(augment, turnCount) ||
-        didAugment;
+        permDebuff.applyAugmentForStacks(augment, turnCount) || didAugment;
     didAugment =
-        atbIncrease.applyAugmentForTurns(augment, turnCount) || didAugment;
+        debuffAmplification.applyAugmentForStacks(augment, turnCount) ||
+            didAugment;
     didAugment =
-        atbDecrease.applyAugmentForTurns(augment, turnCount) || didAugment;
-    didAugment = ailment.applyAugmentForTurns(augment, turnCount) || didAugment;
+        atbIncrease.applyAugmentForStacks(augment, turnCount) || didAugment;
     didAugment =
-        ailmentCleanse.applyAugmentForTurns(augment, turnCount) || didAugment;
+        atbDecrease.applyAugmentForStacks(augment, turnCount) || didAugment;
     didAugment =
-        debuffCleanse.applyAugmentForTurns(augment, turnCount) || didAugment;
+        ailment.applyAugmentForStacks(augment, turnCount) || didAugment;
     didAugment =
-        damageIncrease.applyAugmentForTurns(augment, turnCount) || didAugment;
+        ailmentCleanse.applyAugmentForStacks(augment, turnCount) || didAugment;
     didAugment =
-        damageReduction.applyAugmentForTurns(augment, turnCount) || didAugment;
+        debuffCleanse.applyAugmentForStacks(augment, turnCount) || didAugment;
     didAugment =
-        statIncrease.applyAugmentForTurns(augment, turnCount) || didAugment;
+        damageIncrease.applyAugmentForStacks(augment, turnCount) || didAugment;
     didAugment =
-        resIncrease.applyAugmentForTurns(augment, turnCount) || didAugment;
+        damageReduction.applyAugmentForStacks(augment, turnCount) || didAugment;
+    didAugment =
+        statIncrease.applyAugmentForStacks(augment, turnCount) || didAugment;
+    didAugment =
+        resIncrease.applyAugmentForStacks(augment, turnCount) || didAugment;
     return didAugment;
   }
 
@@ -784,13 +788,13 @@ class SkillReport {
     return didAugment ? newReport : null;
   }
 
-  SkillReport? augmentForTurns(SkillAugment augment, int turnCount) {
+  SkillReport? augmentForStacks(StackBasedAugment augment, int turnCount) {
     SkillReport? newReport = _validateAugment(augment);
     if (newReport == null) {
       return null;
     }
-    newReport.turnCount = turnCount;
-    bool didAugment = newReport.applyAugmentForTurns(augment, turnCount);
+    newReport.stackCounts[augment.stackType] = turnCount;
+    bool didAugment = newReport.applyAugmentForStacks(augment, turnCount);
     if (didAugment) {
       newReport.augments.add(augment);
       if (augment is TurnCountResetAugment) {
@@ -877,8 +881,13 @@ class SkillReport {
     return newReport;
   }
 
-  bool hasValidTurnAssociation(SkillSubReport<dynamic> subreport) =>
-      turnCount == null || turnCount == 0 || subreport.affectedByTurns;
+  Iterable<MapEntry<StackType, int>> get nonZeroStackCounts =>
+      stackCounts.entries.where(
+    (MapEntry<StackType, int> entry) => entry.value > 0,
+  );
+
+  bool hasValidStackAssociation(SkillSubReport<dynamic> subreport) =>
+      nonZeroStackCounts.isEmpty || subreport.affectedByStacks;
 
   bool get dealsDamage => damage._offense > 0 || damage.hpPercentDamage > 0;
 
@@ -914,8 +923,10 @@ class SkillReport {
 
   bool get increasesResistances => resIncrease.increasesResistances;
 
-  String get _paddedTurnCount =>
-      (turnCount ?? 0) > 0 ? turnCount.toString().padLeft(2, '0') : '--';
+  String get _stackCount => nonZeroStackCounts.isNotEmpty
+    ? '${nonZeroStackCounts.first.key.reportChar}: '
+        '${nonZeroStackCounts.first.value.toString().padLeft(2, '0')}'
+    : '----';
 
   String _augmentsToString() => augments.isEmpty
     ? ''
@@ -937,7 +948,7 @@ class SkillReport {
     bool includeAugmentsAndRequirements = false,
   }) =>
       '${subreport.toReport()} | Dly: $delay | Acc: $accModifier | '
-      'Cd: $cooldown | MP: $mpCost | T: $_paddedTurnCount | '
+      'Cd: $cooldown | MP: $mpCost | $_stackCount | '
       '${_elementsToString(elements)} | '
       '${(subreport.customRange ?? effectRange).name.upperCaseFirstChar()} | '
       '${baseSkill.prettyName}'
@@ -966,9 +977,25 @@ class SkillReport {
     if (mpCompare != 0) {
       return mpCompare;
     }
-    int turnCompare = (foo.turnCount ?? 0).compareTo(bar.turnCount ?? 0);
-    if (turnCompare != 0) {
-      return -turnCompare;
+    if (foo.nonZeroStackCounts.isEmpty && bar.nonZeroStackCounts.isNotEmpty) {
+      return -1;
+    } else if (
+      foo.nonZeroStackCounts.isNotEmpty && bar.nonZeroStackCounts.isEmpty
+    ) {
+      return 1;
+    } else if (
+      foo.nonZeroStackCounts.isNotEmpty && bar.nonZeroStackCounts.isNotEmpty
+    ) {
+      MapEntry<StackType, int> fooEntry = foo.nonZeroStackCounts.first;
+      MapEntry<StackType, int> barEntry = bar.nonZeroStackCounts.first;
+      int keyCompare = fooEntry.key.index.compareTo(barEntry.key.index);
+      if (keyCompare != 0) {
+        return keyCompare;
+      }
+      int valueCompare = fooEntry.value.compareTo(barEntry.value);
+      if (valueCompare != 0) {
+        return -valueCompare;
+      }
     }
     int elementCompare = foo.elements.length.compareTo(bar.elements.length);
     if (elementCompare != 0) {
@@ -1274,19 +1301,19 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
     implements Comparable<R> {
   double probability;
 
-  bool affectedByTurns;
+  bool affectedByStacks;
 
   ReportEffectRange? customRange;
 
   SkillSubReport({
     required this.probability,
-    required this.affectedByTurns,
+    required this.affectedByStacks,
     this.customRange,
   });
 
   SkillSubReport.fromSkill({this.customRange}) :
     probability = 100,
-    affectedByTurns = false;
+    affectedByStacks = false;
 
   R clone();
 
@@ -1314,10 +1341,10 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
   bool applyAugmentEffects(SkillAugment augment);
 
   @nonVirtual
-  bool applyAugmentForTurns(SkillAugment augment, int turnCount) {
+  bool applyAugmentForStacks(SkillAugment augment, int turnCount) {
     bool didAugment = applyAugmentEffectsForTurns(augment, turnCount);
     if (didAugment) {
-      affectedByTurns = true;
+      affectedByStacks = true;
     }
     return didAugment;
   }
@@ -1361,7 +1388,7 @@ class DamageReport extends SkillSubReport<DamageReport> {
 
   DamageReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.multiplier,
     required this.defGuard,
     required this.mndGuard,
@@ -1402,7 +1429,7 @@ class DamageReport extends SkillSubReport<DamageReport> {
   @override
   DamageReport clone() => DamageReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     multiplier: multiplier,
     defGuard: defGuard,
@@ -1485,7 +1512,7 @@ class HealReport extends SkillSubReport<HealReport> {
 
   HealReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.percentDrain,
     required this.hpRegen,
     required this.percentHeal,
@@ -1510,7 +1537,7 @@ class HealReport extends SkillSubReport<HealReport> {
   @override
   HealReport clone() => HealReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     percentDrain: percentDrain,
     hpRegen: hpRegen.clone(),
@@ -1520,8 +1547,8 @@ class HealReport extends SkillSubReport<HealReport> {
   double get power => associatedDamageReport.power;
 
   @override
-  bool get affectedByTurns =>
-      super.affectedByTurns || associatedDamageReport.affectedByTurns;
+  bool get affectedByStacks =>
+      super.affectedByStacks || associatedDamageReport.affectedByStacks;
 
   @override
   bool applyAugmentEffects(SkillAugment augment) {
@@ -1573,7 +1600,7 @@ class MpHealReport extends SkillSubReport<MpHealReport> {
 
   MpHealReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.percentHeal,
     required this.flatHeal,
     super.customRange,
@@ -1590,7 +1617,7 @@ class MpHealReport extends SkillSubReport<MpHealReport> {
   @override
   MpHealReport clone() => MpHealReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     percentHeal: percentHeal,
     flatHeal: flatHeal,
@@ -1629,7 +1656,7 @@ class BuffReport extends SkillSubReport<BuffReport> {
 
   BuffReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.atk,
     required this.def,
     required this.mag,
@@ -1663,7 +1690,7 @@ class BuffReport extends SkillSubReport<BuffReport> {
   @override
   BuffReport clone() => BuffReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     atk: atk,
     def: def,
@@ -1759,7 +1786,7 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
 
   PermBuffReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.atk,
     required this.def,
     required this.mag,
@@ -1827,7 +1854,7 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
   @override
   PermBuffReport clone() => PermBuffReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     atk: atk,
     def: def,
@@ -1903,7 +1930,7 @@ class DebuffReport extends SkillSubReport<DebuffReport> {
 
   DebuffReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.atk,
     required this.def,
     required this.mag,
@@ -1936,7 +1963,7 @@ class DebuffReport extends SkillSubReport<DebuffReport> {
   @override
   DebuffReport clone() => DebuffReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     atk: atk.clone(),
     def: def.clone(),
@@ -1974,7 +2001,7 @@ class PermDebuffReport extends SkillSubReport<PermDebuffReport> {
 
   PermDebuffReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.atk,
     required this.def,
     required this.mag,
@@ -2043,7 +2070,7 @@ class PermDebuffReport extends SkillSubReport<PermDebuffReport> {
   @override
   PermDebuffReport clone() => PermDebuffReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     atk: atk,
     def: def,
@@ -2082,7 +2109,7 @@ class DebuffAmplificationReport
 
   DebuffAmplificationReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.atk,
     required this.def,
     required this.mag,
@@ -2135,7 +2162,7 @@ class DebuffAmplificationReport
   @override
   DebuffAmplificationReport clone() => DebuffAmplificationReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     atk: atk,
     def: def,
@@ -2174,7 +2201,7 @@ class AtbIncreaseReport extends SkillSubReport<AtbIncreaseReport> {
 
   AtbIncreaseReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.increase,
     required this.initiative,
     this.customRangeAtbInitiative,
@@ -2204,7 +2231,7 @@ class AtbIncreaseReport extends SkillSubReport<AtbIncreaseReport> {
   @override
   AtbIncreaseReport clone() => AtbIncreaseReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     increase: increase,
     initiative: initiative,
@@ -2239,7 +2266,7 @@ class AtbDecreaseReport extends SkillSubReport<AtbDecreaseReport> {
 
   AtbDecreaseReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.flatDecrease,
     required this.percentDecrease,
     super.customRange,
@@ -2257,7 +2284,7 @@ class AtbDecreaseReport extends SkillSubReport<AtbDecreaseReport> {
   @override
   AtbDecreaseReport clone() => AtbDecreaseReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     flatDecrease: flatDecrease,
     percentDecrease: percentDecrease,
@@ -2297,7 +2324,7 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
 
   AilmentReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.psn,
     required this.par,
     required this.hvy,
@@ -2345,7 +2372,7 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
   @override
   AilmentReport clone() => AilmentReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     psn: psn.clone(),
     par: par.clone(),
@@ -2417,7 +2444,7 @@ class AilmentCleanseReport extends SkillSubReport<AilmentCleanseReport> {
 
   AilmentCleanseReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.ailmentCleanses,
     super.customRange,
   });
@@ -2437,7 +2464,7 @@ class AilmentCleanseReport extends SkillSubReport<AilmentCleanseReport> {
   @override
   AilmentCleanseReport clone() => AilmentCleanseReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     ailmentCleanses: ailmentCleanses.toSet(),
   );
@@ -2485,7 +2512,7 @@ class DebuffCleanseReport extends SkillSubReport<DebuffCleanseReport> {
 
   DebuffCleanseReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.debuffCleanses,
     super.customRange,
   });
@@ -2507,7 +2534,7 @@ class DebuffCleanseReport extends SkillSubReport<DebuffCleanseReport> {
   @override
   DebuffCleanseReport clone() => DebuffCleanseReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     debuffCleanses: debuffCleanses.toSet(),
   );
@@ -2563,7 +2590,7 @@ class DamageIncreaseReport extends SkillSubReport<DamageIncreaseReport> {
 
   DamageIncreaseReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.damageIncreasedBuff,
     super.customRange,
   });
@@ -2582,7 +2609,7 @@ class DamageIncreaseReport extends SkillSubReport<DamageIncreaseReport> {
   @override
   DamageIncreaseReport clone() => DamageIncreaseReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     damageIncreasedBuff: damageIncreasedBuff.clone(),
   );
@@ -2623,7 +2650,7 @@ class DamageReductionReport extends SkillSubReport<DamageReductionReport> {
 
   DamageReductionReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.damageReceivedBuff,
     super.customRange,
   });
@@ -2646,7 +2673,7 @@ class DamageReductionReport extends SkillSubReport<DamageReductionReport> {
   @override
   DamageReductionReport clone() => DamageReductionReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     damageReceivedBuff: damageReceivedBuff.clone(),
   );
@@ -2689,7 +2716,7 @@ class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
 
   StatIncreaseReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.atk,
     required this.def,
     required this.mag,
@@ -2720,7 +2747,7 @@ class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
   @override
   StatIncreaseReport clone() => StatIncreaseReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     atk: atk,
     def: def,
@@ -2796,7 +2823,7 @@ class ResistanceIncreaseReport
 
   ResistanceIncreaseReport({
     required super.probability,
-    required super.affectedByTurns,
+    required super.affectedByStacks,
     required this.psn,
     required this.par,
     required this.hvy,
@@ -2848,7 +2875,7 @@ class ResistanceIncreaseReport
   @override
   ResistanceIncreaseReport clone() => ResistanceIncreaseReport(
     probability: probability,
-    affectedByTurns: affectedByTurns,
+    affectedByStacks: affectedByStacks,
     customRange: customRange,
     psn: psn,
     par: par,

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/stack_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 
@@ -10,22 +11,14 @@ abstract interface class TurnCountReset {}
 
 /// An interface that signals that an augment's effect is somehow conditioned on
 /// the character's turn count
-mixin TurnCountBasedAugment implements SkillAugment {
-  /// Cap the effects of the turn count to the specified amount if the turn
-  /// counter exceeds it. If null, no cap is applied
-  int? get turnCountCap;
-
-  /// Limit the effects of augment until the turn count exceeds this value
-  int get turnCountRequirement;
-
-  /// Returns the provided turn count, capped to the cap, if not null
-  int _capTurns(int turns) =>
-      turnCountCap == null ? turns : min(turnCountCap!, turns);
-
+mixin TurnCountBasedAugment on StackBasedAugment {
   /// Applies the cap and requirement to manipulate the given turn count for the
   /// final effect calculation
   int _effectTurns(int turns) =>
-      max(0, _capTurns(turns) - turnCountRequirement);
+      max(0, applyCap(turns) - stackCountRequirement);
+
+  @override
+  StackType get stackType => StackType.turns;
 }
 
 /// A mixin that implements [TurnCountReset] logic into [UniqueSkill]

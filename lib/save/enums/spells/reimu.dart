@@ -9,6 +9,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/race.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/stack_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/turn_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
@@ -538,6 +539,7 @@ class _GreatHakureiBarrierTurnConversion
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedAugment,
         TurnCountBasedAugment,
         DefenseBuffPerTurnAugment,
         MindBuffPerTurnAugment
@@ -562,10 +564,10 @@ class _GreatHakureiBarrierTurnConversion
   SpellSkill get baseSkill => greatHakureiBarrier;
 
   @override
-  int? get turnCountCap => null;
+  int? get stackCountCap => null;
 
   @override
-  int get turnCountRequirement => 0;
+  int get stackCountRequirement => 0;
 
   @override
   int get defBuff => 4;
@@ -791,6 +793,7 @@ class _FlashExorcismBarrierTurnConversion
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedAugment,
         TurnCountBasedAugment,
         MultiplierMultiplyPerTurnAugment
     implements
@@ -813,10 +816,10 @@ class _FlashExorcismBarrierTurnConversion
   DamageSpell get baseSkill => flashExorcismBarrier;
 
   @override
-  int? get turnCountCap => null;
+  int? get stackCountCap => null;
 
   @override
-  int get turnCountRequirement => 0;
+  int get stackCountRequirement => 0;
 
   @override
   double get multiplier => 0.1;
@@ -956,6 +959,7 @@ class _DreamSealTurnConversion
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedAugment,
         TurnCountBasedAugment,
         MultiplierMultiplyPerTurnAugment
     implements
@@ -977,10 +981,10 @@ class _DreamSealTurnConversion
   DamageSpell get baseSkill => dreamSeal;
 
   @override
-  int? get turnCountCap => 20;
+  int? get stackCountCap => 20;
 
   @override
-  int get turnCountRequirement => 0;
+  int get stackCountRequirement => 0;
 
   @override
   double get multiplier => 0.08;
