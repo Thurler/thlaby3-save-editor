@@ -54,9 +54,13 @@ mixin SpellAugmentSkill on SkillAugmentSkill implements SpellAugment {
     celestialStasisTurnConversion,
     // Maribel spell augments
     hazyBarrierAttackLucidification,
+    hazyBarrierAttackSpi,
     noviceBarrierRecovery,
+    noviceBarrierRecovery2,
     noviceBarrier2,
+    noviceBarrier3,
     disorderlyBarrierThirdLayer,
+    abilityUnbridledGuardPierce,
   ];
 }
 

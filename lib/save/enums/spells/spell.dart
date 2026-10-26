@@ -7,6 +7,7 @@ import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 
 /// The target mode associated with a spell
 enum SpellTargetMode {
+  self,
   singleEnemy,
   rowEnemyDiminished,
   allEnemies,
@@ -55,6 +56,7 @@ mixin SpellSkill on UniqueSkill {
     noviceBarrier,
     disorderlyBarrier,
     abilityUnbridled,
+    overflowingAnomalousPower,
   ];
 }
 

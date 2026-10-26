@@ -19,10 +19,13 @@ const SpellSkill hazyBarrierDefense = _HazyBarrierDefense();
 const DamageSpell hazyBarrierAttack = _HazyBarrierAttack();
 const SpellAugmentSkill hazyBarrierAttackLucidification =
     _HazyBarrierAttackLucidification();
+const SpellAugmentSkill hazyBarrierAttackSpi = _HazyBarrierAttackSpi();
 
 const SpellSkill noviceBarrier = _NoviceHandmadeBarrier();
 const SpellAugmentSkill noviceBarrierRecovery = _NoviceBarrierRecovery();
 const SpellAugmentSkill noviceBarrier2 = _NoviceHandmadeBarrier2();
+const SpellAugmentChainSkill noviceBarrierRecovery2 = _NoviceBarrierRecovery2();
+const SpellAugmentSkill noviceBarrier3 = _NoviceHandmadeBarrier3();
 
 const DamageSpell disorderlyBarrier = _DisorderlyDuplexBarrier();
 const SpellAugmentSkill disorderlyBarrierThirdLayer =
@@ -30,7 +33,11 @@ const SpellAugmentSkill disorderlyBarrierThirdLayer =
 const NaturalAugment disorderlyBarrierThirdLayerCooldown =
     _DisorderlyDuplexBarrierLayer3Cooldown();
 
+const SpellSkill overflowingAnomalousPower = _OverflowingAnomalousPower();
+
 const DamageSpell abilityUnbridled = _AbilityUnbridled();
+const SpellAugmentSkill abilityUnbridledGuardPierce =
+    _AbilityUnbridledGuardPierce();
 
 const UniqueSkill relativePsychology = _RelativePsychologyKnowledge();
 
@@ -147,6 +154,30 @@ class _HazyBarrierAttackLucidification
   double get multiplier => 16;
 }
 
+class _HazyBarrierAttackSpi
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, ElementAugment {
+  const _HazyBarrierAttackSpi();
+
+  @override
+  String get prettyName => 'Hazy Barrier Attack: SPI Augment';
+
+  @override
+  int get cost => 4;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[
+    disorderlyBarrierThirdLayer,
+    hazyBarrierAttackLucidification,
+  ];
+
+  @override
+  DamageSpell get baseSkill => hazyBarrierAttack;
+
+  @override
+  List<Element> get elements => const <Element>[Element.spi];
+}
+
 class _NoviceHandmadeBarrier
     with UniqueSkill
     implements DamageDealtBuffer, ConditionedSpellSkill, TurnCountResetSkill {
@@ -188,6 +219,8 @@ class _NoviceHandmadeBarrier
 class _NoviceBarrierRecovery
     with UniqueSkill, SkillAugmentSkill
     implements SpellAugmentSkill, PercentHealAugment {
+  static const double recoveryValue = 20;
+
   const _NoviceBarrierRecovery();
 
   @override
@@ -203,7 +236,7 @@ class _NoviceBarrierRecovery
   SpellSkill get baseSkill => noviceBarrier;
 
   @override
-  double get healPercent => 20;
+  double get healPercent => recoveryValue;
 }
 
 class _NoviceHandmadeBarrier2
@@ -228,6 +261,83 @@ class _NoviceHandmadeBarrier2
 
   @override
   int get dmgDealtBuffDuration => 0;
+}
+
+class _NoviceBarrierRecovery2
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        TurnCountBasedAugment,
+        PercentHealPerTurnAugment
+    implements SpellAugmentChainSkill {
+  static const int recoveryCap = 30;
+
+  const _NoviceBarrierRecovery2();
+
+  @override
+  String get prettyName => 'Novice Handmade Barrier: Recovery ↑';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[noviceBarrierRecovery];
+
+  @override
+  SpellSkill get baseSkill => noviceBarrier;
+
+  @override
+  SpellAugmentSkill get baseAugment => noviceBarrierRecovery;
+
+  @override
+  double get baseHealPercent => _NoviceBarrierRecovery.recoveryValue;
+
+  @override
+  double get healPercent => 5;
+
+  @override
+  int? get turnCountCap =>
+      ((recoveryCap - baseHealPercent) ~/ healPercent) + turnCountRequirement;
+
+  @override
+  int get turnCountRequirement => 2;
+}
+
+class _NoviceHandmadeBarrier3
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        TurnCountBasedAugment,
+        DamageDealtBuffPerTurnAugment
+    implements SpellAugmentSkill {
+  static const int buffCap = 40;
+
+  const _NoviceHandmadeBarrier3();
+
+  @override
+  String get prettyName => 'Novice Handmade Barrier: Boost ↑+';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[noviceBarrier2];
+
+  @override
+  SpellSkill get baseSkill => noviceBarrier;
+
+  @override
+  double get dmgDealtBuff => 4;
+
+  @override
+  int get dmgDealtBuffDuration => 0;
+
+  @override
+  int? get turnCountCap => (buffCap ~/ dmgDealtBuff) + turnCountRequirement;
+
+  @override
+  int get turnCountRequirement => 2;
 }
 
 class _DisorderlyDuplexBarrier
@@ -330,6 +440,58 @@ class _DisorderlyDuplexBarrierLayer3Cooldown
   int get cooldown => -1;
 }
 
+class _OverflowingAnomalousPower
+    with UniqueSkill
+    implements
+        SpellSkill,
+        HpPercentDamageSpell,
+        AttackBuffer,
+        DefenseBuffer,
+        MagicBuffer,
+        MindBuffer,
+        SpeedBuffer {
+  const _OverflowingAnomalousPower();
+
+  @override
+  String get prettyName => 'Overflowing Anomalous Power';
+
+  @override
+  int get cost => 3;
+
+  @override
+  int get mpCost => 16;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[abilitySeeBarriers];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.self;
+
+  @override
+  List<Element> get elements => const <Element>[Element.drk];
+
+  @override
+  int get delay => 7700;
+
+  @override
+  int get atkBuff => 24;
+
+  @override
+  int get defBuff => 24;
+
+  @override
+  int get magBuff => 24;
+
+  @override
+  int get mndBuff => 24;
+
+  @override
+  int get spdBuff => 24;
+
+  @override
+  double get hpPercentDamage => 12;
+}
+
 class _AbilityUnbridled
     with UniqueSkill
     implements MagicSpell, TurnCountResetSkill {
@@ -370,6 +532,30 @@ class _AbilityUnbridled
 
   @override
   double get magFactor => 120;
+}
+
+class _AbilityUnbridledGuardPierce
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, GuardAugment {
+  const _AbilityUnbridledGuardPierce();
+
+  @override
+  String get prettyName => 'Ability Unbridled: Guard Pierce';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[abilityUnbridled];
+
+  @override
+  DamageSpell get baseSkill => abilityUnbridled;
+
+  @override
+  double get defGuard => 0;
+
+  @override
+  double get mndGuard => -15;
 }
 
 class _RelativePsychologyKnowledge

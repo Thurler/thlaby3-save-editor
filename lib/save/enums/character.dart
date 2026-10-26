@@ -196,12 +196,12 @@ enum Character {
         9: renkosEyes,
       },
       LevelGate.fourth: <int, UniqueSkill>{
-        1: UncategorizedUniqueSkill.noviceBarrierRecovery2,
-        2: UncategorizedUniqueSkill.noviceBarrier3,
-        4: UncategorizedUniqueSkill.hazyBarrierAttackSpi,
-        5: UncategorizedUniqueSkill.overflowingAnomalousPower,
-        6: UncategorizedUniqueSkill.abilityFiddleBarriers,
-        8: UncategorizedUniqueSkill.abilityUnbridledGuardPierce,
+        1: noviceBarrierRecovery2,
+        2: noviceBarrier3,
+        4: hazyBarrierAttackSpi,
+        5: overflowingAnomalousPower,
+        6: PassiveSkill.abilityFiddleBarriers,
+        8: abilityUnbridledGuardPierce,
       },
       LevelGate.fifth: <int, UniqueSkill>{
         2: UncategorizedUniqueSkill.chaosBarrier,

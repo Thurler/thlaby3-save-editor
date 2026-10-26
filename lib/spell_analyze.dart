@@ -1238,6 +1238,7 @@ enum ReportEffectRange {
 
   factory ReportEffectRange.fromSpellTargetMode(SpellTargetMode mode) =>
       switch (mode) {
+    SpellTargetMode.self => ReportEffectRange.self,
     SpellTargetMode.singleEnemy => ReportEffectRange.singleEnemy,
     SpellTargetMode.rowEnemyDiminished => ReportEffectRange.rowEnemyDiminished,
     SpellTargetMode.allEnemies => ReportEffectRange.allEnemies,

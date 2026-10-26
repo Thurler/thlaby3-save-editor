@@ -153,6 +153,12 @@ enum PassiveSkill with UniqueSkill {
     5,
     requirements: <UniqueSkill>[wndNtrDamage2, buffDebuffBoost],
   ),
+  // Maribel passives
+  abilityFiddleBarriers(
+    'Ability to Fiddle with Barriers',
+    3,
+    requirements: <UniqueSkill>[abilitySeeBarriers],
+  ),
   skill('Skill', 3);
 
   @override
@@ -173,39 +179,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Maribel skills
-  noviceBarrierRecovery2(
-    'Novice Handmade Barrier: Recovery ↑',
-    3,
-    requirements: <UniqueSkill>[noviceBarrierRecovery],
-  ),
-  noviceBarrier3(
-    'Novice Handmade Barrier: Boost ↑+',
-    3,
-    requirements: <UniqueSkill>[noviceBarrier2],
-  ),
-  hazyBarrierAttackSpi(
-    'Hazy Barrier Attack: SPI Augment',
-    4,
-    requirements: <UniqueSkill>[
-      disorderlyBarrierThirdLayer,
-      hazyBarrierAttackLucidification,
-    ],
-  ),
-  overflowingAnomalousPower(
-    'Overflowing Anomalous Power',
-    3,
-    requirements: <UniqueSkill>[abilitySeeBarriers],
-  ),
-  abilityFiddleBarriers(
-    'Ability to Fiddle with Barriers',
-    3,
-    requirements: <UniqueSkill>[abilitySeeBarriers],
-  ),
-  abilityUnbridledGuardPierce(
-    'Ability Unbridled: Guard Pierce',
-    3,
-    requirements: <UniqueSkill>[abilityUnbridled],
-  ),
   chaosBarrier(
     'Chaos Barrier',
     3,
@@ -227,7 +200,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   abilityUnderstandBoundaries(
     'Ability to Understand Boundaries',
     3,
-    requirements: <UniqueSkill>[abilityFiddleBarriers],
+    requirements: <UniqueSkill>[PassiveSkill.abilityFiddleBarriers],
   ),
   relativePsychologyMastery(
     'Relative Psychology Mastery',
