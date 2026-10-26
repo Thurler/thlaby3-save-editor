@@ -270,7 +270,7 @@ class _NoviceBarrierRecovery2
         SkillAugmentSkill,
         StackBasedAugment,
         TurnCountBasedAugment,
-        PercentHealPerTurnAugment
+        PercentHealPerStackAugment
     implements SpellAugmentChainSkill {
   static const int recoveryCap = 30;
 
@@ -312,7 +312,7 @@ class _NoviceHandmadeBarrier3
         SkillAugmentSkill,
         StackBasedAugment,
         TurnCountBasedAugment,
-        DamageDealtBuffPerTurnAugment
+        DamageDealtBuffPerStackAugment
     implements SpellAugmentSkill {
   static const int buffCap = 40;
 
@@ -446,7 +446,6 @@ class _DisorderlyDuplexBarrierLayer3Cooldown
 class _OverflowingAnomalousPower
     with UniqueSkill
     implements
-        SpellSkill,
         HpPercentDamageSpell,
         AttackBuffer,
         DefenseBuffer,

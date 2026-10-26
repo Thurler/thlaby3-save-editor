@@ -1,15 +1,18 @@
 import 'dart:math';
 
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 
 /// An enumeration of the types of stacks spells use to compute effects
 enum StackType {
-  turns('T'),
+  turns('T', subtractsRequirementOnEffect: true),
   targetBuffs('B');
 
   final String reportChar;
 
-  const StackType(this.reportChar);
+  final bool subtractsRequirementOnEffect;
+
+  const StackType(this.reportChar, {this.subtractsRequirementOnEffect = false});
 }
 
 /// An interface that signals that an augment's effect is somehow conditioned on
@@ -28,4 +31,138 @@ mixin StackBasedAugment implements SkillAugment {
   /// Returns the provided stack count, capped to the cap, if not null
   int applyCap(int stacks) =>
       stackCountCap == null ? stacks : min(stackCountCap!, stacks);
+
+  /// Applies the cap and requirement to manipulate the given stack count for
+  /// the final effect calculation
+  int effectForStacks(int stacks) => max(
+    0,
+    applyCap(stacks) -
+        (stackType.subtractsRequirementOnEffect ? stackCountRequirement : 0),
+  );
+}
+
+/// A mixin that combines [StackBasedAugment] with [MultiplierMultiplyAugment]
+/// to amplify the effect based on stack count
+mixin MultiplierMultiplyPerStackAugment on StackBasedAugment
+    implements MultiplierMultiplyAugment {
+  /// The final multiplier with [stacks] present
+  double multiplierForStacks(int stacks) =>
+      1 + (multiplier * effectForStacks(stacks));
+}
+
+/// A mixin that combines [StackBasedAugment] with [AttackBuffAugment] to
+/// amplify the attack buff
+mixin AttackBuffPerStackAugment on StackBasedAugment
+    implements AttackBuffAugment {
+  /// The final buff with [stacks] present
+  int atkBuffForStacks(int stacks) => atkBuff * effectForStacks(stacks);
+}
+
+/// A mixin that combines [StackBasedAugment] with [DefenseBuffAugment] to
+/// amplify the defense buff
+mixin DefenseBuffPerStackAugment on StackBasedAugment
+    implements DefenseBuffAugment {
+  /// The final buff with [stacks] present
+  int defBuffForStacks(int stacks) => defBuff * effectForStacks(stacks);
+}
+
+/// A mixin that combines [StackBasedAugment] with [MagicBuffAugment] to
+/// amplify the magic buff
+mixin MagicBuffPerStackAugment on StackBasedAugment
+    implements MagicBuffAugment {
+  /// The final buff with [stacks] present
+  int magBuffForStacks(int stacks) => magBuff * effectForStacks(stacks);
+}
+
+/// A mixin that combines [StackBasedAugment] with [MindBuffAugment] to
+/// amplify the defense buff
+mixin MindBuffPerStackAugment on StackBasedAugment implements MindBuffAugment {
+  /// The final buff with [stacks] present
+  int mndBuffForStacks(int stacks) => mndBuff * effectForStacks(stacks);
+}
+
+/// A mixin that combines [StackBasedAugment] with [SpeedBuffAugment] to
+/// amplify the speed buff
+mixin SpeedBuffPerStackAugment on StackBasedAugment
+    implements SpeedBuffAugment {
+  /// The final buff with [stacks] present
+  int spdBuffForStacks(int stacks) => spdBuff * effectForStacks(stacks);
+}
+
+/// A mixin that combines [StackBasedAugment] with [ParalysisAugment] to
+/// amplify the paralysis ailment
+mixin ParalysisPerStackAugment on StackBasedAugment
+    implements ParalysisAugment {
+  /// The final duration with [stacks] present
+  int parDurationForStacks(int stacks) => parDuration * effectForStacks(stacks);
+
+  /// The final chance with [stacks] present
+  double parChanceForStacks(int stacks) => parChance * effectForStacks(stacks);
+}
+
+/// A mixin that combines [StackBasedAugment] with [SilenceAugment] to
+/// amplify the silence ailment
+mixin SilencePerStackAugment on StackBasedAugment implements SilenceAugment {
+  /// The final duration with [stacks] present
+  int silDurationForStacks(int stacks) => silDuration * effectForStacks(stacks);
+
+  /// The final chance with [stacks] present
+  double silChanceForStacks(int stacks) => silChance * effectForStacks(stacks);
+}
+
+/// A mixin that combines [StackBasedAugment] with [ShockAugment] to
+/// amplify the shock ailment
+mixin ShockPerStackAugment on StackBasedAugment implements ShockAugment {
+  /// The final chance with [stacks] present
+  double shkChanceForStacks(int stacks) => shkChance * effectForStacks(stacks);
+}
+
+/// A mixin that combines [StackBasedAugment] with
+/// [ParalysisMultiplierAugment] to amplify the paralysis ailment
+mixin ParalysisMultiplierPerStackAugment on StackBasedAugment
+    implements ParalysisMultiplierAugment {
+  /// The final duration multiplier with [stacks] present
+  double parDurationMultForStacks(int stacks) =>
+      1 + (parDurationMult * effectForStacks(stacks));
+
+  /// The final chance multiplier with [stacks] present
+  double parChanceMultForStacks(int stacks) =>
+      1 + (parChanceMult * effectForStacks(stacks));
+}
+
+/// A mixin that combines [StackBasedAugment] with
+/// [SilenceMultiplierAugment] to amplify the Silence ailment
+mixin SilenceMultiplierPerStackAugment on StackBasedAugment
+    implements SilenceMultiplierAugment {
+  /// The final duration multiplier with [stacks] present
+  double silDurationMultForStacks(int stacks) =>
+      1 + (silDurationMult * effectForStacks(stacks));
+
+  /// The final chance multiplier with [stacks] present
+  double silChanceMultForStacks(int stacks) =>
+      1 + (silChanceMult * effectForStacks(stacks));
+}
+
+/// A mixin that combines [StackBasedAugment] with [PercentHealAugment] to
+/// amplify the percent heal augment
+mixin PercentHealPerStackAugment on StackBasedAugment
+    implements PercentHealAugment {
+  /// The base healPercent to add, regardless of how many turns have passed
+  double get baseHealPercent;
+
+  /// The final percent heal increase with [stacks] present
+  double healPercentForStacks(int stacks) =>
+      baseHealPercent + (healPercent * effectForStacks(stacks));
+}
+
+/// A mixin that combines [StackBasedAugment] with []
+mixin DamageDealtBuffPerStackAugment on StackBasedAugment
+    implements DamageDealtBuffAugment {
+  /// The final damage dealt buff intensity increase with [stacks] present
+  double dmgDealtBuffForStacks(int stacks) =>
+      dmgDealtBuff * effectForStacks(stacks);
+
+  /// The final damage dealt buff duration increase with [stacks] present
+  int dmgDealtBuffDurationForStacks(int stacks) =>
+      dmgDealtBuffDuration * effectForStacks(stacks);
 }

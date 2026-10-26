@@ -835,11 +835,11 @@ class _AssaultBeaconTurnConversion
         SkillAugmentSkill,
         StackBasedAugment,
         TurnCountBasedAugment,
-        AttackBuffPerTurnAugment,
-        DefenseBuffPerTurnAugment,
-        MagicBuffPerTurnAugment,
-        MindBuffPerTurnAugment,
-        SpeedBuffPerTurnAugment
+        AttackBuffPerStackAugment,
+        DefenseBuffPerStackAugment,
+        MagicBuffPerStackAugment,
+        MindBuffPerStackAugment,
+        SpeedBuffPerStackAugment
     implements SpellAugmentSkill, TurnCountResetAugment {
   static const int buffCap = 48;
 
@@ -1224,11 +1224,11 @@ class _CelestialStasisTurnConverion
         SkillAugmentSkill,
         StackBasedAugment,
         TurnCountBasedAugment,
-        ParalysisPerTurnAugment,
-        SilencePerTurnAugment,
-        ShockPerTurnAugment,
-        ParalysisMultiplierPerTurnAugment,
-        SilenceMultiplierPerTurnAugment
+        ParalysisPerStackAugment,
+        SilencePerStackAugment,
+        ShockPerStackAugment,
+        ParalysisMultiplierPerStackAugment,
+        SilenceMultiplierPerStackAugment
     implements SpellAugmentSkill, TurnCountResetAugment {
   const _CelestialStasisTurnConverion();
 
