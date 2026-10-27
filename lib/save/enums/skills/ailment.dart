@@ -31,6 +31,12 @@ abstract interface class ShockInflictor {
   double get shkChance;
 }
 
+/// An interface for skills that cause death to be inflicted
+abstract interface class DeathInflictor {
+  /// The ailment chance
+  double get dthChance;
+}
+
 /// An interface for skills that completely cleanse poison from the target
 abstract interface class PoisonCleanser {}
 

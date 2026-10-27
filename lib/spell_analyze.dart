@@ -2374,7 +2374,7 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
         )
       : AilmentData.zero(),
     shk = skill is ShockInflictor ? (skill as ShockInflictor).shkChance : 0,
-    dth = 0,
+    dth = skill is DeathInflictor ? (skill as DeathInflictor).dthChance : 0,
     super.fromSkill();
 
   bool get inflictsAilment =>
@@ -2412,6 +2412,10 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
       didAugment = true;
       trr.duration += augment.trrDuration;
       trr.chance += augment.trrChance;
+    }
+    if (augment is DeathAugment) {
+      didAugment = true;
+      dth += augment.dthChance;
     }
     return didAugment;
   }

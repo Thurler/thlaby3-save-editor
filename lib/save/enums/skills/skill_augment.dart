@@ -327,6 +327,13 @@ mixin ShockAugment on SkillAugment implements ShockInflictor {
   double get shkChance;
 }
 
+/// A mixin for augments that change a skill's death infliction
+mixin DeathAugment on SkillAugment implements DeathInflictor {
+  /// How much the ailment chance increases by
+  @override
+  double get dthChance;
+}
+
 /// A mixin for augments that change a skill's paralysis infliction
 /// multiplicatively
 mixin ParalysisMultiplierAugment on SkillAugment {
