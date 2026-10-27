@@ -1,4 +1,4 @@
-import 'dart:math';
+import 'dart:math' show max, min;
 
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
@@ -13,6 +13,22 @@ enum StackType {
   final bool subtractsRequirementOnEffect;
 
   const StackType(this.reportChar, {this.subtractsRequirementOnEffect = false});
+
+  Iterable<int> get hardcodedStackSamples => switch (this) {
+    StackType.turns => <int>[1],
+    StackType.targetBuffs => <int>[],
+  };
+
+  Iterable<int> get samplesForNoCap => switch (this) {
+    StackType.turns => <int>[5, 10, 15, 20],
+    StackType.targetBuffs => <int>[100, 200, 300, 400, 500],
+  };
+
+  Iterable<int> samplesForGap(int gap) => switch (this) {
+    StackType.turns => <int>[gap ~/ 4, gap ~/ 2, 3 * gap ~/ 4, gap],
+    StackType.targetBuffs =>
+      List<int>.generate(gap ~/ 100, (int i) => (i + 1) * 100),
+  };
 }
 
 /// An interface that signals that an augment's effect is somehow conditioned on
@@ -39,6 +55,13 @@ mixin StackBasedAugment implements SkillAugment {
     applyCap(stacks) -
         (stackType.subtractsRequirementOnEffect ? stackCountRequirement : 0),
   );
+}
+
+/// A mixin that combines [StackBasedAugment] with [PowAugment] to amplify the
+/// effect based on
+mixin PowMultiplyPerStackAugment on StackBasedAugment implements PowAugment {
+  /// The final pow multiplier with [stacks] present
+  double powForStacks(int stacks) => 1 + (pow * effectForStacks(stacks));
 }
 
 /// A mixin that combines [StackBasedAugment] with [MultiplierMultiplyAugment]

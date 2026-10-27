@@ -379,18 +379,23 @@ void augmentReports(
 }
 
 Set<int> makeStacksForStackBasedAugment(StackBasedAugment skill) {
-  Set<int> stacks = <int>{0, skill.stackCountRequirement + 1};
   int? cap = skill.stackCountCap;
   int requirement = skill.stackCountRequirement;
+  Set<int> stacks = <int>{
+    0,
+    ...skill.stackType.hardcodedStackSamples.map(
+      (int sample) => requirement + sample,
+    ),
+  };
   if (cap == null) {
     stacks.addAll(
-      <int>[5, 10, 15, 20].map((int i) => requirement + i),
+      skill.stackType.samplesForNoCap.map((int sample) => requirement + sample),
     );
   } else {
     int gap = cap - skill.stackCountRequirement;
     stacks.addAll(
-      <int>[gap ~/ 4, gap ~/ 2, 3 * gap ~/ 4, gap].map(
-        (int i) => requirement + i,
+      skill.stackType.samplesForGap(gap).map(
+        (int sample) => requirement + sample,
       ),
     );
   }
@@ -1493,6 +1498,15 @@ class DamageReport extends SkillSubReport<DamageReport> {
     if (augment is MultiplierMultiplyPerStackAugment) {
       didAugment = true;
       multiplier *= augment.multiplierForStacks(stackCount);
+    }
+    if (augment is PowMultiplyPerStackAugment) {
+      didAugment = true;
+      double increaseFactor = augment.powForStacks(stackCount);
+      atkFactor *= increaseFactor;
+      magFactor *= increaseFactor;
+      defFactor *= increaseFactor;
+      mndFactor *= increaseFactor;
+      spdFactor *= increaseFactor;
     }
     return didAugment;
   }
