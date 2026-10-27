@@ -1278,6 +1278,7 @@ class PermanentBuff implements Comparable<PermanentBuff> {
 enum ReportEffectRange {
   self,
   singleEnemy,
+  rowEnemy,
   rowEnemyDiminished,
   allEnemies,
   singleAlly,
@@ -1328,7 +1329,11 @@ enum ReportEffectRange {
     BuffAmplificationRange range,
   ) =>
       switch (range) {
+    BuffAmplificationRange.self => ReportEffectRange.self,
+    BuffAmplificationRange.singleAlly => ReportEffectRange.singleAlly,
     BuffAmplificationRange.frontline => ReportEffectRange.allAllies,
+    BuffAmplificationRange.singleEnemy => ReportEffectRange.singleEnemy,
+    BuffAmplificationRange.rowEnemy => ReportEffectRange.rowEnemy,
     BuffAmplificationRange.allEnemies => ReportEffectRange.allEnemies,
   };
 
@@ -2174,26 +2179,26 @@ class BuffAmplificationReport extends SkillSubReport<BuffAmplificationReport> {
 
   BuffAmplificationReport.fromSkill(Skill skill) :
     atk = skill is AttackBuffAmplifier
-      ? (skill as AttackBuffAmplifier).atkBuffMultiplier - 1
-      : 0,
+      ? (skill as AttackBuffAmplifier).atkBuffMultiplier
+      : 1,
     def = skill is DefenseBuffAmplifier
-      ? (skill as DefenseBuffAmplifier).defBuffMultiplier - 1
-      : 0,
+      ? (skill as DefenseBuffAmplifier).defBuffMultiplier
+      : 1,
     mag = skill is MagicBuffAmplifier
-      ? (skill as MagicBuffAmplifier).magBuffMultiplier - 1
-      : 0,
+      ? (skill as MagicBuffAmplifier).magBuffMultiplier
+      : 1,
     mnd = skill is MindBuffAmplifier
-      ? (skill as MindBuffAmplifier).mndBuffMultiplier - 1
-      : 0,
+      ? (skill as MindBuffAmplifier).mndBuffMultiplier
+      : 1,
     spd = skill is SpeedBuffAmplifier
-      ? (skill as SpeedBuffAmplifier).spdBuffMultiplier - 1
-      : 0,
+      ? (skill as SpeedBuffAmplifier).spdBuffMultiplier
+      : 1,
     acc = skill is AccuracyBuffAmplifier
-      ? (skill as AccuracyBuffAmplifier).accBuffMultiplier - 1
-      : 0,
+      ? (skill as AccuracyBuffAmplifier).accBuffMultiplier
+      : 1,
     eva = skill is EvasionBuffAmplifier
-      ? (skill as EvasionBuffAmplifier).evaBuffMultiplier - 1
-      : 0,
+      ? (skill as EvasionBuffAmplifier).evaBuffMultiplier
+      : 1,
     super.fromSkill(
       customRange: skill is BuffAmplifier
         ? ReportEffectRange.fromBuffAmplificationRange(
@@ -2203,13 +2208,13 @@ class BuffAmplificationReport extends SkillSubReport<BuffAmplificationReport> {
     );
 
   bool get amplifiesBuff =>
-      atk != 0 ||
-      def != 0 ||
-      mag != 0 ||
-      mnd != 0 ||
-      spd != 0 ||
-      acc != 0 ||
-      eva != 0;
+      atk != 1 ||
+      def != 1 ||
+      mag != 1 ||
+      mnd != 1 ||
+      spd != 1 ||
+      acc != 1 ||
+      eva != 1;
 
   @override
   BuffAmplificationReport clone() => BuffAmplificationReport(
@@ -2226,7 +2231,38 @@ class BuffAmplificationReport extends SkillSubReport<BuffAmplificationReport> {
   );
 
   @override
-  bool applyAugmentEffects(SkillAugment augment) => false;
+  bool applyAugmentEffects(SkillAugment augment) {
+    bool didAugment = false;
+    if (augment is AttackBuffAmplifyAugment) {
+      didAugment = true;
+      atk += augment.atkBuffMultiplier;
+    }
+    if (augment is DefenseBuffAmplifyAugment) {
+      didAugment = true;
+      def += augment.defBuffMultiplier;
+    }
+    if (augment is MagicBuffAmplifyAugment) {
+      didAugment = true;
+      mag += augment.magBuffMultiplier;
+    }
+    if (augment is MindBuffAmplifyAugment) {
+      didAugment = true;
+      mnd += augment.mndBuffMultiplier;
+    }
+    if (augment is SpeedBuffAmplifyAugment) {
+      didAugment = true;
+      spd += augment.spdBuffMultiplier;
+    }
+    if (augment is AccuracyBuffAmplifyAugment) {
+      didAugment = true;
+      acc += augment.accBuffMultiplier;
+    }
+    if (augment is EvasionBuffAmplifyAugment) {
+      didAugment = true;
+      eva += augment.evaBuffMultiplier;
+    }
+    return didAugment;
+  }
 
   @override
   bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
@@ -2237,13 +2273,13 @@ class BuffAmplificationReport extends SkillSubReport<BuffAmplificationReport> {
       <Comparable<dynamic>>[atk, def, mag, mnd, spd, acc, eva];
 
   @override
-  String toReport() => 'ATK: ${_percentToString(atk * 100)} | '
-      'DEF: ${_percentToString(def * 100)} | '
-      'MAG: ${_percentToString(mag * 100)} | '
-      'MND: ${_percentToString(mnd * 100)} | '
-      'SPD: ${_percentToString(spd * 100)} | '
-      'ACC: ${_percentToString(acc * 100)} | '
-      'EVA: ${_percentToString(eva * 100)}';
+  String toReport() => 'ATK: ${_percentToString((atk - 1) * 100)} | '
+      'DEF: ${_percentToString((def - 1) * 100)} | '
+      'MAG: ${_percentToString((mag - 1) * 100)} | '
+      'MND: ${_percentToString((mnd - 1) * 100)} | '
+      'SPD: ${_percentToString((spd - 1) * 100)} | '
+      'ACC: ${_percentToString((acc - 1) * 100)} | '
+      'EVA: ${_percentToString((eva - 1) * 100)}';
 }
 
 class DebuffAmplificationReport
@@ -2271,26 +2307,26 @@ class DebuffAmplificationReport
 
   DebuffAmplificationReport.fromSkill(Skill skill) :
     atk = skill is AttackDebuffAmplifier
-      ? (skill as AttackDebuffAmplifier).atkDebuffMultiplier - 1
-      : 0,
+      ? (skill as AttackDebuffAmplifier).atkDebuffMultiplier
+      : 1,
     def = skill is DefenseDebuffAmplifier
-      ? (skill as DefenseDebuffAmplifier).defDebuffMultiplier - 1
-      : 0,
+      ? (skill as DefenseDebuffAmplifier).defDebuffMultiplier
+      : 1,
     mag = skill is MagicDebuffAmplifier
-      ? (skill as MagicDebuffAmplifier).magDebuffMultiplier - 1
-      : 0,
+      ? (skill as MagicDebuffAmplifier).magDebuffMultiplier
+      : 1,
     mnd = skill is MindDebuffAmplifier
-      ? (skill as MindDebuffAmplifier).mndDebuffMultiplier - 1
-      : 0,
+      ? (skill as MindDebuffAmplifier).mndDebuffMultiplier
+      : 1,
     spd = skill is SpeedDebuffAmplifier
-      ? (skill as SpeedDebuffAmplifier).spdDebuffMultiplier - 1
-      : 0,
+      ? (skill as SpeedDebuffAmplifier).spdDebuffMultiplier
+      : 1,
     acc = skill is AccuracyDebuffAmplifier
-      ? (skill as AccuracyDebuffAmplifier).accDebuffMultiplier - 1
-      : 0,
+      ? (skill as AccuracyDebuffAmplifier).accDebuffMultiplier
+      : 1,
     eva = skill is EvasionDebuffAmplifier
-      ? (skill as EvasionDebuffAmplifier).evaDebuffMultiplier - 1
-      : 0,
+      ? (skill as EvasionDebuffAmplifier).evaDebuffMultiplier
+      : 1,
     super.fromSkill(
       customRange: skill is DebuffAmplifier
         ? ReportEffectRange.fromDebuffAmplificationRange(
@@ -2300,13 +2336,13 @@ class DebuffAmplificationReport
     );
 
   bool get amplifiesDebuff =>
-      atk != 0 ||
-      def != 0 ||
-      mag != 0 ||
-      mnd != 0 ||
-      spd != 0 ||
-      acc != 0 ||
-      eva != 0;
+      atk != 1 ||
+      def != 1 ||
+      mag != 1 ||
+      mnd != 1 ||
+      spd != 1 ||
+      acc != 1 ||
+      eva != 1;
 
   @override
   DebuffAmplificationReport clone() => DebuffAmplificationReport(
@@ -2334,13 +2370,13 @@ class DebuffAmplificationReport
       <Comparable<dynamic>>[atk, def, mag, mnd, spd, acc, eva];
 
   @override
-  String toReport() => 'ATK: ${_percentToString(atk * 100)} | '
-      'DEF: ${_percentToString(def * 100)} | '
-      'MAG: ${_percentToString(mag * 100)} | '
-      'MND: ${_percentToString(mnd * 100)} | '
-      'SPD: ${_percentToString(spd * 100)} | '
-      'ACC: ${_percentToString(acc * 100)} | '
-      'EVA: ${_percentToString(eva * 100)}';
+  String toReport() => 'ATK: ${_percentToString((atk - 1) * 100)} | '
+      'DEF: ${_percentToString((def - 1) * 100)} | '
+      'MAG: ${_percentToString((mag - 1) * 100)} | '
+      'MND: ${_percentToString((mnd - 1) * 100)} | '
+      'SPD: ${_percentToString((spd - 1) * 100)} | '
+      'ACC: ${_percentToString((acc - 1) * 100)} | '
+      'EVA: ${_percentToString((eva - 1) * 100)}';
 }
 
 class AtbIncreaseReport extends SkillSubReport<AtbIncreaseReport> {

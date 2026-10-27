@@ -239,6 +239,69 @@ mixin PermanentEvasionBuffAugment on SkillAugment
   double get permEvaBuffCap;
 }
 
+/// A mixin for augments that change a spell's atk buff aimplification
+mixin AttackBuffAmplifyAugment on SkillAugment implements AttackBuffAmplifier {
+  /// How much an existing atk buff amplification is increased by
+  @override
+  double get atkBuffMultiplier;
+}
+
+/// A mixin for augments that change a spell's def buff aimplification
+mixin DefenseBuffAmplifyAugment on SkillAugment
+    implements DefenseBuffAmplifier {
+  /// How much an existing def buff amplification is increased by
+  @override
+  double get defBuffMultiplier;
+}
+
+/// A mixin for augments that change a spell's mag buff aimplification
+mixin MagicBuffAmplifyAugment on SkillAugment implements MagicBuffAmplifier {
+  /// How much an existing mag buff amplification is increased by
+  @override
+  double get magBuffMultiplier;
+}
+
+/// A mixin for augments that change a spell's mnd buff aimplification
+mixin MindBuffAmplifyAugment on SkillAugment implements MindBuffAmplifier {
+  /// How much an existing mnd buff amplification is increased by
+  @override
+  double get mndBuffMultiplier;
+}
+
+/// A mixin for augments that change a spell's spd buff aimplification
+mixin SpeedBuffAmplifyAugment on SkillAugment implements SpeedBuffAmplifier {
+  /// How much an existing spd buff amplification is increased by
+  @override
+  double get spdBuffMultiplier;
+}
+
+/// A mixin for augments that change a spell's acc buff aimplification
+mixin AccuracyBuffAmplifyAugment on SkillAugment
+    implements AccuracyBuffAmplifier {
+  /// How much an existing acc buff amplification is increased by
+  @override
+  double get accBuffMultiplier;
+}
+
+/// A mixin for augments that change a spell's eva buff aimplification
+mixin EvasionBuffAmplifyAugment on SkillAugment
+    implements EvasionBuffAmplifier {
+  /// How much an existing eva buff amplification is increased by
+  @override
+  double get evaBuffMultiplier;
+}
+
+/// A mixin for augments that change a spell's all buff aimplification
+mixin AllBuffAmplifyAugment
+    implements
+        AttackBuffAmplifyAugment,
+        DefenseBuffAmplifyAugment,
+        MagicBuffAmplifyAugment,
+        MindBuffAmplifyAugment,
+        SpeedBuffAmplifyAugment,
+        AccuracyBuffAmplifyAugment,
+        EvasionBuffAmplifyAugment {}
+
 /// A mixin for augments that change a spell's HP regen buff
 mixin HpRegenBuffAugment on SkillAugment implements HpRegenBuffer {
   /// How much the buff intensity increases by

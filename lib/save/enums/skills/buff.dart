@@ -1,3 +1,5 @@
+import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
+
 /// An interface for skills that provide an attack buff
 abstract interface class AttackBuffer {
   /// The buff intensity
@@ -127,8 +129,23 @@ abstract interface class PermanentAllBuffer
 
 /// An enumeration of buff amplification range values
 enum BuffAmplificationRange {
+  self,
+  singleAlly,
   frontline,
-  allEnemies,
+  singleEnemy,
+  rowEnemy,
+  allEnemies;
+
+  factory BuffAmplificationRange.fromTargetMode(SpellTargetMode mode) =>
+      switch (mode) {
+    SpellTargetMode.self => BuffAmplificationRange.self,
+    SpellTargetMode.singleEnemy => BuffAmplificationRange.singleEnemy,
+    SpellTargetMode.rowEnemyDiminished => BuffAmplificationRange.rowEnemy,
+    SpellTargetMode.allEnemies => BuffAmplificationRange.allEnemies,
+    SpellTargetMode.singleAlly => BuffAmplificationRange.singleAlly,
+    SpellTargetMode.allAlliesDiminished => BuffAmplificationRange.frontline,
+    SpellTargetMode.allAllies => BuffAmplificationRange.frontline,
+  };
 }
 
 /// An interface for skills that amplify existing buffs on a target
