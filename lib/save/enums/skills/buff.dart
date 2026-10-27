@@ -125,6 +125,71 @@ abstract interface class PermanentAllBuffer
         PermanentAccuracyBuffer,
         PermanentEvasionBuffer {}
 
+/// An enumeration of buff amplification range values
+enum BuffAmplificationRange {
+  frontline,
+  allEnemies,
+}
+
+/// An interface for skills that amplify existing buffs on a target
+abstract interface class BuffAmplifier {
+  /// The amplification effect's range
+  BuffAmplificationRange get amplificationRange;
+}
+
+/// An interface for skills that amplify atk buffs on a target
+abstract interface class AttackBuffAmplifier implements BuffAmplifier {
+  /// How much an existing atk buff is multiplied by
+  double get atkBuffMultiplier;
+}
+
+/// An interface for skills that amplify def buffs on a target
+abstract interface class DefenseBuffAmplifier implements BuffAmplifier {
+  /// How much an existing def buff is multiplied by
+  double get defBuffMultiplier;
+}
+
+/// An interface for skills that amplify mag buffs on a target
+abstract interface class MagicBuffAmplifier implements BuffAmplifier {
+  /// How much an existing mag buff is multiplied by
+  double get magBuffMultiplier;
+}
+
+/// An interface for skills that amplify mnd buffs on a target
+abstract interface class MindBuffAmplifier implements BuffAmplifier {
+  /// How much an existing mnd buff is multiplied by
+  double get mndBuffMultiplier;
+}
+
+/// An interface for skills that amplify spd buffs on a target
+abstract interface class SpeedBuffAmplifier implements BuffAmplifier {
+  /// How much an existing spd buff is multiplied by
+  double get spdBuffMultiplier;
+}
+
+/// An interface for skills that amplify acc buffs on a target
+abstract interface class AccuracyBuffAmplifier implements BuffAmplifier {
+  /// How much an existing acc buff is multiplied by
+  double get accBuffMultiplier;
+}
+
+/// An interface for skills that amplify eva buffs on a target
+abstract interface class EvasionBuffAmplifier implements BuffAmplifier {
+  /// How much an existing eva buff is multiplied by
+  double get evaBuffMultiplier;
+}
+
+/// An interface for skills that amplify all buffs on a target
+mixin AllBuffAmplifier
+    implements
+        AttackBuffAmplifier,
+        DefenseBuffAmplifier,
+        MagicBuffAmplifier,
+        MindBuffAmplifier,
+        SpeedBuffAmplifier,
+        AccuracyBuffAmplifier,
+        EvasionBuffAmplifier {}
+
 /// An interface for skills that provide a HP regen buff
 abstract interface class HpRegenBuffer {
   /// The buff intensity

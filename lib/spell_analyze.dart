@@ -100,6 +100,16 @@ void main() {
     (SkillReport report) => report.printReport(report.permDebuff),
   );
   printReports(
+    'Buff Amplification Report',
+    char.where(
+      (SkillReport report) =>
+          report.amplifiesBuff &&
+          report.hasValidStackAssociation(report.buffAmplification),
+    ).toList(),
+    SkillReport.buffAmplificationCompareTo,
+    (SkillReport report) => report.printReport(report.buffAmplification),
+  );
+  printReports(
     'Debuff Amplification Report',
     char.where(
       (SkillReport report) =>
@@ -489,6 +499,7 @@ class SkillReport {
   final PermBuffReport permBuff;
   final DebuffReport debuff;
   final PermDebuffReport permDebuff;
+  final BuffAmplificationReport buffAmplification;
   final DebuffAmplificationReport debuffAmplification;
   final AtbIncreaseReport atbIncrease;
   final AtbDecreaseReport atbDecrease;
@@ -519,6 +530,7 @@ class SkillReport {
     required this.permBuff,
     required this.debuff,
     required this.permDebuff,
+    required this.buffAmplification,
     required this.debuffAmplification,
     required this.atbIncrease,
     required this.atbDecrease,
@@ -585,6 +597,7 @@ class SkillReport {
     permBuff = PermBuffReport.fromSkill(skill),
     debuff = DebuffReport.fromSkill(skill),
     permDebuff = PermDebuffReport.fromSkill(skill),
+    buffAmplification = BuffAmplificationReport.fromSkill(skill),
     debuffAmplification = DebuffAmplificationReport.fromSkill(skill),
     atbIncrease = AtbIncreaseReport.fromSkill(skill),
     atbDecrease = AtbDecreaseReport.fromSkill(skill),
@@ -615,6 +628,7 @@ class SkillReport {
       permBuff: permBuff.clone(),
       debuff: debuff.clone(),
       permDebuff: permDebuff.clone(),
+      buffAmplification: buffAmplification.clone(),
       debuffAmplification: debuffAmplification.clone(),
       atbIncrease: atbIncrease.clone(),
       atbDecrease: atbDecrease.clone(),
@@ -711,6 +725,8 @@ class SkillReport {
     didAugment = debuff.applyAugment(augment, probability) || didAugment;
     didAugment = permDebuff.applyAugment(augment, probability) || didAugment;
     didAugment =
+        buffAmplification.applyAugment(augment, probability) || didAugment;
+    didAugment =
         debuffAmplification.applyAugment(augment, probability) || didAugment;
     didAugment = atbIncrease.applyAugment(augment, probability) || didAugment;
     didAugment = atbDecrease.applyAugment(augment, probability) || didAugment;
@@ -742,6 +758,8 @@ class SkillReport {
         debuff.applyAugmentForStacks(augment, stackCount) || didAugment;
     didAugment =
         permDebuff.applyAugmentForStacks(augment, stackCount) || didAugment;
+    didAugment = buffAmplification.applyAugmentForStacks(augment, stackCount) ||
+        didAugment;
     didAugment =
         debuffAmplification.applyAugmentForStacks(augment, stackCount) ||
             didAugment;
@@ -911,6 +929,8 @@ class SkillReport {
 
   bool get providesPermanentDebuff => permDebuff.providesDebuff;
 
+  bool get amplifiesBuff => buffAmplification.amplifiesBuff;
+
   bool get amplifiesDebuff => debuffAmplification.amplifiesDebuff;
 
   bool get providesAtbIncrease => atbIncrease.providesIncrease;
@@ -1064,6 +1084,14 @@ class SkillReport {
     int debuffCompare = foo.permDebuff.compareTo(bar.permDebuff);
     if (debuffCompare != 0) {
       return -debuffCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int buffAmplificationCompareTo(SkillReport foo, SkillReport bar) {
+    int buffAmpCompare = foo.buffAmplification.compareTo(bar.buffAmplification);
+    if (buffAmpCompare != 0) {
+      return -buffAmpCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -1294,6 +1322,14 @@ enum ReportEffectRange {
       switch (range) {
     InitiativeRange.self => ReportEffectRange.self,
     InitiativeRange.frontline => ReportEffectRange.allAllies,
+  };
+
+  factory ReportEffectRange.fromBuffAmplificationRange(
+    BuffAmplificationRange range,
+  ) =>
+      switch (range) {
+    BuffAmplificationRange.frontline => ReportEffectRange.allAllies,
+    BuffAmplificationRange.allEnemies => ReportEffectRange.allEnemies,
   };
 
   factory ReportEffectRange.fromDebuffAmplificationRange(
@@ -2112,6 +2148,102 @@ class PermDebuffReport extends SkillSubReport<PermDebuffReport> {
   @override
   String toReport() => 'ATK: $atk | DEF: $def | MAG: $mag | MND: $mnd | '
       'SPD: $spd | ACC: $acc | EVA: $eva';
+}
+
+class BuffAmplificationReport extends SkillSubReport<BuffAmplificationReport> {
+  double atk;
+  double def;
+  double mag;
+  double mnd;
+  double spd;
+  double acc;
+  double eva;
+
+  BuffAmplificationReport({
+    required super.probability,
+    required super.affectedByStacks,
+    required this.atk,
+    required this.def,
+    required this.mag,
+    required this.mnd,
+    required this.spd,
+    required this.acc,
+    required this.eva,
+    super.customRange,
+  });
+
+  BuffAmplificationReport.fromSkill(Skill skill) :
+    atk = skill is AttackBuffAmplifier
+      ? (skill as AttackBuffAmplifier).atkBuffMultiplier - 1
+      : 0,
+    def = skill is DefenseBuffAmplifier
+      ? (skill as DefenseBuffAmplifier).defBuffMultiplier - 1
+      : 0,
+    mag = skill is MagicBuffAmplifier
+      ? (skill as MagicBuffAmplifier).magBuffMultiplier - 1
+      : 0,
+    mnd = skill is MindBuffAmplifier
+      ? (skill as MindBuffAmplifier).mndBuffMultiplier - 1
+      : 0,
+    spd = skill is SpeedBuffAmplifier
+      ? (skill as SpeedBuffAmplifier).spdBuffMultiplier - 1
+      : 0,
+    acc = skill is AccuracyBuffAmplifier
+      ? (skill as AccuracyBuffAmplifier).accBuffMultiplier - 1
+      : 0,
+    eva = skill is EvasionBuffAmplifier
+      ? (skill as EvasionBuffAmplifier).evaBuffMultiplier - 1
+      : 0,
+    super.fromSkill(
+      customRange: skill is BuffAmplifier
+        ? ReportEffectRange.fromBuffAmplificationRange(
+            (skill as BuffAmplifier).amplificationRange,
+          )
+        : null,
+    );
+
+  bool get amplifiesBuff =>
+      atk != 0 ||
+      def != 0 ||
+      mag != 0 ||
+      mnd != 0 ||
+      spd != 0 ||
+      acc != 0 ||
+      eva != 0;
+
+  @override
+  BuffAmplificationReport clone() => BuffAmplificationReport(
+    probability: probability,
+    affectedByStacks: affectedByStacks,
+    customRange: customRange,
+    atk: atk,
+    def: def,
+    mag: mag,
+    mnd: mnd,
+    spd: spd,
+    acc: acc,
+    eva: eva,
+  );
+
+  @override
+  bool applyAugmentEffects(SkillAugment augment) => false;
+
+  @override
+  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+      false;
+
+  @override
+  List<Comparable<dynamic>> get comparisonAttributes =>
+      <Comparable<dynamic>>[atk, def, mag, mnd, spd, acc, eva];
+
+  @override
+  String toReport() => 'ATK: ${_percentToString(atk * 100)} | '
+      'DEF: ${_percentToString(def * 100)} | '
+      'MAG: ${_percentToString(mag * 100)} | '
+      'MND: ${_percentToString(mnd * 100)} | '
+      'SPD: ${_percentToString(spd * 100)} | '
+      'ACC: ${_percentToString(acc * 100)} | '
+      'EVA: ${_percentToString(eva * 100)}';
 }
 
 class DebuffAmplificationReport
