@@ -10,6 +10,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/race.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 import 'package:thlaby3_save_editor/spell_analyze.dart';
@@ -80,6 +81,9 @@ mixin SkillAugmentSkill on UniqueSkill implements SkillAugment {
     drkPhyDamage2,
     directDamage2,
     magicDamage2,
+    // Maribel skill augments
+    abilityUnderstandBoundaries,
+    relativePsychologyMastery,
   ];
 
   /// The augments that must be already applied when this augment is applied,

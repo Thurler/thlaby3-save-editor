@@ -204,12 +204,12 @@ enum Character {
         8: abilityUnbridledGuardPierce,
       },
       LevelGate.fifth: <int, UniqueSkill>{
-        2: UncategorizedUniqueSkill.chaosBarrier,
-        3: UncategorizedUniqueSkill.disorderlyBarrierFourthLayer,
-        4: UncategorizedUniqueSkill.hazyBuffAbsorption,
-        5: UncategorizedUniqueSkill.abilityUnderstandBoundaries,
-        6: UncategorizedUniqueSkill.relativePsychologyMastery,
-        7: UncategorizedUniqueSkill.abilityUnbridledPowerControl,
+        2: chaosBarrier,
+        3: disorderlyBarrierFourthLayer,
+        4: PassiveSkill.hazyBuffAbsorption,
+        5: abilityUnderstandBoundaries,
+        6: relativePsychologyMastery,
+        7: abilityUnbridledPowerControl,
         8: focusedRecitation,
       },
       LevelGate.sixth: <int, UniqueSkill>{

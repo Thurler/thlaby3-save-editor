@@ -159,6 +159,14 @@ enum PassiveSkill with UniqueSkill {
     3,
     requirements: <UniqueSkill>[abilitySeeBarriers],
   ),
+  hazyBuffAbsorption(
+    'Hazy Buff Absorption',
+    5,
+    requirements: <UniqueSkill>[
+      hazyBarrierAttackSpi,
+      overflowingAnomalousPower,
+    ],
+  ),
   skill('Skill', 3);
 
   @override
@@ -179,39 +187,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Maribel skills
-  chaosBarrier(
-    'Chaos Barrier',
-    3,
-    requirements: <UniqueSkill>[noviceBarrier3, disorderlyBarrierThirdLayer],
-  ),
-  disorderlyBarrierFourthLayer(
-    'Disorderly Duplex Barrier: Fourth Layer',
-    3,
-    requirements: <UniqueSkill>[disorderlyBarrierThirdLayer],
-  ),
-  hazyBuffAbsorption(
-    'Hazy Buff Absorption',
-    5,
-    requirements: <UniqueSkill>[
-      hazyBarrierAttackSpi,
-      overflowingAnomalousPower,
-    ],
-  ),
-  abilityUnderstandBoundaries(
-    'Ability to Understand Boundaries',
-    3,
-    requirements: <UniqueSkill>[PassiveSkill.abilityFiddleBarriers],
-  ),
-  relativePsychologyMastery(
-    'Relative Psychology Mastery',
-    5,
-    requirements: <UniqueSkill>[relativePsychologySecrets],
-  ),
-  abilityUnbridledPowerControl(
-    'Ability Unbridled: Power Control',
-    3,
-    requirements: <UniqueSkill>[abilityUnbridled],
-  ),
   chaosBarrierBoundary(
     'Chaos Barrier: Boundary Between Chaos and Order',
     4,
@@ -267,7 +242,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
     requirements: <UniqueSkill>[
       disorderlyBarrierExpansion,
       hazyMoonBarrier,
-      hazyBuffAbsorption,
+      PassiveSkill.hazyBuffAbsorption,
     ],
   ),
   overflowingAnomalousPowerFearsome(

@@ -33,12 +33,21 @@ const SpellAugmentSkill disorderlyBarrierThirdLayer =
     _DisorderlyDuplexBarrierLayer3();
 const NaturalAugment disorderlyBarrierThirdLayerCooldown =
     _DisorderlyDuplexBarrierLayer3Cooldown();
+const SpellAugmentSkill disorderlyBarrierFourthLayer =
+    _DisorderlyDuplexBarrierLayer4();
+const NaturalAugment disorderlyBarrierFourthLayerCooldown =
+    _DisorderlyDuplexBarrierLayer4Cooldown();
 
 const SpellSkill overflowingAnomalousPower = _OverflowingAnomalousPower();
 
 const DamageSpell abilityUnbridled = _AbilityUnbridled();
 const SpellAugmentSkill abilityUnbridledGuardPierce =
     _AbilityUnbridledGuardPierce();
+const SpellAugmentSkill abilityUnbridledPowerControl =
+    _AbilityUnbridledPowerControl();
+
+const DamageSpell chaosBarrier = _ChaosBarrier();
+const NaturalAugment chaosBarrierEnemyBuff = _ChaosBarrierEnemyBuff();
 
 const UniqueSkill relativePsychology = _RelativePsychologyKnowledge();
 
@@ -47,8 +56,12 @@ const UniqueSkill boundaryManipulation = _BoundaryManipulation();
 const UniqueSkill boundaryAnchoring = _BoundaryAnchoring();
 
 const UniqueSkill abilitySeeBarriers = _AbilitySeeBarriers();
+const SkillAugmentSkill abilityUnderstandBoundaries =
+    _AbilityUnderstandBoundaries();
 
 const UniqueSkill relativePsychologySecrets = _RelativePsychologySecrets();
+const SkillAugmentSkill relativePsychologyMastery =
+    _RelativePsychologyMastery();
 
 const UniqueSkill renkosEyes = _RenkoEyes();
 
@@ -91,7 +104,17 @@ class _HazyBarrierDefense
   int get dmgReceivedBuffDuration => 1;
 }
 
-class _HazyBarrierAttack with UniqueSkill implements MagicSpell {
+abstract class _HazyAttackSpell
+    with UniqueSkill
+    implements DamageSpell, NaturallyAugmentedSkill {
+  const _HazyAttackSpell();
+
+  @override
+  List<NaturalAugment> get naturalAugments =>
+      <NaturalAugment>[_HazyBarrierAttackAbsorption(this)];
+}
+
+class _HazyBarrierAttack extends _HazyAttackSpell implements MagicSpell {
   const _HazyBarrierAttack();
 
   @override
@@ -177,6 +200,48 @@ class _HazyBarrierAttackSpi
 
   @override
   List<Element> get elements => const <Element>[Element.spi];
+}
+
+class _HazyBarrierAttackAbsorption
+    implements NaturalAugment, AllBuffAmplifyAugment {
+  @override
+  final DamageSpell baseSkill;
+
+  const _HazyBarrierAttackAbsorption(this.baseSkill);
+
+  @override
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    LearnedSkillRequirement(PassiveSkill.hazyBuffAbsorption),
+    RandomNumberRequirement(66),
+  ];
+
+  @override
+  String get description => PassiveSkill.hazyBuffAbsorption.prettyName;
+
+  @override
+  BuffAmplificationRange get amplificationRange =>
+      BuffAmplificationRange.fromTargetMode(baseSkill.targetMode);
+
+  @override
+  double get atkBuffMultiplier => -0.2;
+
+  @override
+  double get defBuffMultiplier => -0.2;
+
+  @override
+  double get magBuffMultiplier => -0.2;
+
+  @override
+  double get mndBuffMultiplier => -0.2;
+
+  @override
+  double get spdBuffMultiplier => -0.2;
+
+  @override
+  double get accBuffMultiplier => -0.2;
+
+  @override
+  double get evaBuffMultiplier => -0.2;
 }
 
 class _NoviceHandmadeBarrier
@@ -395,8 +460,10 @@ class _DisorderlyDuplexBarrier
   double get shkChance => 66;
 
   @override
-  List<NaturalAugment> get naturalAugments =>
-      const <NaturalAugment>[disorderlyBarrierThirdLayerCooldown];
+  List<NaturalAugment> get naturalAugments => const <NaturalAugment>[
+    disorderlyBarrierThirdLayerCooldown,
+    disorderlyBarrierFourthLayerCooldown,
+  ];
 }
 
 class _DisorderlyDuplexBarrierLayer3
@@ -436,6 +503,48 @@ class _DisorderlyDuplexBarrierLayer3Cooldown
   @override
   List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
     LearnedSkillRequirement(disorderlyBarrierThirdLayer),
+    RandomNumberRequirement(66),
+  ];
+
+  @override
+  int get cooldown => -1;
+}
+
+class _DisorderlyDuplexBarrierLayer4
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, DeathAugment {
+  const _DisorderlyDuplexBarrierLayer4();
+
+  @override
+  String get prettyName => 'Disorderly Duplex Barrier: Fourth Layer';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[disorderlyBarrierThirdLayer];
+
+  @override
+  SpellSkill get baseSkill => disorderlyBarrier;
+
+  @override
+  double get dthChance => 44;
+}
+
+class _DisorderlyDuplexBarrierLayer4Cooldown
+    implements NaturalAugment, CooldownAugment {
+  const _DisorderlyDuplexBarrierLayer4Cooldown();
+
+  @override
+  SpellSkill get baseSkill => disorderlyBarrier;
+
+  @override
+  String get description => 'Diminished cooldown effect';
+
+  @override
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    LearnedSkillRequirement(disorderlyBarrierFourthLayer),
     RandomNumberRequirement(66),
   ];
 
@@ -560,6 +669,104 @@ class _AbilityUnbridledGuardPierce
   double get mndGuard => -15;
 }
 
+class _AbilityUnbridledPowerControl
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, MultiplierAugment {
+  const _AbilityUnbridledPowerControl();
+
+  @override
+  String get prettyName => 'Ability Unbridled: Power Control';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[abilityUnbridled];
+
+  @override
+  DamageSpell get baseSkill => abilityUnbridled;
+
+  @override
+  double get multiplier => 80;
+}
+
+class _ChaosBarrier
+    with UniqueSkill
+    implements MagicSpell, NaturallyAugmentedSkill {
+  const _ChaosBarrier();
+
+  @override
+  String get prettyName => 'Chaos Barrier';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[noviceBarrier3, disorderlyBarrierThirdLayer];
+
+  @override
+  List<NaturalAugment> get naturalAugments =>
+      const <NaturalAugment>[chaosBarrierEnemyBuff];
+
+  @override
+  int get mpCost => 12;
+
+  @override
+  int get delay => 5000;
+
+  @override
+  List<Element> get elements => const <Element>[Element.drk];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.singleEnemy;
+
+  @override
+  int get accModifier => 0;
+
+  @override
+  double get multiplier => 140;
+
+  @override
+  double get defGuard => 0;
+
+  @override
+  double get mndGuard => 50;
+
+  @override
+  double get magFactor => 120;
+}
+
+class _ChaosBarrierEnemyBuff
+    with StackBasedAugment, PowMultiplyPerStackAugment
+    implements NaturalAugment {
+  static const int fraction = 5; // 1/5 of buff potency
+
+  const _ChaosBarrierEnemyBuff();
+
+  @override
+  DamageSpell get baseSkill => chaosBarrier;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[TargetWithBuffsRequirement()];
+
+  @override
+  String get description => 'Extra POW for buffs';
+
+  @override
+  int? get stackCountCap => 700; // 100 for each stat
+
+  @override
+  int get stackCountRequirement => 0;
+
+  @override
+  StackType get stackType => StackType.targetBuffs;
+
+  @override
+  double get pow => 0.01 / fraction; // 0.01 normalizes 1% per buff count
+}
+
 class _RelativePsychologyKnowledge
     with UniqueSkill
     implements
@@ -661,17 +868,46 @@ class _AbilitySeeBarriers
   List<UniqueSkill> get requirements => const <UniqueSkill>[relativePsychology];
 
   @override
-  double get multiplierMultiply => 1.1;
+  double get dmgReducedPercent => 10;
 
   @override
-  bool checkValidReport(SkillReport report) => report.baseSkill is DamageSpell;
+  double get multiplierMultiply => 1.1;
 
   @override
   List<EffectRequirement> get effectRequirements =>
       const <EffectRequirement>[AttackerWithBuffsRequirement()];
 
   @override
-  double get dmgReducedPercent => 10;
+  bool checkValidReport(SkillReport report) => report.baseSkill is DamageSpell;
+}
+
+class _AbilityUnderstandBoundaries
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        ConditionalDamageEnhancerAugment,
+        ConditionalMultiplierEnhancerAugment
+    implements PercentDamageReduceAugment {
+  const _AbilityUnderstandBoundaries();
+
+  @override
+  String get prettyName => 'Ability to Understand Boundaries';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[PassiveSkill.abilityFiddleBarriers];
+
+  @override
+  UniqueSkill get baseSkill => abilitySeeBarriers;
+
+  @override
+  double get dmgReducedPercent => 6;
+
+  @override
+  double get multiplierMultiply => 0.06;
 }
 
 class _RelativePsychologySecrets
@@ -746,6 +982,80 @@ class _RelativePsychologySecrets
 
   @override
   int get spdBuff => 8;
+}
+
+class _RelativePsychologyMastery
+    with UniqueSkill, SkillAugmentSkill
+    implements
+        AttackBuffAugment,
+        DefenseBuffAugment,
+        MagicBuffAugment,
+        MindBuffAugment,
+        SpeedBuffAugment,
+        PermanentAttackBuffAugment,
+        PermanentDefenseBuffAugment,
+        PermanentMagicBuffAugment,
+        PermanentMindBuffAugment,
+        PermanentSpeedBuffAugment {
+  const _RelativePsychologyMastery();
+
+  @override
+  String get prettyName => 'Relative Psychology Mastery';
+
+  @override
+  int get cost => 5;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[relativePsychologySecrets];
+
+  @override
+  UniqueSkill get baseSkill => relativePsychologySecrets;
+
+  @override
+  int get atkBuff => -8;
+
+  @override
+  int get defBuff => -8;
+
+  @override
+  int get magBuff => -8;
+
+  @override
+  int get mndBuff => -8;
+
+  @override
+  int get spdBuff => -8;
+
+  @override
+  int get permAtkBuff => 2;
+
+  @override
+  double get permAtkBuffCap => 10;
+
+  @override
+  int get permDefBuff => 2;
+
+  @override
+  double get permDefBuffCap => 10;
+
+  @override
+  int get permMagBuff => 2;
+
+  @override
+  double get permMagBuffCap => 10;
+
+  @override
+  int get permMndBuff => 2;
+
+  @override
+  double get permMndBuffCap => 10;
+
+  @override
+  int get permSpdBuff => 2;
+
+  @override
+  double get permSpdBuffCap => 10;
 }
 
 class _RenkoEyes

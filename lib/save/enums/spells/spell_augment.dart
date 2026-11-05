@@ -60,7 +60,9 @@ mixin SpellAugmentSkill on SkillAugmentSkill implements SpellAugment {
     noviceBarrier2,
     noviceBarrier3,
     disorderlyBarrierThirdLayer,
+    disorderlyBarrierFourthLayer,
     abilityUnbridledGuardPierce,
+    abilityUnbridledPowerControl,
   ];
 }
 

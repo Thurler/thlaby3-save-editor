@@ -57,6 +57,7 @@ mixin SpellSkill on UniqueSkill {
     disorderlyBarrier,
     abilityUnbridled,
     overflowingAnomalousPower,
+    chaosBarrier,
   ];
 }
 
