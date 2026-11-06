@@ -178,7 +178,7 @@ mixin PercentHealPerStackAugment on StackBasedAugment
       baseHealPercent + (healPercent * effectForStacks(stacks));
 }
 
-/// A mixin that combines [StackBasedAugment] with []
+/// A mixin that combines [StackBasedAugment] with [DamageDealtBuffAugment]
 mixin DamageDealtBuffPerStackAugment on StackBasedAugment
     implements DamageDealtBuffAugment {
   /// The final damage dealt buff intensity increase with [stacks] present
@@ -188,4 +188,11 @@ mixin DamageDealtBuffPerStackAugment on StackBasedAugment
   /// The final damage dealt buff duration increase with [stacks] present
   int dmgDealtBuffDurationForStacks(int stacks) =>
       dmgDealtBuffDuration * effectForStacks(stacks);
+}
+
+/// A mixin that combines [StackBasedAugment] with [AtbIncreaseAugment]
+mixin AtbIncreasePerStackAugment on StackBasedAugment
+    implements AtbIncreaseAugment {
+  /// The final atb increase with [stacks] present
+  int atbIncreaseForStacks(int stacks) => atbIncrease * effectForStacks(stacks);
 }

@@ -1366,23 +1366,27 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
 
   R clone();
 
+  void _applyCustomRange(SkillAugment augment) {
+    AugmentRange? newRange;
+    if (augment is CustomAugmentRange) {
+      newRange = augment.augmentRange;
+    } else if (
+      augment is SpellNaturalAugmentChainSkill &&
+      augment.baseAugment is CustomAugmentRange
+    ) {
+      newRange = (augment.baseAugment as CustomAugmentRange).augmentRange;
+    }
+    if (newRange != null) {
+      customRange = ReportEffectRange.fromAugmentRange(newRange);
+    }
+  }
+
   @nonVirtual
   bool applyAugment(SkillAugment augment, double probability) {
     bool didAugment = applyAugmentEffects(augment);
     if (didAugment) {
       this.probability *= probability / 100;
-      AugmentRange? newRange;
-      if (augment is CustomAugmentRange) {
-        newRange = augment.augmentRange;
-      } else if (
-        augment is SpellNaturalAugmentChainSkill &&
-        augment.baseAugment is CustomAugmentRange
-      ) {
-        newRange = (augment.baseAugment as CustomAugmentRange).augmentRange;
-      }
-      if (newRange != null) {
-        customRange = ReportEffectRange.fromAugmentRange(newRange);
-      }
+      _applyCustomRange(augment);
     }
     return didAugment;
   }
@@ -1394,6 +1398,7 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
     bool didAugment = applyAugmentEffectsForStacks(augment, stackCount);
     if (didAugment) {
       affectedByStacks = true;
+      _applyCustomRange(augment);
     }
     return didAugment;
   }
@@ -2434,8 +2439,14 @@ class AtbIncreaseReport extends SkillSubReport<AtbIncreaseReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
-      false;
+  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) {
+    bool didAugment = false;
+    if (augment is AtbIncreasePerStackAugment) {
+      didAugment = true;
+      increase += augment.atbIncreaseForStacks(stackCount);
+    }
+    return didAugment;
+  }
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
