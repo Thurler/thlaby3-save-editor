@@ -6,6 +6,7 @@ import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 /// An enumeration of the types of stacks spells use to compute effects
 enum StackType {
   turns('T', subtractsRequirementOnEffect: true),
+  missingHp('H'),
   targetBuffs('B');
 
   final String reportChar;
@@ -16,16 +17,19 @@ enum StackType {
 
   Iterable<int> get hardcodedStackSamples => switch (this) {
     StackType.turns => <int>[1],
+    StackType.missingHp => <int>[],
     StackType.targetBuffs => <int>[],
   };
 
   Iterable<int> get samplesForNoCap => switch (this) {
     StackType.turns => <int>[5, 10, 15, 20],
+    StackType.missingHp => <int>[25, 50, 75, 99],
     StackType.targetBuffs => <int>[100, 200, 300, 400, 500],
   };
 
   Iterable<int> samplesForGap(int gap) => switch (this) {
     StackType.turns => <int>[gap ~/ 4, gap ~/ 2, 3 * gap ~/ 4, gap],
+    StackType.missingHp => <int>[gap ~/ 4, gap ~/ 2, 3 * gap ~/ 4, gap],
     StackType.targetBuffs =>
       List<int>.generate(gap ~/ 100, (int i) => (i + 1) * 100),
   };
@@ -58,7 +62,14 @@ mixin StackBasedAugment implements SkillAugment {
 }
 
 /// A mixin that combines [StackBasedAugment] with [PowAugment] to amplify the
-/// effect based on
+/// effect based on stack count additively
+mixin PowIncreasePerStackAugment on StackBasedAugment implements PowAugment {
+  /// The final pow increase with [stacks] present
+  double powForStacks(int stacks) => pow + effectForStacks(stacks);
+}
+
+/// A mixin that combines [StackBasedAugment] with [PowAugment] to amplify the
+/// effect based on stack count multiplicatively
 mixin PowMultiplyPerStackAugment on StackBasedAugment implements PowAugment {
   /// The final pow multiplier with [stacks] present
   double powForStacks(int stacks) => 1 + (pow * effectForStacks(stacks));

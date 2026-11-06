@@ -18,6 +18,7 @@ import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 // - (Renko) Does Eager Support roll the cleanses separately?
 // - (Renko) Do the element damage enhancements stack with themselves?
 // - (Renko) Do the direct/magic enhancements stack with each other?
+// - (Maribel) Do non-hazy spells get 100% absorption when focused?
 //
 // DONE: These have been answered already
 // - (Generic) Does Quick Charge proc instead of Quick Charge+ if the user only
