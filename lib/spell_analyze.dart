@@ -209,6 +209,16 @@ void main() {
     SkillReport.resistanceIncreaseCompareTo,
     (SkillReport report) => report.printReport(report.resIncrease),
   );
+  printReports(
+    'Turn Count Increase Report',
+    char.where(
+      (SkillReport report) =>
+          report.increasesTurnCount &&
+          report.hasValidStackAssociation(report.turnCountIncrease),
+    ).toList(),
+    SkillReport.turnCountIncreaseCompareTo,
+    (SkillReport report) => report.printReport(report.turnCountIncrease),
+  );
 }
 
 Iterable<SkillReport> makeReports(Character character) {
@@ -510,6 +520,7 @@ class SkillReport {
   final DamageReductionReport damageReduction;
   final StatIncreaseReport statIncrease;
   final ResistanceIncreaseReport resIncrease;
+  final TurnCountIncreaseReport turnCountIncrease;
 
   SkillReport({
     required this.probability,
@@ -541,6 +552,7 @@ class SkillReport {
     required this.damageReduction,
     required this.statIncrease,
     required this.resIncrease,
+    required this.turnCountIncrease,
     required this.stackCounts,
   });
 
@@ -607,7 +619,8 @@ class SkillReport {
     damageIncrease = DamageIncreaseReport.fromSkill(skill),
     damageReduction = DamageReductionReport.fromSkill(skill),
     statIncrease = StatIncreaseReport.fromSkill(skill),
-    resIncrease = ResistanceIncreaseReport.fromSkill(skill) {
+    resIncrease = ResistanceIncreaseReport.fromSkill(skill),
+    turnCountIncrease = TurnCountIncreaseReport.fromSkill(skill) {
     heal.associatedDamageReport = damage;
   }
 
@@ -639,6 +652,7 @@ class SkillReport {
       damageReduction: damageReduction.clone(),
       statIncrease: statIncrease.clone(),
       resIncrease: resIncrease.clone(),
+      turnCountIncrease: turnCountIncrease.clone(),
       baseAugments: baseAugments.toList(),
       augments: augments.toList(),
       requirements: requirements.toList(),
@@ -757,6 +771,8 @@ class SkillReport {
         damageReduction.applyAugment(augment, probability) || didAugment;
     didAugment = statIncrease.applyAugment(augment, probability) || didAugment;
     didAugment = resIncrease.applyAugment(augment, probability) || didAugment;
+    didAugment =
+        turnCountIncrease.applyAugment(augment, probability) || didAugment;
     return didAugment;
   }
 
@@ -798,6 +814,8 @@ class SkillReport {
         statIncrease.applyAugmentForStacks(augment, stackCount) || didAugment;
     didAugment =
         resIncrease.applyAugmentForStacks(augment, stackCount) || didAugment;
+    didAugment = turnCountIncrease.applyAugmentForStacks(augment, stackCount) ||
+        didAugment;
     return didAugment;
   }
 
@@ -967,6 +985,8 @@ class SkillReport {
   bool get increasesStats => statIncrease.increasesStats;
 
   bool get increasesResistances => resIncrease.increasesResistances;
+
+  bool get increasesTurnCount => turnCountIncrease.increasesTurnCount;
 
   String get _stackCount => nonZeroStackCounts.isNotEmpty
     ? '${nonZeroStackCounts.first.key.reportChar}: '
@@ -1190,6 +1210,15 @@ class SkillReport {
     int resCompare = foo.resIncrease.compareTo(bar.resIncrease);
     if (resCompare != 0) {
       return -resCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int turnCountIncreaseCompareTo(SkillReport foo, SkillReport bar) {
+    int turnCountCompare =
+        foo.turnCountIncrease.compareTo(bar.turnCountIncrease);
+    if (turnCountCompare != 0) {
+      return -turnCountCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -3167,6 +3196,54 @@ class ResistanceIncreaseReport
       'SIL: ${sil > 0 ? sil : '--'} | '
       'DTH: ${dth > 0 ? dth : '--'} | '
       'DBF: ${dbf > 0 ? dbf : '--'}';
+}
+
+class TurnCountIncreaseReport extends SkillSubReport<TurnCountIncreaseReport> {
+  int turnCountIncrease;
+
+  TurnCountIncreaseReport({
+    required super.probability,
+    required super.affectedByStacks,
+    required this.turnCountIncrease,
+    super.customRange,
+  });
+
+  TurnCountIncreaseReport.fromSkill(Skill skill) :
+    turnCountIncrease = skill is TurnCountIncrease
+      ? (skill as TurnCountIncrease).turnCountIncrease
+      : 0,
+    super.fromSkill();
+
+  bool get increasesTurnCount => turnCountIncrease != 0;
+
+  @override
+  TurnCountIncreaseReport clone() => TurnCountIncreaseReport(
+    probability: probability,
+    affectedByStacks: affectedByStacks,
+    customRange: customRange,
+    turnCountIncrease: turnCountIncrease,
+  );
+
+  @override
+  bool applyAugmentEffects(SkillAugment augment) {
+    bool didAugment = false;
+    if (augment is TurnCountIncreaseAugment) {
+      didAugment = true;
+      turnCountIncrease += augment.turnCountIncrease;
+    }
+    return didAugment;
+  }
+
+  @override
+  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+      false;
+
+  @override
+  List<Comparable<dynamic>> get comparisonAttributes =>
+      <Comparable<dynamic>>[turnCountIncrease];
+
+  @override
+  String toReport() => 'Turn Count: $turnCountIncrease';
 }
 
 String _elementsToString(Iterable<Element> elements) => elements.isEmpty

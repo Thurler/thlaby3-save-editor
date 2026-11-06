@@ -18,3 +18,9 @@ mixin TurnCountResetSkill on UniqueSkill implements TurnCountReset {}
 
 /// A mixin that implements [TurnCountReset] logic into [SkillAugment]
 mixin TurnCountResetAugment on SkillAugment implements TurnCountReset {}
+
+/// An interface for skills that manipulate the turn count
+abstract interface class TurnCountIncrease {
+  /// How much the turn count increases by
+  int get turnCountIncrease;
+}

@@ -9,6 +9,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/ko_reaction.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/race.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/turn_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
@@ -686,3 +687,10 @@ mixin AllIncreaseAugment on SkillAugment
         SpeedIncreaseAugment,
         AccuracyIncreaseAugment,
         EvasionIncreaseAugment {}
+
+/// A mixin for skills that provide a turn count increase
+mixin TurnCountIncreaseAugment on SkillAugment implements TurnCountIncrease {
+  /// How much the turn count increase increases by
+  @override
+  int get turnCountIncrease;
+}
