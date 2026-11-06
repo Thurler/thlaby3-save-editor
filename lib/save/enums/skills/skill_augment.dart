@@ -18,7 +18,8 @@ import 'package:thlaby3_save_editor/spell_analyze.dart';
 enum AugmentRange {
   self,
   frontline,
-  frontlineMinusSelf;
+  frontlineMinusSelf,
+  allEnemies;
 }
 
 /// A common interface for entities that augment a skill's effect, be they other

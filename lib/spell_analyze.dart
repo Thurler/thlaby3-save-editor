@@ -720,6 +720,12 @@ class SkillReport {
     if (augment is ElementAugment) {
       elements.addAll(augment.elements);
     }
+    if (didAugment) {
+      ReportEffectRange? newRange = checkAugmentRange(augment);
+      if (newRange != null) {
+        effectRange = newRange;
+      }
+    }
     // Subreport augments
     didAugment = damage.applyAugment(augment, probability) || didAugment;
     didAugment = heal.applyAugment(augment, probability) || didAugment;
@@ -1180,6 +1186,21 @@ class SkillReport {
     }
     return _commonCompareTo(foo, bar);
   }
+
+  static ReportEffectRange? checkAugmentRange(SkillAugment augment) {
+    AugmentRange? newRange;
+    if (augment is CustomAugmentRange) {
+      newRange = augment.augmentRange;
+    } else if (
+      augment is SpellNaturalAugmentChainSkill &&
+      augment.baseAugment is CustomAugmentRange
+    ) {
+      newRange = (augment.baseAugment as CustomAugmentRange).augmentRange;
+    }
+    return newRange != null
+      ? ReportEffectRange.fromAugmentRange(newRange)
+      : null;
+  }
 }
 
 class PercentDuration implements Comparable<PercentDuration> {
@@ -1321,6 +1342,7 @@ enum ReportEffectRange {
     AugmentRange.self => ReportEffectRange.self,
     AugmentRange.frontline => ReportEffectRange.allAllies,
     AugmentRange.frontlineMinusSelf => ReportEffectRange.allAlliesMinusSelf,
+    AugmentRange.allEnemies => ReportEffectRange.allEnemies,
   };
 
   factory ReportEffectRange.fromInitiativeRange(InitiativeRange range) =>
@@ -1371,17 +1393,9 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
   R clone();
 
   void _applyCustomRange(SkillAugment augment) {
-    AugmentRange? newRange;
-    if (augment is CustomAugmentRange) {
-      newRange = augment.augmentRange;
-    } else if (
-      augment is SpellNaturalAugmentChainSkill &&
-      augment.baseAugment is CustomAugmentRange
-    ) {
-      newRange = (augment.baseAugment as CustomAugmentRange).augmentRange;
-    }
+    ReportEffectRange? newRange = SkillReport.checkAugmentRange(augment);
     if (newRange != null) {
-      customRange = ReportEffectRange.fromAugmentRange(newRange);
+      customRange = newRange;
     }
   }
 
