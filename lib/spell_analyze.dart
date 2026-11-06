@@ -1602,11 +1602,21 @@ class DamageReport extends SkillSubReport<DamageReport> {
     if (augment is PowIncreasePerStackAugment) {
       didAugment = true;
       double increaseFactor = augment.powForStacks(stackCount);
-      atkFactor += increaseFactor;
-      magFactor += increaseFactor;
-      defFactor += increaseFactor;
-      mndFactor += increaseFactor;
-      spdFactor += increaseFactor;
+      if (atkFactor > 0) {
+        atkFactor += increaseFactor;
+      }
+      if (magFactor > 0) {
+        magFactor += increaseFactor;
+      }
+      if (defFactor > 0) {
+        defFactor += increaseFactor;
+      }
+      if (mndFactor > 0) {
+        mndFactor += increaseFactor;
+      }
+      if (spdFactor > 0) {
+        spdFactor += increaseFactor;
+      }
     }
     if (augment is PowMultiplyPerStackAugment) {
       didAugment = true;

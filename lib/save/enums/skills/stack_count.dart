@@ -65,7 +65,7 @@ mixin StackBasedAugment implements SkillAugment {
 /// effect based on stack count additively
 mixin PowIncreasePerStackAugment on StackBasedAugment implements PowAugment {
   /// The final pow increase with [stacks] present
-  double powForStacks(int stacks) => pow + effectForStacks(stacks);
+  double powForStacks(int stacks) => pow * effectForStacks(stacks);
 }
 
 /// A mixin that combines [StackBasedAugment] with [PowAugment] to amplify the
