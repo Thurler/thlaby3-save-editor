@@ -63,6 +63,9 @@ mixin SpellAugmentSkill on SkillAugmentSkill implements SpellAugment {
     disorderlyBarrierFourthLayer,
     abilityUnbridledGuardPierce,
     abilityUnbridledPowerControl,
+    abilityUnbridledGuardPierce2,
+    chaosBarrierBoundary,
+    overflowingAnomalousPowerAnomaly,
   ];
 }
 

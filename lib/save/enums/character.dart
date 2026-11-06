@@ -213,10 +213,10 @@ enum Character {
         8: focusedRecitation,
       },
       LevelGate.sixth: <int, UniqueSkill>{
-        3: UncategorizedUniqueSkill.chaosBarrierBoundary,
-        4: UncategorizedUniqueSkill.hazyMoonBarrier,
-        5: UncategorizedUniqueSkill.overflowingAnomalousPowerAnomaly,
-        8: UncategorizedUniqueSkill.abilityUnbridledGuardPierce2,
+        3: chaosBarrierBoundary,
+        4: hazyMoonBarrier,
+        5: overflowingAnomalousPowerAnomaly,
+        8: abilityUnbridledGuardPierce2,
         9: quickCharge2,
       },
       LevelGate.seventh: <int, UniqueSkill>{

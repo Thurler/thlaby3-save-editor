@@ -39,15 +39,22 @@ const NaturalAugment disorderlyBarrierFourthLayerCooldown =
     _DisorderlyDuplexBarrierLayer4Cooldown();
 
 const SpellSkill overflowingAnomalousPower = _OverflowingAnomalousPower();
+const SpellAugmentSkill overflowingAnomalousPowerAnomaly =
+    _OverflowingAnomalousPowerAnomaly();
 
 const DamageSpell abilityUnbridled = _AbilityUnbridled();
 const SpellAugmentSkill abilityUnbridledGuardPierce =
     _AbilityUnbridledGuardPierce();
 const SpellAugmentSkill abilityUnbridledPowerControl =
     _AbilityUnbridledPowerControl();
+const SpellAugmentSkill abilityUnbridledGuardPierce2 =
+    _AbilityUnbridledGuardPierce2();
 
 const DamageSpell chaosBarrier = _ChaosBarrier();
 const NaturalAugment chaosBarrierEnemyBuff = _ChaosBarrierEnemyBuff();
+const SpellAugmentSkill chaosBarrierBoundary = _ChaosBarrierBoundary();
+
+const DamageSpell hazyMoonBarrier = _HazyMoonBarrier();
 
 const UniqueSkill relativePsychology = _RelativePsychologyKnowledge();
 
@@ -603,6 +610,54 @@ class _OverflowingAnomalousPower
   double get hpPercentDamage => 12;
 }
 
+class _OverflowingAnomalousPowerAnomaly
+    with UniqueSkill, SkillAugmentSkill
+    implements
+        SpellAugmentSkill,
+        CooldownAugment,
+        HpPercentDamageAugment,
+        AttackBuffAugment,
+        DefenseBuffAugment,
+        MagicBuffAugment,
+        MindBuffAugment,
+        SpeedBuffAugment {
+  const _OverflowingAnomalousPowerAnomaly();
+
+  @override
+  String get prettyName => 'Overflowing Anomalous Power: Menacing Anomaly';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[overflowingAnomalousPower];
+
+  @override
+  SpellSkill get baseSkill => overflowingAnomalousPower;
+
+  @override
+  int get cooldown => 2;
+
+  @override
+  double get hpPercentDamage => 6;
+
+  @override
+  int get atkBuff => 12;
+
+  @override
+  int get defBuff => 12;
+
+  @override
+  int get magBuff => 12;
+
+  @override
+  int get mndBuff => 12;
+
+  @override
+  int get spdBuff => 12;
+}
+
 class _AbilityUnbridled
     with UniqueSkill
     implements MagicSpell, TurnCountResetSkill {
@@ -690,6 +745,31 @@ class _AbilityUnbridledPowerControl
   double get multiplier => 80;
 }
 
+class _AbilityUnbridledGuardPierce2
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, GuardAugment {
+  const _AbilityUnbridledGuardPierce2();
+
+  @override
+  String get prettyName => 'Ability Unbridled: Guard Pierce+';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[abilityUnbridledGuardPierce];
+
+  @override
+  DamageSpell get baseSkill => abilityUnbridled;
+
+  @override
+  double get defGuard => 0;
+
+  @override
+  double get mndGuard => -10;
+}
+
 class _ChaosBarrier
     with UniqueSkill
     implements MagicSpell, NaturallyAugmentedSkill {
@@ -765,6 +845,86 @@ class _ChaosBarrierEnemyBuff
 
   @override
   double get pow => 0.01 / fraction; // 0.01 normalizes 1% per buff count
+}
+
+class _ChaosBarrierBoundary
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        StackBasedAugment,
+        PowMultiplyPerStackAugment
+    implements SpellNaturalAugmentChainSkill {
+  static const int fraction = 4; // 1/4 of buff potency
+
+  const _ChaosBarrierBoundary();
+
+  @override
+  String get prettyName => 'Chaos Barrier: Boundary Between Chaos and Order';
+
+  @override
+  int get cost => 4;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[chaosBarrier];
+
+  @override
+  DamageSpell get baseSkill => chaosBarrier;
+
+  @override
+  NaturalAugment get baseAugment => chaosBarrierEnemyBuff;
+
+  @override
+  int get stackCountRequirement => 0;
+
+  @override
+  int? get stackCountCap => 700; // 100 for each stat
+
+  @override
+  StackType get stackType => StackType.targetBuffs;
+
+  @override
+  double get pow => 0.01 / fraction; // 0.01 normalizes 1% per buff count
+}
+
+class _HazyMoonBarrier extends _HazyAttackSpell implements MagicSpell {
+  const _HazyMoonBarrier();
+
+  @override
+  String get prettyName => 'Hazy Moon Barrier';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[hazyBarrierAttackSpi];
+
+  @override
+  int get mpCost => 32;
+
+  @override
+  int get delay => 5000;
+
+  @override
+  List<Element> get elements => const <Element>[Element.mys];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.singleEnemy;
+
+  @override
+  int get accModifier => -12;
+
+  @override
+  double get multiplier => 160;
+
+  @override
+  double get defGuard => 0;
+
+  @override
+  double get mndGuard => 50;
+
+  @override
+  double get magFactor => 160;
 }
 
 class _RelativePsychologyKnowledge

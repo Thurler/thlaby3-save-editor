@@ -58,6 +58,7 @@ mixin SpellSkill on UniqueSkill {
     abilityUnbridled,
     overflowingAnomalousPower,
     chaosBarrier,
+    hazyMoonBarrier,
   ];
 }
 

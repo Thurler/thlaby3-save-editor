@@ -187,26 +187,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Maribel skills
-  chaosBarrierBoundary(
-    'Chaos Barrier: Boundary Between Chaos and Order',
-    4,
-    requirements: <UniqueSkill>[chaosBarrier],
-  ),
-  hazyMoonBarrier(
-    'Hazy Moon Barrier',
-    3,
-    requirements: <UniqueSkill>[hazyBarrierAttackSpi],
-  ),
-  overflowingAnomalousPowerAnomaly(
-    'Overflowing Anomalous Power: Menacing Anomaly',
-    3,
-    requirements: <UniqueSkill>[overflowingAnomalousPower],
-  ),
-  abilityUnbridledGuardPierce2(
-    'Ability Unbridled: Guard Pierce+',
-    3,
-    requirements: <UniqueSkill>[abilityUnbridledGuardPierce],
-  ),
   noviceBarrierKnowledge(
     "Novice Handmade Barrier: Dr. Latency's Knowledge",
     5,
