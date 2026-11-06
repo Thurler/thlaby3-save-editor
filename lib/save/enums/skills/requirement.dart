@@ -145,3 +145,11 @@ class FrontlineWithCondition implements EffectRequirement {
   @override
   String toString() => 'Any frontliner with $condition';
 }
+
+/// A requirement that checks if the user has the Focused status
+class SelfFocusedRequirement implements EffectRequirement {
+  const SelfFocusedRequirement();
+
+  @override
+  String toString() => 'Self with Focused effect';
+}

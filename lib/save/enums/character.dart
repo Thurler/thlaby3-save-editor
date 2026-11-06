@@ -220,12 +220,12 @@ enum Character {
         9: quickCharge2,
       },
       LevelGate.seventh: <int, UniqueSkill>{
-        1: UncategorizedUniqueSkill.noviceBarrierKnowledge,
-        2: UncategorizedUniqueSkill.chaosBarrierDoubleBoost,
-        3: UncategorizedUniqueSkill.disorderlyBarrierExpansion,
-        6: UncategorizedUniqueSkill.boundaryFantasyReality,
-        7: UncategorizedUniqueSkill.abilityUnbridledPowerDevelopment,
-        9: UncategorizedUniqueSkill.renkosPartner,
+        1: noviceBarrierKnowledge,
+        2: chaosBarrierDoubleBoost,
+        3: disorderlyBarrierExpansion,
+        6: PassiveSkill.boundaryFantasyReality,
+        7: abilityUnbridledPowerDevelopment,
+        9: renkosPartner,
       },
       LevelGate.eighth: <int, UniqueSkill>{
         4: UncategorizedUniqueSkill.maryMagician,

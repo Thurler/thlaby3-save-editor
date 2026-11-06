@@ -85,6 +85,7 @@ mixin SkillAugmentSkill on UniqueSkill implements SkillAugment {
     // Maribel skill augments
     abilityUnderstandBoundaries,
     relativePsychologyMastery,
+    renkosPartner,
   ];
 
   /// The augments that must be already applied when this augment is applied,

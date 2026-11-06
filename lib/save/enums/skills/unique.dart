@@ -167,6 +167,14 @@ enum PassiveSkill with UniqueSkill {
       overflowingAnomalousPower,
     ],
   ),
+  boundaryFantasyReality(
+    'Boundary Between Fantasy and Reality',
+    5,
+    requirements: <UniqueSkill>[
+      abilityUnderstandBoundaries,
+      relativePsychologyMastery,
+    ],
+  ),
   skill('Skill', 3);
 
   @override
@@ -187,35 +195,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Maribel skills
-  noviceBarrierKnowledge(
-    "Novice Handmade Barrier: Dr. Latency's Knowledge",
-    5,
-    requirements: <UniqueSkill>[noviceBarrierRecovery2, noviceBarrier3],
-  ),
-  chaosBarrierDoubleBoost(
-    'Chaos Barrier: Double Boost',
-    4,
-    requirements: <UniqueSkill>[chaosBarrier],
-  ),
-  disorderlyBarrierExpansion(
-    'Disorderly Duplex Barrier: Expansion',
-    3,
-    requirements: <UniqueSkill>[disorderlyBarrierFourthLayer],
-  ),
-  boundaryFantasyReality(
-    'Boundary Between Fantasy and Reality',
-    5,
-    requirements: <UniqueSkill>[
-      abilityUnderstandBoundaries,
-      relativePsychologyMastery,
-    ],
-  ),
-  abilityUnbridledPowerDevelopment(
-    'Ability Unbridled: Power Development',
-    3,
-    requirements: <UniqueSkill>[abilityUnbridledGuardPierce],
-  ),
-  renkosPartner("Renko's Partner", 3, requirements: <UniqueSkill>[renkosEyes]),
   maryMagician(
     'Mary the Magician',
     6,

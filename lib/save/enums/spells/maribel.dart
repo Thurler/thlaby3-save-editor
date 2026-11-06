@@ -27,6 +27,7 @@ const SpellAugmentSkill noviceBarrierRecovery = _NoviceBarrierRecovery();
 const SpellAugmentSkill noviceBarrier2 = _NoviceHandmadeBarrier2();
 const SpellAugmentChainSkill noviceBarrierRecovery2 = _NoviceBarrierRecovery2();
 const SpellAugmentSkill noviceBarrier3 = _NoviceHandmadeBarrier3();
+const SpellAugmentSkill noviceBarrierKnowledge = _NoviceBarrierKnowledge();
 
 const DamageSpell disorderlyBarrier = _DisorderlyDuplexBarrier();
 const SpellAugmentSkill disorderlyBarrierThirdLayer =
@@ -37,6 +38,8 @@ const SpellAugmentSkill disorderlyBarrierFourthLayer =
     _DisorderlyDuplexBarrierLayer4();
 const NaturalAugment disorderlyBarrierFourthLayerCooldown =
     _DisorderlyDuplexBarrierLayer4Cooldown();
+const SpellAugmentSkill disorderlyBarrierExpansion =
+    _DisorderlyBarrierExpansion();
 
 const SpellSkill overflowingAnomalousPower = _OverflowingAnomalousPower();
 const SpellAugmentSkill overflowingAnomalousPowerAnomaly =
@@ -49,10 +52,13 @@ const SpellAugmentSkill abilityUnbridledPowerControl =
     _AbilityUnbridledPowerControl();
 const SpellAugmentSkill abilityUnbridledGuardPierce2 =
     _AbilityUnbridledGuardPierce2();
+const SpellAugmentSkill abilityUnbridledPowerDevelopment =
+    _AbilityUnbridledPowerDevelopment();
 
 const DamageSpell chaosBarrier = _ChaosBarrier();
 const NaturalAugment chaosBarrierEnemyBuff = _ChaosBarrierEnemyBuff();
 const SpellAugmentSkill chaosBarrierBoundary = _ChaosBarrierBoundary();
+const SpellAugmentSkill chaosBarrierDoubleBoost = _ChaosBarrierDoubleBoost();
 
 const DamageSpell hazyMoonBarrier = _HazyMoonBarrier();
 
@@ -71,6 +77,7 @@ const SkillAugmentSkill relativePsychologyMastery =
     _RelativePsychologyMastery();
 
 const UniqueSkill renkosEyes = _RenkoEyes();
+const SkillAugmentSkill renkosPartner = _RenkosPartner();
 
 class _HazyBarrierDefense
     with UniqueSkill, SpellSkill
@@ -415,6 +422,45 @@ class _NoviceHandmadeBarrier3
   int get stackCountRequirement => 2;
 }
 
+class _NoviceBarrierKnowledge
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        StackBasedAugment,
+        TurnCountBasedAugment,
+        AtbIncreasePerStackAugment
+    implements SpellAugmentSkill, CustomAugmentRange {
+  static const int increaseCap = 4000;
+
+  const _NoviceBarrierKnowledge();
+
+  @override
+  String get prettyName => "Novice Handmade Barrier: Dr. Latency's Knowledge";
+
+  @override
+  int get cost => 5;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[noviceBarrierRecovery2, noviceBarrier3];
+
+  @override
+  SpellSkill get baseSkill => noviceBarrier;
+
+  @override
+  int? get stackCountCap =>
+      stackCountRequirement + (increaseCap ~/ atbIncrease);
+
+  @override
+  int get stackCountRequirement => 2;
+
+  @override
+  int get atbIncrease => 800;
+
+  @override
+  AugmentRange get augmentRange => AugmentRange.frontlineMinusSelf;
+}
+
 class _DisorderlyDuplexBarrier
     with UniqueSkill
     implements
@@ -557,6 +603,39 @@ class _DisorderlyDuplexBarrierLayer4Cooldown
 
   @override
   int get cooldown => -1;
+}
+
+class _DisorderlyBarrierExpansion
+    with UniqueSkill, SkillAugmentSkill
+    implements
+        SpellAugmentSkill,
+        MPCostAugment,
+        CustomAugmentRange,
+        ConditionedEffect {
+  const _DisorderlyBarrierExpansion();
+
+  @override
+  String get prettyName => 'Disorderly Duplex Barrier: Expansion';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[disorderlyBarrierFourthLayer];
+
+  @override
+  SpellSkill get baseSkill => disorderlyBarrier;
+
+  @override
+  int get mpCost => disorderlyBarrier.mpCost; // Doubles cost
+
+  @override
+  AugmentRange get augmentRange => AugmentRange.allEnemies;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[SelfFocusedRequirement()];
 }
 
 class _OverflowingAnomalousPower
@@ -770,6 +849,28 @@ class _AbilityUnbridledGuardPierce2
   double get mndGuard => -10;
 }
 
+class _AbilityUnbridledPowerDevelopment
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, MultiplierAugment {
+  const _AbilityUnbridledPowerDevelopment();
+
+  @override
+  String get prettyName => 'Ability Unbridled: Power Development';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[abilityUnbridledGuardPierce];
+
+  @override
+  DamageSpell get baseSkill => abilityUnbridled;
+
+  @override
+  double get multiplier => 80;
+}
+
 class _ChaosBarrier
     with UniqueSkill
     implements MagicSpell, NaturallyAugmentedSkill {
@@ -884,6 +985,27 @@ class _ChaosBarrierBoundary
 
   @override
   double get pow => 0.01 / fraction; // 0.01 normalizes 1% per buff count
+}
+
+class _ChaosBarrierDoubleBoost
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, DamageDealtAmplifyAugment {
+  const _ChaosBarrierDoubleBoost();
+
+  @override
+  String get prettyName => 'Chaos Barrier: Double Boost';
+
+  @override
+  int get cost => 4;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[chaosBarrier];
+
+  @override
+  DamageSpell get baseSkill => chaosBarrier;
+
+  @override
+  double get dmgDealtAmplification => 2;
 }
 
 class _HazyMoonBarrier extends _HazyAttackSpell implements MagicSpell {
@@ -1264,4 +1386,46 @@ class _RenkoEyes
 
   @override
   bool checkValidReport(SkillReport report) => report.baseSkill is DamageSpell;
+}
+
+class _RenkosPartner
+    with UniqueSkill, SkillAugmentSkill, ConditionalDamageEnhancerAugment
+    implements AllIncreaseAugment, ConditionalMultiplierEnhancerAugment {
+  const _RenkosPartner();
+
+  @override
+  String get prettyName => "Renko's Partner";
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[renkosEyes];
+
+  @override
+  UniqueSkill get baseSkill => renkosEyes;
+
+  @override
+  int get atkIncrease => 5;
+
+  @override
+  int get defIncrease => 5;
+
+  @override
+  int get magIncrease => 5;
+
+  @override
+  int get mndIncrease => 5;
+
+  @override
+  int get spdIncrease => 5;
+
+  @override
+  int get accIncrease => 5;
+
+  @override
+  int get evaIncrease => 5;
+
+  @override
+  double get multiplierMultiply => 0.08;
 }
