@@ -651,6 +651,13 @@ class SkillReport {
   SkillReport? _validateAugment(SkillAugment augment) {
     SkillReport newReport = clone();
     if (
+      augments.any(
+        (SkillAugment present) => present.runtimeType == augment.runtimeType,
+      )
+    ) {
+      return null;
+    }
+    if (
       augment is SkillAugmentChainSkill &&
       augments.contains(augment.baseAugment)
     ) {
