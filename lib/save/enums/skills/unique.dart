@@ -176,6 +176,20 @@ enum PassiveSkill with UniqueSkill {
       relativePsychologyMastery,
     ],
   ),
+  maryMagician(
+    'Mary the Magician',
+    6,
+    requirements: <UniqueSkill>[
+      disorderlyBarrierExpansion,
+      hazyMoonBarrier,
+      PassiveSkill.hazyBuffAbsorption,
+    ],
+  ),
+  allEncompassingGuardPierce(
+    'All-Encompassing Guard Pierce',
+    3,
+    requirements: <UniqueSkill>[abilityUnbridledGuardPierce, quickCharge2],
+  ),
   skill('Skill', 3);
 
   @override
@@ -196,35 +210,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Maribel skills
-  maryMagician(
-    'Mary the Magician',
-    6,
-    requirements: <UniqueSkill>[
-      disorderlyBarrierExpansion,
-      hazyMoonBarrier,
-      PassiveSkill.hazyBuffAbsorption,
-    ],
-  ),
-  overflowingAnomalousPowerFearsome(
-    'Overflowing Anomalous Power: Fearsome Anomalous Avatar',
-    3,
-    requirements: <UniqueSkill>[overflowingAnomalousPowerAnomaly],
-  ),
-  overflowingAnomalousPowerBudding(
-    'Overflowing Anomalous Power: Budding of Latent Power',
-    4,
-    requirements: <UniqueSkill>[overflowingAnomalousPowerAnomaly],
-  ),
-  abilityUnbridledPowerAwakening(
-    'Ability Unbridled: Power Awakening',
-    4,
-    requirements: <UniqueSkill>[abilityUnbridledPowerDevelopment],
-  ),
-  allEncompassingGuardPierce(
-    'All-Encompassing Guard Pierce',
-    3,
-    requirements: <UniqueSkill>[abilityUnbridledGuardPierce, quickCharge2],
-  ),
   // Meiling skills
   blossomingLightOrb('Light Sign "Blossoming Light Orb"', 3),
   combo('Combo', 2),

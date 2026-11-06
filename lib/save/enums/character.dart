@@ -228,11 +228,11 @@ enum Character {
         9: renkosPartner,
       },
       LevelGate.eighth: <int, UniqueSkill>{
-        4: UncategorizedUniqueSkill.maryMagician,
-        5: UncategorizedUniqueSkill.overflowingAnomalousPowerFearsome,
-        6: UncategorizedUniqueSkill.overflowingAnomalousPowerBudding,
-        7: UncategorizedUniqueSkill.abilityUnbridledPowerAwakening,
-        9: UncategorizedUniqueSkill.allEncompassingGuardPierce,
+        4: PassiveSkill.maryMagician,
+        5: overflowingAnomalousPowerFearsome,
+        6: overflowingAnomalousPowerBudding,
+        7: abilityUnbridledPowerAwakening,
+        9: PassiveSkill.allEncompassingGuardPierce,
       },
     },
     additionalSkillRequirements: <UniqueSkill, List<Skill>>{

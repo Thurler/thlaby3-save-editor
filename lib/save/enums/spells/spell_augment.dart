@@ -67,9 +67,12 @@ mixin SpellAugmentSkill on SkillAugmentSkill implements SpellAugment {
     abilityUnbridledPowerControl,
     abilityUnbridledGuardPierce2,
     abilityUnbridledPowerDevelopment,
+    abilityUnbridledPowerAwakening,
     chaosBarrierBoundary,
     chaosBarrierDoubleBoost,
     overflowingAnomalousPowerAnomaly,
+    overflowingAnomalousPowerFearsome,
+    overflowingAnomalousPowerBudding,
   ];
 }
 

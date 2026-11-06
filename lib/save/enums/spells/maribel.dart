@@ -44,6 +44,10 @@ const SpellAugmentSkill disorderlyBarrierExpansion =
 const SpellSkill overflowingAnomalousPower = _OverflowingAnomalousPower();
 const SpellAugmentSkill overflowingAnomalousPowerAnomaly =
     _OverflowingAnomalousPowerAnomaly();
+const SpellAugmentSkill overflowingAnomalousPowerFearsome =
+    _OverflowingAnomalousPowerFearsome();
+const SpellAugmentSkill overflowingAnomalousPowerBudding =
+    _OverflowingAnomalousPowerBudding();
 
 const DamageSpell abilityUnbridled = _AbilityUnbridled();
 const SpellAugmentSkill abilityUnbridledGuardPierce =
@@ -54,6 +58,8 @@ const SpellAugmentSkill abilityUnbridledGuardPierce2 =
     _AbilityUnbridledGuardPierce2();
 const SpellAugmentSkill abilityUnbridledPowerDevelopment =
     _AbilityUnbridledPowerDevelopment();
+const SpellAugmentSkill abilityUnbridledPowerAwakening =
+    _AbilityUnbridledPowerAwakening();
 
 const DamageSpell chaosBarrier = _ChaosBarrier();
 const NaturalAugment chaosBarrierEnemyBuff = _ChaosBarrierEnemyBuff();
@@ -118,14 +124,41 @@ class _HazyBarrierDefense
   int get dmgReceivedBuffDuration => 1;
 }
 
-abstract class _HazyAttackSpell
+abstract class _MaribelSpell
+    with UniqueSkill
+    implements DamageSpell, NaturallyAugmentedSkill {
+  const _MaribelSpell();
+
+  @override
+  List<NaturalAugment> get naturalAugments => <NaturalAugment>[
+    if (this != abilityUnbridled) _AllGuardPierce(this),
+  ];
+}
+
+abstract class _HazyAttackSpell extends _MaribelSpell
     with UniqueSkill
     implements DamageSpell, NaturallyAugmentedSkill {
   const _HazyAttackSpell();
 
   @override
-  List<NaturalAugment> get naturalAugments =>
-      <NaturalAugment>[_HazyBarrierAttackAbsorption(this)];
+  List<NaturalAugment> get naturalAugments => <NaturalAugment>[
+    ...super.naturalAugments,
+    _HazyBarrierAttackAbsorption(this),
+    _HazyBarrierAttackAbsorption.focused(this),
+  ];
+}
+
+abstract class _NonHazyAttackSpell extends _MaribelSpell
+    with UniqueSkill
+    implements DamageSpell, NaturallyAugmentedSkill {
+  const _NonHazyAttackSpell();
+
+  @override
+  List<NaturalAugment> get naturalAugments => <NaturalAugment>[
+    ...super.naturalAugments,
+    _HazyBarrierAttackAbsorption.nonHazy(this),
+    _HazyBarrierAttackAbsorption.focused(this),
+  ];
 }
 
 class _HazyBarrierAttack extends _HazyAttackSpell implements MagicSpell {
@@ -221,16 +254,32 @@ class _HazyBarrierAttackAbsorption
   @override
   final DamageSpell baseSkill;
 
-  const _HazyBarrierAttackAbsorption(this.baseSkill);
+  @override
+  final List<EffectRequirement> effectRequirements;
 
   @override
-  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
-    LearnedSkillRequirement(PassiveSkill.hazyBuffAbsorption),
-    RandomNumberRequirement(66),
-  ];
+  final String description;
 
-  @override
-  String get description => PassiveSkill.hazyBuffAbsorption.prettyName;
+  const _HazyBarrierAttackAbsorption(this.baseSkill) :
+    description = 'Hazy Buff Absorption',
+    effectRequirements = const <EffectRequirement>[
+      LearnedSkillRequirement(PassiveSkill.hazyBuffAbsorption),
+      RandomNumberRequirement(66),
+    ];
+
+  const _HazyBarrierAttackAbsorption.nonHazy(this.baseSkill) :
+    description = 'Hazy Buff Absorption (Non-Hazy Spell)',
+    effectRequirements = const <EffectRequirement>[
+      LearnedSkillRequirement(PassiveSkill.maryMagician),
+      RandomNumberRequirement(33),
+    ];
+
+  const _HazyBarrierAttackAbsorption.focused(this.baseSkill) :
+    description = 'Hazy Buff Absorption (Focused)',
+    effectRequirements = const <EffectRequirement>[
+      LearnedSkillRequirement(PassiveSkill.maryMagician),
+      SelfFocusedRequirement(),
+    ];
 
   @override
   BuffAmplificationRange get amplificationRange =>
@@ -256,6 +305,27 @@ class _HazyBarrierAttackAbsorption
 
   @override
   double get evaBuffMultiplier => -0.2;
+}
+
+class _AllGuardPierce implements NaturalAugment, GuardAugment {
+  @override
+  final DamageSpell baseSkill;
+
+  const _AllGuardPierce(this.baseSkill);
+
+  @override
+  String get description => PassiveSkill.allEncompassingGuardPierce.prettyName;
+
+  @override
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    LearnedSkillRequirement(PassiveSkill.allEncompassingGuardPierce),
+  ];
+
+  @override
+  double get defGuard => 0;
+
+  @override
+  double get mndGuard => -10;
 }
 
 class _NoviceHandmadeBarrier
@@ -461,8 +531,7 @@ class _NoviceBarrierKnowledge
   AugmentRange get augmentRange => AugmentRange.frontlineMinusSelf;
 }
 
-class _DisorderlyDuplexBarrier
-    with UniqueSkill
+class _DisorderlyDuplexBarrier extends _NonHazyAttackSpell
     implements
         MagicSpell,
         CooldownSpell,
@@ -513,7 +582,8 @@ class _DisorderlyDuplexBarrier
   double get shkChance => 66;
 
   @override
-  List<NaturalAugment> get naturalAugments => const <NaturalAugment>[
+  List<NaturalAugment> get naturalAugments => <NaturalAugment>[
+    ...super.naturalAugments,
     disorderlyBarrierThirdLayerCooldown,
     disorderlyBarrierFourthLayerCooldown,
   ];
@@ -737,8 +807,79 @@ class _OverflowingAnomalousPowerAnomaly
   int get spdBuff => 12;
 }
 
-class _AbilityUnbridled
-    with UniqueSkill
+class _OverflowingAnomalousPowerFearsome
+    with UniqueSkill, SkillAugmentSkill
+    implements
+        SpellAugmentSkill,
+        CooldownAugment,
+        HpPercentDamageAugment,
+        AttackBuffAugment,
+        DefenseBuffAugment,
+        MagicBuffAugment,
+        MindBuffAugment,
+        SpeedBuffAugment {
+  const _OverflowingAnomalousPowerFearsome();
+
+  @override
+  String get prettyName =>
+      'Overflowing Anomalous Power: Fearsome Anomalous Avatar';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[overflowingAnomalousPowerAnomaly];
+
+  @override
+  SpellSkill get baseSkill => overflowingAnomalousPower;
+
+  @override
+  int get cooldown => 1;
+
+  @override
+  double get hpPercentDamage => 6;
+
+  @override
+  int get atkBuff => 12;
+
+  @override
+  int get defBuff => 12;
+
+  @override
+  int get magBuff => 12;
+
+  @override
+  int get mndBuff => 12;
+
+  @override
+  int get spdBuff => 12;
+}
+
+class _OverflowingAnomalousPowerBudding
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, TurnCountIncreaseAugment {
+  const _OverflowingAnomalousPowerBudding();
+
+  @override
+  String get prettyName =>
+      'Overflowing Anomalous Power: Budding of Latent Power';
+
+  @override
+  int get cost => 4;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[overflowingAnomalousPowerAnomaly];
+
+  @override
+  SpellSkill get baseSkill => overflowingAnomalousPower;
+
+  @override
+  int get turnCountIncrease => 1;
+}
+
+class _AbilityUnbridled extends _NonHazyAttackSpell
     implements MagicSpell, TurnCountResetSkill {
   const _AbilityUnbridled();
 
@@ -871,8 +1012,44 @@ class _AbilityUnbridledPowerDevelopment
   double get multiplier => 80;
 }
 
-class _ChaosBarrier
-    with UniqueSkill
+class _AbilityUnbridledPowerAwakening
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        StackBasedAugment,
+        PowIncreasePerStackAugment
+    implements SpellAugmentSkill {
+  static const double maxIncrease = 50;
+
+  const _AbilityUnbridledPowerAwakening();
+
+  @override
+  String get prettyName => 'Ability Unbridled: Power Awakening';
+
+  @override
+  int get cost => 4;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[abilityUnbridledPowerDevelopment];
+
+  @override
+  DamageSpell get baseSkill => abilityUnbridled;
+
+  @override
+  StackType get stackType => StackType.missingHp;
+
+  @override
+  int get stackCountRequirement => 0;
+
+  @override
+  int? get stackCountCap => 99;
+
+  @override
+  double get pow => maxIncrease / stackCountCap!;
+}
+
+class _ChaosBarrier extends _NonHazyAttackSpell
     implements MagicSpell, NaturallyAugmentedSkill {
   const _ChaosBarrier();
 
@@ -887,8 +1064,10 @@ class _ChaosBarrier
       const <UniqueSkill>[noviceBarrier3, disorderlyBarrierThirdLayer];
 
   @override
-  List<NaturalAugment> get naturalAugments =>
-      const <NaturalAugment>[chaosBarrierEnemyBuff];
+  List<NaturalAugment> get naturalAugments => <NaturalAugment>[
+    ...super.naturalAugments,
+    chaosBarrierEnemyBuff,
+  ];
 
   @override
   int get mpCost => 12;
