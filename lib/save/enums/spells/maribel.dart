@@ -1017,9 +1017,9 @@ class _AbilityUnbridledPowerAwakening
         UniqueSkill,
         SkillAugmentSkill,
         StackBasedAugment,
-        PowIncreasePerStackAugment
+        PowMultiplyPerStackAugment
     implements SpellAugmentSkill {
-  static const double maxIncrease = 50;
+  static const double maxIncrease = 0.5; // 50% multiplier
 
   const _AbilityUnbridledPowerAwakening();
 
