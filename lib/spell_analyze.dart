@@ -702,6 +702,7 @@ class SkillReport {
     if (
       augment is DelayAugment ||
       augment is CooldownAugment ||
+      augment is MPCostAugment ||
       augment is ElementAugment
     ) {
       didAugment = true;
@@ -712,6 +713,9 @@ class SkillReport {
     }
     if (augment is CooldownAugment) {
       cooldown += augment.cooldown;
+    }
+    if (augment is MPCostAugment) {
+      mpCost += augment.mpCost;
     }
     if (augment is ElementAugment) {
       elements.addAll(augment.elements);

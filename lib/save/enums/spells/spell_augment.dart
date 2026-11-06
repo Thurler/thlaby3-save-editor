@@ -90,6 +90,12 @@ mixin DelayAugment on SpellAugment {
   int get delay;
 }
 
+/// A mixin for augments that change a spell's mp cost
+mixin MPCostAugment on SpellAugment {
+  /// How much the mp cost increases by
+  int get mpCost;
+}
+
 /// A mixin for augments that change a spell's cooldown
 mixin CooldownAugment on SpellAugment {
   /// How much post-use cooldown increases by
