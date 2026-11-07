@@ -7,7 +7,8 @@ import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 enum StackType {
   turns('T', subtractsRequirementOnEffect: true),
   missingHp('H'),
-  targetBuffs('B');
+  targetBuffs('B'),
+  targetDebuffs('D');
 
   final String reportChar;
 
@@ -19,17 +20,21 @@ enum StackType {
     StackType.turns => <int>[1],
     StackType.missingHp => <int>[],
     StackType.targetBuffs => <int>[],
+    StackType.targetDebuffs => <int>[],
   };
 
   Iterable<int> get samplesForNoCap => switch (this) {
     StackType.turns => <int>[5, 10, 15, 20],
     StackType.missingHp => <int>[25, 50, 75, 99],
     StackType.targetBuffs => <int>[100, 200, 300, 400, 500],
+    StackType.targetDebuffs => <int>[100, 200, 300, 400, 500],
   };
 
   Iterable<int> samplesForGap(int gap) => switch (this) {
     StackType.turns => <int>[gap ~/ 4, gap ~/ 2, 3 * gap ~/ 4, gap],
     StackType.missingHp => <int>[gap ~/ 4, gap ~/ 2, 3 * gap ~/ 4, gap],
+    StackType.targetDebuffs =>
+      List<int>.generate(gap ~/ 100, (int i) => (i + 1) * 100),
     StackType.targetBuffs =>
       List<int>.generate(gap ~/ 100, (int i) => (i + 1) * 100),
   };

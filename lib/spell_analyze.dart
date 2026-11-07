@@ -854,6 +854,19 @@ class SkillReport {
     if (newReport == null) {
       return null;
     }
+    if (
+      augment.stackType == StackType.targetBuffs ||
+      augment.stackType == StackType.targetDebuffs
+    ) {
+      int? otherCount = switch (augment.stackType) {
+        StackType.targetBuffs => newReport.stackCounts[StackType.targetDebuffs],
+        StackType.targetDebuffs => newReport.stackCounts[StackType.targetBuffs],
+        _ => null,
+      };
+      if (otherCount != null && stackCount + otherCount > 700) {
+        return null;
+      }
+    }
     newReport.stackCounts[augment.stackType] = stackCount;
     bool didAugment = newReport.applyAugmentForStacks(augment, stackCount);
     if (didAugment) {
@@ -988,9 +1001,11 @@ class SkillReport {
 
   bool get increasesTurnCount => turnCountIncrease.increasesTurnCount;
 
+  String _stackString(MapEntry<StackType, int> entry) =>
+      '${entry.key.reportChar}: ${entry.value.toString().padLeft(2, '0')}';
+
   String get _stackCount => nonZeroStackCounts.isNotEmpty
-    ? '${nonZeroStackCounts.first.key.reportChar}: '
-        '${nonZeroStackCounts.first.value.toString().padLeft(2, '0')}'
+    ? nonZeroStackCounts.map(_stackString).join(' ')
     : '----';
 
   String _augmentsToString() => augments.isEmpty

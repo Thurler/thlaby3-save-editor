@@ -1133,8 +1133,8 @@ class _ChaosBarrierBoundary
         SkillAugmentSkill,
         StackBasedAugment,
         PowMultiplyPerStackAugment
-    implements SpellNaturalAugmentChainSkill {
-  static const int fraction = 4; // 1/4 of buff potency
+    implements SpellAugmentSkill {
+  static const int fraction = 4; // 1/4 of debuff potency
 
   const _ChaosBarrierBoundary();
 
@@ -1151,16 +1151,13 @@ class _ChaosBarrierBoundary
   DamageSpell get baseSkill => chaosBarrier;
 
   @override
-  NaturalAugment get baseAugment => chaosBarrierEnemyBuff;
-
-  @override
   int get stackCountRequirement => 0;
 
   @override
   int? get stackCountCap => 700; // 100 for each stat
 
   @override
-  StackType get stackType => StackType.targetBuffs;
+  StackType get stackType => StackType.targetDebuffs;
 
   @override
   double get pow => 0.01 / fraction; // 0.01 normalizes 1% per buff count
