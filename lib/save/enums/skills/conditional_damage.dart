@@ -9,6 +9,13 @@ mixin ConditionalDamageEnhancer on UniqueSkill {
   bool checkValidReport(SkillReport report);
 }
 
+/// A specialization of [ConditionalDamageEnhancer] that usea a basic attack
+/// check
+mixin BasicAtackConditionalDamageEnhancer on ConditionalDamageEnhancer {
+  @override
+  bool checkValidReport(SkillReport report) => report.baseSkill is BasicAttack;
+}
+
 /// A mixin that adds [ConditionalDamageEnhancer] functionality to a
 /// [UniqueSkill], by enhancing the damage POW
 mixin ConditionalPowEnhancer on UniqueSkill

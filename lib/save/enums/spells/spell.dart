@@ -16,6 +16,9 @@ enum SpellTargetMode {
   allAllies;
 }
 
+const DirectSpell basicDirectAttack = _BasicDirectAttack();
+const MagicSpell basicMagicAttack = _BasicMagicAttack();
+
 /// A mixin to unify spell behavior and properties
 mixin SpellSkill on UniqueSkill {
   /// How much MP it costs to cast the spell
@@ -31,6 +34,9 @@ mixin SpellSkill on UniqueSkill {
   SpellTargetMode get targetMode;
 
   static const List<SpellSkill> values = <SpellSkill>[
+    // Generic spells
+    basicDirectAttack,
+    basicMagicAttack,
     // Reimu spells
     yinYangOrb,
     barrierTalisman,
@@ -59,7 +65,72 @@ mixin SpellSkill on UniqueSkill {
     overflowingAnomalousPower,
     chaosBarrier,
     hazyMoonBarrier,
+    // Meiling spells
+    blossomingLightOrb,
   ];
+}
+
+sealed class BasicAttack with UniqueSkill implements DamageSpell {
+  const BasicAttack();
+
+  @override
+  int get cost => 0;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+
+  @override
+  int get mpCost => 0;
+
+  @override
+  int get delay => 7000;
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.singleEnemy;
+
+  @override
+  int get accModifier => 0;
+
+  @override
+  double get multiplier => 100;
+}
+
+class _BasicDirectAttack extends BasicAttack implements DirectSpell {
+  const _BasicDirectAttack();
+
+  @override
+  String get prettyName => 'Basic Direct Attack';
+
+  @override
+  List<Element> get elements => const <Element>[Element.phy];
+
+  @override
+  double get defGuard => 50;
+
+  @override
+  double get mndGuard => 0;
+
+  @override
+  double get atkFactor => 100;
+}
+
+class _BasicMagicAttack extends BasicAttack implements MagicSpell {
+  const _BasicMagicAttack();
+
+  @override
+  String get prettyName => 'Basic Magic Attack';
+
+  @override
+  List<Element> get elements => const <Element>[Element.mys];
+
+  @override
+  double get defGuard => 0;
+
+  @override
+  double get mndGuard => 50;
+
+  @override
+  double get magFactor => 100;
 }
 
 /// A mixin for spells that have a cooldown associated with it

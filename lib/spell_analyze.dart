@@ -27,6 +27,7 @@ typedef ConditionalDamageIncrease = ({
   double powMultiply,
   double multiplierMultiply,
   bool Function(SkillReport) conditionCheck,
+  List<EffectRequirement> additionalRequirements,
 });
 
 void main() {
@@ -222,7 +223,10 @@ void main() {
 }
 
 Iterable<SkillReport> makeReports(Character character) {
-  List<UniqueSkill> baseSkills = <UniqueSkill>[];
+  List<UniqueSkill> baseSkills = <UniqueSkill>[
+    basicDirectAttack,
+    basicMagicAttack,
+  ];
   List<SkillAugment> augments = <SkillAugment>[];
   List<NaturalAugment> naturalAugments = <NaturalAugment>[];
   List<SkillAugmentSkill> naturalAugmentChains = <SkillAugmentSkill>[];
@@ -283,6 +287,9 @@ Iterable<SkillReport> makeReports(Character character) {
           ? skill.multiplierMultiply
           : 1,
         conditionCheck: skill.checkValidReport,
+        additionalRequirements: skill is ConditionedEffect
+          ? (skill as ConditionedEffect).effectRequirements
+          : const <EffectRequirement>[],
       );
     }
   }
@@ -305,6 +312,9 @@ Iterable<SkillReport> makeReports(Character character) {
         powMultiply: pow,
         multiplierMultiply: multiplier,
         conditionCheck: skill.checkValidReport,
+        additionalRequirements: skill is ConditionedEffect
+          ? (skill as ConditionedEffect).effectRequirements
+          : const <EffectRequirement>[],
       );
     }
   }
@@ -904,6 +914,11 @@ class SkillReport {
     newReport.damage.spdFactor *= increase.powMultiply;
     newReport.damage.multiplier *= increase.multiplierMultiply;
     newReport.requirements.add(requirement);
+    newReport.requirements.addAll(
+      increase.additionalRequirements.map(
+        (EffectRequirement effectRequirement) => effectRequirement.toString(),
+      ),
+    );
     return newReport;
   }
 
