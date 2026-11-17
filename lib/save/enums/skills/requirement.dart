@@ -1,5 +1,6 @@
 import 'package:tfields/extensions.dart';
 import 'package:thlaby3_save_editor/save/enums/character.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/stack_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 
 /// An interface to unify behavior and attributes of a skill's activation
@@ -152,4 +153,18 @@ class SelfFocusedRequirement implements EffectRequirement {
 
   @override
   String toString() => 'Self with Focused effect';
+}
+
+class StackCountRequirement implements EffectRequirement {
+  /// The number the stack counter must be at or above
+  final int stackCount;
+
+  /// The stack resource that is checked
+  final StackType stackType;
+
+  const StackCountRequirement(this.stackType, this.stackCount);
+
+  @override
+  String toString() =>
+      '${stackType.name.upperCaseFirstChar()} stacks at $stackCount or above';
 }
