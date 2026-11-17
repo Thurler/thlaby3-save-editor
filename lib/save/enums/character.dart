@@ -1,8 +1,10 @@
 import 'package:thlaby3_save_editor/save/enums/skills/focus_reaction.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/synergy.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/training.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/meiling.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 import 'package:thlaby3_save_editor/save/skill_tree.dart';
@@ -248,11 +250,11 @@ enum Character {
     ],
     <LevelGate, Map<int, UniqueSkill>>{
       LevelGate.first: <int, UniqueSkill>{
-        0: UncategorizedUniqueSkill.blossomingLightOrb,
-        2: UncategorizedUniqueSkill.combo,
-        6: UncategorizedUniqueSkill.restorativeQigong,
-        8: UncategorizedUniqueSkill.focusedGuard,
-        9: UncategorizedUniqueSkill.bondsScarletDevilMansion,
+        0: blossomingLightOrb,
+        2: combo,
+        6: restorativeQigong,
+        8: focusedGuard,
+        9: bondsScarletDevilMansion,
       },
       LevelGate.second: <int, UniqueSkill>{
         1: UncategorizedUniqueSkill.qiCrestBlossomingLightOrb,
@@ -291,7 +293,7 @@ enum Character {
         6: UncategorizedUniqueSkill.parSlay2,
         7: UncategorizedUniqueSkill.colorfulRainQigongRecoveryUp,
         8: UncategorizedUniqueSkill.focusedGuard2,
-        9: UncategorizedUniqueSkill.bondsScarletDevilMansion2,
+        9: bondsScarletDevilMansion2,
       },
       LevelGate.sixth: <int, UniqueSkill>{
         1: UncategorizedUniqueSkill.qiCrestBlossomingLightOrbParBoost,
@@ -310,7 +312,7 @@ enum Character {
         4: UncategorizedUniqueSkill.painToQigong3,
         5: UncategorizedUniqueSkill.jiQigongResultsTraining,
         6: UncategorizedUniqueSkill.jiQigongMuscleSolstice,
-        9: UncategorizedUniqueSkill.bondsScarletDevilMansion3,
+        9: bondsScarletDevilMansion3,
       },
       LevelGate.eighth: <int, UniqueSkill>{
         2: UncategorizedUniqueSkill.masterfulEarthMovingStarPulseShot,

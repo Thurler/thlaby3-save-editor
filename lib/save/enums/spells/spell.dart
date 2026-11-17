@@ -2,6 +2,7 @@ import 'package:thlaby3_save_editor/save/enums/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/meiling.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 
@@ -67,6 +68,7 @@ mixin SpellSkill on UniqueSkill {
     hazyMoonBarrier,
     // Meiling spells
     blossomingLightOrb,
+    restorativeQigong,
   ];
 }
 

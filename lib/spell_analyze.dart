@@ -31,7 +31,7 @@ typedef ConditionalDamageIncrease = ({
 });
 
 void main() {
-  Iterable<SkillReport> char = makeReports(Character.maribel);
+  Iterable<SkillReport> char = makeReports(Character.meiling);
   printReports(
     'Damage Report',
     char.where(
@@ -39,7 +39,8 @@ void main() {
           report.dealsDamage && report.hasValidStackAssociation(report.damage),
     ).toList(),
     SkillReport.damageCompareTo,
-    (SkillReport report) => report.printReport(report.damage),
+    (SkillReport report) =>
+        report.printReport(report.damage, includeAugmentsAndRequirements: true),
   );
   printReports(
     'Healing Report',

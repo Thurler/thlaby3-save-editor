@@ -1,7 +1,9 @@
 import 'package:thlaby3_save_editor/save/enums/skills/focus_reaction.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/synergy.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/meiling.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
@@ -35,6 +37,9 @@ mixin UniqueSkill implements Skill {
     ...SkillAugmentSkill.values,
     ...SpellSkill.values,
     ...SpellAugmentSkill.values,
+    ...BaseSynergySkill.values,
+    ...SyngerySkillAugment.values,
+    ...SyngerySkillAugmentChain.values,
     // Generic unique skills
     focusedRecitation,
     quickCharge,
@@ -70,6 +75,9 @@ mixin UniqueSkill implements Skill {
     abilitySeeBarriers,
     relativePsychologySecrets,
     renkosEyes,
+    // Meiling unique skills
+    combo,
+    focusedGuard,
   ];
 
   static const UniqueSkill dummy = _DummySkill();
@@ -224,13 +232,7 @@ enum PassiveSkill with UniqueSkill {
 }
 
 enum UncategorizedUniqueSkill with UniqueSkill {
-  // Maribel skills
   // Meiling skills
-  blossomingLightOrb('Light Sign "Blossoming Light Orb"', 3),
-  combo('Combo', 2),
-  restorativeQigong('Restorative Qigong', 3),
-  focusedGuard('Focused Guard', 3),
-  bondsScarletDevilMansion('Bonds of the Scarlet Devil Mansion', 3),
   qiCrestBlossomingLightOrb(
     'Light Qi "Qi Crest Blossoming Light Orb"',
     3,
@@ -348,11 +350,6 @@ enum UncategorizedUniqueSkill with UniqueSkill {
     requirements: <UniqueSkill>[colorfulRainQigongGain],
   ),
   focusedGuard2('Focused Guard+', 2, requirements: <UniqueSkill>[focusedGuard]),
-  bondsScarletDevilMansion2(
-    'Bonds of the Scarlet Devil Mansion+',
-    2,
-    requirements: <UniqueSkill>[bondsScarletDevilMansion],
-  ),
   qiCrestBlossomingLightOrbParBoost(
     'Qi Crest Blossoming Light Orb: PAR Boost',
     3,
@@ -428,11 +425,6 @@ enum UncategorizedUniqueSkill with UniqueSkill {
     'Ji Qigong: Muscle Solstice',
     3,
     requirements: <UniqueSkill>[masterfulQigongEnvelopment, parRemovalDown2],
-  ),
-  bondsScarletDevilMansion3(
-    'Bonds of the Scarlet Devil Mansion++',
-    2,
-    requirements: <UniqueSkill>[bondsScarletDevilMansion2],
   ),
   masterfulEarthMovingStarPulseShot(
     'Ultimate Star "Masterful Earth-Moving Star Pulse Shot"',
