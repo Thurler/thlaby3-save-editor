@@ -877,6 +877,10 @@ class SkillReport {
     if (newReport == null) {
       return null;
     }
+    int? current = stackCounts[effect.stackType];
+    if (current != null && current != stackCount) {
+      return null;
+    }
     if (
       effect.stackType == StackType.targetBuffs ||
       effect.stackType == StackType.targetDebuffs
