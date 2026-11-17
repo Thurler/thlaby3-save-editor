@@ -417,9 +417,10 @@ class _NoviceBarrierRecovery2
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedEffect,
         StackBasedAugment,
         TurnCountBasedAugment,
-        PercentHealPerStackAugment
+        PercentHealPerStackEffect
     implements SpellAugmentChainSkill {
   static const int recoveryCap = 30;
 
@@ -459,9 +460,10 @@ class _NoviceHandmadeBarrier3
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedEffect,
         StackBasedAugment,
         TurnCountBasedAugment,
-        DamageDealtBuffPerStackAugment
+        DamageDealtBuffPerStackEffect
     implements SpellAugmentSkill {
   static const int buffCap = 40;
 
@@ -496,9 +498,10 @@ class _NoviceBarrierKnowledge
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedEffect,
         StackBasedAugment,
         TurnCountBasedAugment,
-        AtbIncreasePerStackAugment
+        AtbIncreasePerStackEffect
     implements SpellAugmentSkill, CustomAugmentRange {
   static const int increaseCap = 4000;
 
@@ -1016,6 +1019,7 @@ class _AbilityUnbridledPowerAwakening
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedEffect,
         StackBasedAugment,
         PowMultiplyPerStackAugment
     implements SpellAugmentSkill {
@@ -1098,7 +1102,7 @@ class _ChaosBarrier extends _NonHazyAttackSpell
 }
 
 class _ChaosBarrierEnemyBuff
-    with StackBasedAugment, PowMultiplyPerStackAugment
+    with StackBasedEffect, StackBasedAugment, PowMultiplyPerStackAugment
     implements NaturalAugment {
   static const int fraction = 5; // 1/5 of buff potency
 
@@ -1131,6 +1135,7 @@ class _ChaosBarrierBoundary
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedEffect,
         StackBasedAugment,
         PowMultiplyPerStackAugment
     implements SpellAugmentSkill {

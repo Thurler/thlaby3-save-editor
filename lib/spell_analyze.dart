@@ -256,7 +256,9 @@ Iterable<SkillReport> makeReports(Character character) {
   Map<String, ConditionalDamageIncrease> conditionalDamageIncreases =
       <String, ConditionalDamageIncrease>{};
   for (UniqueSkill skill in baseSkills) {
-    reportsBySkill[skill] = <SkillReport>[SkillReport.fromSkill(skill)];
+    reportsBySkill[skill] = skill is StackBasedSkill
+      ? SkillReport.fromStackBasedSkill(skill)
+      : <SkillReport>[SkillReport.fromSkill(skill)];
     if (skill is DamageDealtBuffer) {
       damageBuffIncreases[skill.prettyName] =
           (skill as DamageDealtBuffer).dmgDealtBuff;
@@ -383,7 +385,7 @@ void augmentReports(
 ) {
   List<SkillReport> augmentedReports;
   if (skill is StackBasedAugment) {
-    Set<int> stacks = makeStacksForStackBasedAugment(skill);
+    Set<int> stacks = makeStacksForStackBasedEffect(skill);
     augmentedReports = <SkillReport>[];
     for (int stackCount in stacks) {
       augmentedReports.addAll(
@@ -408,7 +410,7 @@ void augmentReports(
   }
 }
 
-Set<int> makeStacksForStackBasedAugment(StackBasedAugment skill) {
+Set<int> makeStacksForStackBasedEffect(StackBasedEffect skill) {
   int? cap = skill.stackCountCap;
   int requirement = skill.stackCountRequirement;
   Set<int> stacks = <int>{
@@ -437,11 +439,13 @@ void augmentDamageBuffIncreases(
   Map<String, double> damageBuffIncreases,
 ) {
   List<(String, double)> increases;
-  if (skill is DamageDealtBuffPerStackAugment) {
-    increases = makeStacksForStackBasedAugment(skill).map(
+  if (skill is DamageDealtBuffPerStackEffect) {
+    DamageDealtBuffPerStackEffect effectSkill =
+        skill as DamageDealtBuffPerStackEffect;
+    increases = makeStacksForStackBasedEffect(effectSkill).map(
       (int stacks) => (
-        '${skill.description} (${skill.stackType.reportChar}: $stacks)',
-        skill.dmgDealtBuffForStacks(stacks),
+        '${skill.description} (${effectSkill.stackType.reportChar}: $stacks)',
+        effectSkill.dmgDealtBuffForStacks(stacks),
       ),
     ).where(
       ((String, double) increase) => increase.$2 > 0,
@@ -634,10 +638,20 @@ class SkillReport {
     heal.associatedDamageReport = damage;
   }
 
-  SkillReport clone() {
+  static List<SkillReport> fromStackBasedSkill(StackBasedSkill skill) {
+    SkillReport baseReport = SkillReport.fromSkill(UniqueSkill.dummy).clone(
+      baseSkillOverride: skill,
+    );
+    Set<int> stacks = makeStacksForStackBasedEffect(skill);
+    return stacks.map(
+      (int stackCount) => baseReport.augmentForStacks(skill, stackCount),
+    ).nonNulls.toList();
+  }
+
+  SkillReport clone({UniqueSkill? baseSkillOverride}) {
     SkillReport newReport = SkillReport(
       probability: probability,
-      baseSkill: baseSkill,
+      baseSkill: baseSkillOverride ?? baseSkill,
       mpCost: mpCost,
       delay: delay,
       elements: elements.toList(),
@@ -786,45 +800,42 @@ class SkillReport {
     return didAugment;
   }
 
-  bool applyAugmentForStacks(SkillAugment augment, int stackCount) {
+  bool applyAugmentForStacks(StackBasedEffect effect, int stackCount) {
     bool didAugment = false;
     // Subreport stack augments
+    didAugment = damage.applyAugmentForStacks(effect, stackCount) || didAugment;
+    didAugment = heal.applyAugmentForStacks(effect, stackCount) || didAugment;
+    didAugment = mpHeal.applyAugmentForStacks(effect, stackCount) || didAugment;
+    didAugment = buff.applyAugmentForStacks(effect, stackCount) || didAugment;
     didAugment =
-        damage.applyAugmentForStacks(augment, stackCount) || didAugment;
-    didAugment = heal.applyAugmentForStacks(augment, stackCount) || didAugment;
+        permBuff.applyAugmentForStacks(effect, stackCount) || didAugment;
+    didAugment = debuff.applyAugmentForStacks(effect, stackCount) || didAugment;
     didAugment =
-        mpHeal.applyAugmentForStacks(augment, stackCount) || didAugment;
-    didAugment = buff.applyAugmentForStacks(augment, stackCount) || didAugment;
-    didAugment =
-        permBuff.applyAugmentForStacks(augment, stackCount) || didAugment;
-    didAugment =
-        debuff.applyAugmentForStacks(augment, stackCount) || didAugment;
-    didAugment =
-        permDebuff.applyAugmentForStacks(augment, stackCount) || didAugment;
-    didAugment = buffAmplification.applyAugmentForStacks(augment, stackCount) ||
+        permDebuff.applyAugmentForStacks(effect, stackCount) || didAugment;
+    didAugment = buffAmplification.applyAugmentForStacks(effect, stackCount) ||
         didAugment;
     didAugment =
-        debuffAmplification.applyAugmentForStacks(augment, stackCount) ||
+        debuffAmplification.applyAugmentForStacks(effect, stackCount) ||
             didAugment;
     didAugment =
-        atbIncrease.applyAugmentForStacks(augment, stackCount) || didAugment;
+        atbIncrease.applyAugmentForStacks(effect, stackCount) || didAugment;
     didAugment =
-        atbDecrease.applyAugmentForStacks(augment, stackCount) || didAugment;
+        atbDecrease.applyAugmentForStacks(effect, stackCount) || didAugment;
     didAugment =
-        ailment.applyAugmentForStacks(augment, stackCount) || didAugment;
+        ailment.applyAugmentForStacks(effect, stackCount) || didAugment;
     didAugment =
-        ailmentCleanse.applyAugmentForStacks(augment, stackCount) || didAugment;
+        ailmentCleanse.applyAugmentForStacks(effect, stackCount) || didAugment;
     didAugment =
-        debuffCleanse.applyAugmentForStacks(augment, stackCount) || didAugment;
+        debuffCleanse.applyAugmentForStacks(effect, stackCount) || didAugment;
     didAugment =
-        damageIncrease.applyAugmentForStacks(augment, stackCount) || didAugment;
-    didAugment = damageReduction.applyAugmentForStacks(augment, stackCount) ||
-        didAugment;
+        damageIncrease.applyAugmentForStacks(effect, stackCount) || didAugment;
     didAugment =
-        statIncrease.applyAugmentForStacks(augment, stackCount) || didAugment;
+        damageReduction.applyAugmentForStacks(effect, stackCount) || didAugment;
     didAugment =
-        resIncrease.applyAugmentForStacks(augment, stackCount) || didAugment;
-    didAugment = turnCountIncrease.applyAugmentForStacks(augment, stackCount) ||
+        statIncrease.applyAugmentForStacks(effect, stackCount) || didAugment;
+    didAugment =
+        resIncrease.applyAugmentForStacks(effect, stackCount) || didAugment;
+    didAugment = turnCountIncrease.applyAugmentForStacks(effect, stackCount) ||
         didAugment;
     return didAugment;
   }
@@ -859,16 +870,17 @@ class SkillReport {
     return didAugment ? newReport : null;
   }
 
-  SkillReport? augmentForStacks(StackBasedAugment augment, int stackCount) {
-    SkillReport? newReport = _validateAugment(augment);
+  SkillReport? augmentForStacks(StackBasedEffect effect, int stackCount) {
+    SkillReport? newReport =
+        effect is StackBasedAugment ? _validateAugment(effect) : clone();
     if (newReport == null) {
       return null;
     }
     if (
-      augment.stackType == StackType.targetBuffs ||
-      augment.stackType == StackType.targetDebuffs
+      effect.stackType == StackType.targetBuffs ||
+      effect.stackType == StackType.targetDebuffs
     ) {
-      int? otherCount = switch (augment.stackType) {
+      int? otherCount = switch (effect.stackType) {
         StackType.targetBuffs => newReport.stackCounts[StackType.targetDebuffs],
         StackType.targetDebuffs => newReport.stackCounts[StackType.targetBuffs],
         _ => null,
@@ -877,11 +889,11 @@ class SkillReport {
         return null;
       }
     }
-    newReport.stackCounts[augment.stackType] = stackCount;
-    bool didAugment = newReport.applyAugmentForStacks(augment, stackCount);
-    if (didAugment) {
-      newReport.augments.add(augment);
-      if (augment is TurnCountResetAugment) {
+    newReport.stackCounts[effect.stackType] = stackCount;
+    bool didAugment = newReport.applyAugmentForStacks(effect, stackCount);
+    if (didAugment && effect is StackBasedAugment) {
+      newReport.augments.add(effect);
+      if (effect is TurnCountResetAugment) {
         newReport.requirements.add('Resets turn counter');
       }
     }
@@ -1478,16 +1490,18 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
   bool applyAugmentEffects(SkillAugment augment);
 
   @nonVirtual
-  bool applyAugmentForStacks(SkillAugment augment, int stackCount) {
-    bool didAugment = applyAugmentEffectsForStacks(augment, stackCount);
+  bool applyAugmentForStacks(StackBasedEffect effect, int stackCount) {
+    bool didAugment = applyAugmentEffectsForStacks(effect, stackCount);
     if (didAugment) {
       affectedByStacks = true;
-      _applyCustomRange(augment);
+      if (effect is StackBasedAugment) {
+        _applyCustomRange(effect);
+      }
     }
     return didAugment;
   }
 
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount);
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount);
 
   String toReport();
 
@@ -1623,15 +1637,15 @@ class DamageReport extends SkillSubReport<DamageReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) {
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) {
     bool didAugment = false;
-    if (augment is MultiplierMultiplyPerStackAugment) {
+    if (effect is MultiplierMultiplyPerStackAugment) {
       didAugment = true;
-      multiplier *= augment.multiplierForStacks(stackCount);
+      multiplier *= effect.multiplierForStacks(stackCount);
     }
-    if (augment is PowIncreasePerStackAugment) {
+    if (effect is PowIncreasePerStackAugment) {
       didAugment = true;
-      double increaseFactor = augment.powForStacks(stackCount);
+      double increaseFactor = effect.powForStacks(stackCount);
       if (atkFactor > 0) {
         atkFactor += increaseFactor;
       }
@@ -1648,9 +1662,9 @@ class DamageReport extends SkillSubReport<DamageReport> {
         spdFactor += increaseFactor;
       }
     }
-    if (augment is PowMultiplyPerStackAugment) {
+    if (effect is PowMultiplyPerStackAugment) {
       didAugment = true;
-      double increaseFactor = augment.powForStacks(stackCount);
+      double increaseFactor = effect.powForStacks(stackCount);
       atkFactor *= increaseFactor;
       magFactor *= increaseFactor;
       defFactor *= increaseFactor;
@@ -1736,11 +1750,11 @@ class HealReport extends SkillSubReport<HealReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) {
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) {
     bool didAugment = false;
-    if (augment is PercentHealPerStackAugment) {
+    if (effect is PercentHealPerStackEffect) {
       didAugment = true;
-      percentHeal += augment.healPercentForStacks(stackCount);
+      percentHeal += effect.healPercentForStacks(stackCount);
     }
     return didAugment;
   }
@@ -1800,7 +1814,7 @@ class MpHealReport extends SkillSubReport<MpHealReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
       false;
 
   @override
@@ -1902,27 +1916,27 @@ class BuffReport extends SkillSubReport<BuffReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) {
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) {
     bool didAugment = false;
-    if (augment is AttackBuffPerStackAugment) {
+    if (effect is AttackBuffPerStackEffect) {
       didAugment = true;
-      atk += augment.atkBuffForStacks(stackCount);
+      atk += effect.atkBuffForStacks(stackCount);
     }
-    if (augment is DefenseBuffPerStackAugment) {
+    if (effect is DefenseBuffPerStackEffect) {
       didAugment = true;
-      def += augment.defBuffForStacks(stackCount);
+      def += effect.defBuffForStacks(stackCount);
     }
-    if (augment is MagicBuffPerStackAugment) {
+    if (effect is MagicBuffPerStackEffect) {
       didAugment = true;
-      mag += augment.magBuffForStacks(stackCount);
+      mag += effect.magBuffForStacks(stackCount);
     }
-    if (augment is MindBuffPerStackAugment) {
+    if (effect is MindBuffPerStackEffect) {
       didAugment = true;
-      mnd += augment.mndBuffForStacks(stackCount);
+      mnd += effect.mndBuffForStacks(stackCount);
     }
-    if (augment is SpeedBuffPerStackAugment) {
+    if (effect is SpeedBuffPerStackEffect) {
       didAugment = true;
-      spd += augment.spdBuffForStacks(stackCount);
+      spd += effect.spdBuffForStacks(stackCount);
     }
     return didAugment;
   }
@@ -2073,7 +2087,7 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
       false;
 
   @override
@@ -2144,7 +2158,7 @@ class DebuffReport extends SkillSubReport<DebuffReport> {
   bool applyAugmentEffects(SkillAugment augment) => false;
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
       false;
 
   @override
@@ -2251,7 +2265,7 @@ class PermDebuffReport extends SkillSubReport<PermDebuffReport> {
   bool applyAugmentEffects(SkillAugment augment) => false;
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
       false;
 
   @override
@@ -2373,7 +2387,7 @@ class BuffAmplificationReport extends SkillSubReport<BuffAmplificationReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
       false;
 
   @override
@@ -2470,7 +2484,7 @@ class DebuffAmplificationReport
   bool applyAugmentEffects(SkillAugment augment) => false;
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
       false;
 
   @override
@@ -2542,11 +2556,11 @@ class AtbIncreaseReport extends SkillSubReport<AtbIncreaseReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) {
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) {
     bool didAugment = false;
-    if (augment is AtbIncreasePerStackAugment) {
+    if (effect is AtbIncreasePerStackEffect) {
       didAugment = true;
-      increase += augment.atbIncreaseForStacks(stackCount);
+      increase += effect.atbIncreaseForStacks(stackCount);
     }
     return didAugment;
   }
@@ -2600,7 +2614,7 @@ class AtbDecreaseReport extends SkillSubReport<AtbDecreaseReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
       false;
 
   @override
@@ -2703,31 +2717,31 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) {
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) {
     bool didAugment = false;
-    if (augment is ParalysisPerStackAugment) {
+    if (effect is ParalysisPerStackEffect) {
       didAugment = true;
-      par.duration += augment.parDurationForStacks(stackCount);
-      par.chance += augment.parChanceForStacks(stackCount);
+      par.duration += effect.parDurationForStacks(stackCount);
+      par.chance += effect.parChanceForStacks(stackCount);
     }
-    if (augment is SilencePerStackAugment) {
+    if (effect is SilencePerStackEffect) {
       didAugment = true;
-      sil.duration += augment.silDurationForStacks(stackCount);
-      sil.chance += augment.silChanceForStacks(stackCount);
+      sil.duration += effect.silDurationForStacks(stackCount);
+      sil.chance += effect.silChanceForStacks(stackCount);
     }
-    if (augment is ShockPerStackAugment) {
+    if (effect is ShockPerStackEffect) {
       didAugment = true;
-      shk += augment.shkChanceForStacks(stackCount);
+      shk += effect.shkChanceForStacks(stackCount);
     }
-    if (augment is ParalysisMultiplierPerStackAugment) {
+    if (effect is ParalysisMultiplierPerStackAugment) {
       didAugment = true;
-      par.duration *= augment.parDurationMultForStacks(stackCount);
-      par.chance *= augment.parChanceMultForStacks(stackCount);
+      par.duration *= effect.parDurationMultForStacks(stackCount);
+      par.chance *= effect.parChanceMultForStacks(stackCount);
     }
-    if (augment is SilenceMultiplierPerStackAugment) {
+    if (effect is SilenceMultiplierPerStackAugment) {
       didAugment = true;
-      sil.duration *= augment.silDurationMultForStacks(stackCount);
-      sil.chance *= augment.silChanceMultForStacks(stackCount);
+      sil.duration *= effect.silDurationMultForStacks(stackCount);
+      sil.chance *= effect.silChanceMultForStacks(stackCount);
     }
     return didAugment;
   }
@@ -2799,7 +2813,7 @@ class AilmentCleanseReport extends SkillSubReport<AilmentCleanseReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
       false;
 
   @override
@@ -2877,7 +2891,7 @@ class DebuffCleanseReport extends SkillSubReport<DebuffCleanseReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
       false;
 
   @override
@@ -2929,13 +2943,13 @@ class DamageIncreaseReport extends SkillSubReport<DamageIncreaseReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) {
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) {
     bool didAugment = false;
-    if (augment is DamageDealtBuffPerStackAugment) {
+    if (effect is DamageDealtBuffPerStackEffect) {
       didAugment = true;
-      damageIncreasedBuff.percent += augment.dmgDealtBuffForStacks(stackCount);
+      damageIncreasedBuff.percent += effect.dmgDealtBuffForStacks(stackCount);
       damageIncreasedBuff.duration +=
-          augment.dmgDealtBuffDurationForStacks(stackCount);
+          effect.dmgDealtBuffDurationForStacks(stackCount);
     }
     return didAugment;
   }
@@ -2997,7 +3011,7 @@ class DamageReductionReport extends SkillSubReport<DamageReductionReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
       false;
 
   @override
@@ -3096,8 +3110,38 @@ class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
-      false;
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) {
+    bool didAugment = false;
+    if (effect is AttackIncreasePerStackEffect) {
+      didAugment = true;
+      atk += effect.atkIncreaseForStacks(stackCount);
+    }
+    if (effect is DefenseIncreasePerStackEffect) {
+      didAugment = true;
+      def += effect.defIncreaseForStacks(stackCount);
+    }
+    if (effect is MagicIncreasePerStackEffect) {
+      didAugment = true;
+      mag += effect.magIncreaseForStacks(stackCount);
+    }
+    if (effect is MindIncreasePerStackEffect) {
+      didAugment = true;
+      mnd += effect.mndIncreaseForStacks(stackCount);
+    }
+    if (effect is SpeedIncreasePerStackEffect) {
+      didAugment = true;
+      spd += effect.spdIncreaseForStacks(stackCount);
+    }
+    if (effect is AccuracyIncreasePerStackEffect) {
+      didAugment = true;
+      acc += effect.accIncreaseForStacks(stackCount);
+    }
+    if (effect is EvasionIncreasePerStackEffect) {
+      didAugment = true;
+      eva += effect.evaIncreaseForStacks(stackCount);
+    }
+    return didAugment;
+  }
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
@@ -3229,7 +3273,7 @@ class ResistanceIncreaseReport
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
       false;
 
   @override
@@ -3284,7 +3328,7 @@ class TurnCountIncreaseReport extends SkillSubReport<TurnCountIncreaseReport> {
   }
 
   @override
-  bool applyAugmentEffectsForStacks(SkillAugment augment, int stackCount) =>
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
       false;
 
   @override

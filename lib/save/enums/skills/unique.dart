@@ -72,6 +72,8 @@ mixin UniqueSkill implements Skill {
     renkosEyes,
   ];
 
+  static const UniqueSkill dummy = _DummySkill();
+
   @override
   List<UniqueSkill> get requirements;
 
@@ -82,6 +84,19 @@ mixin UniqueSkill implements Skill {
     }
     return result;
   }
+}
+
+class _DummySkill with UniqueSkill {
+  const _DummySkill();
+
+  @override
+  String get prettyName => '';
+
+  @override
+  int get cost => 0;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
 }
 
 /// Enumeration of passive skills that don't have effects that are relevant to

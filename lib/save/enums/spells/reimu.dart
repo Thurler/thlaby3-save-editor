@@ -539,10 +539,11 @@ class _GreatHakureiBarrierTurnConversion
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedEffect,
         StackBasedAugment,
         TurnCountBasedAugment,
-        DefenseBuffPerStackAugment,
-        MindBuffPerStackAugment
+        DefenseBuffPerStackEffect,
+        MindBuffPerStackEffect
     implements
         SpellAugmentSkill,
         TurnCountResetAugment,
@@ -793,6 +794,7 @@ class _FlashExorcismBarrierTurnConversion
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedEffect,
         StackBasedAugment,
         TurnCountBasedAugment,
         MultiplierMultiplyPerStackAugment
@@ -959,6 +961,7 @@ class _DreamSealTurnConversion
     with
         UniqueSkill,
         SkillAugmentSkill,
+        StackBasedEffect,
         StackBasedAugment,
         TurnCountBasedAugment,
         MultiplierMultiplyPerStackAugment
