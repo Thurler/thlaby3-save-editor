@@ -129,11 +129,13 @@ class AttackerWithBuffsRequirement implements EffectRequirement {
 }
 
 /// A requirement that checks if the target has buffs tied to them
-class TargetWithBuffsRequirement implements EffectRequirement {
-  const TargetWithBuffsRequirement();
+class TargetWithCondition implements EffectRequirement {
+  final String condition;
+
+  const TargetWithCondition(this.condition);
 
   @override
-  String toString() => 'Target has buffs';
+  String toString() => 'Target with $condition';
 }
 
 /// A requirement that checks if any frontliner is afflicted with the specified

@@ -1113,7 +1113,7 @@ class _ChaosBarrierEnemyBuff
 
   @override
   List<EffectRequirement> get effectRequirements =>
-      const <EffectRequirement>[TargetWithBuffsRequirement()];
+      const <EffectRequirement>[TargetWithCondition('buffs')];
 
   @override
   String get description => 'Extra POW for buffs';
