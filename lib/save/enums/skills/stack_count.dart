@@ -15,13 +15,22 @@ enum StackType implements Comparable<StackType> {
   targetBuffs('B'),
   targetDebuffs('D'),
   synergyCount('C'),
-  qigong('Qi');
+  qigong('Qi', inherentCap: 10);
 
+  /// The string used in reports to indicate the stack's count
   final String reportChar;
 
+  /// Whether the effect subtracts the requirement when computing magnitude
   final bool subtractsRequirementOnEffect;
 
-  const StackType(this.reportChar, {this.subtractsRequirementOnEffect = false});
+  /// An inherent integer cap to the stack stype
+  final int? inherentCap;
+
+  const StackType(
+    this.reportChar, {
+    this.subtractsRequirementOnEffect = false,
+    this.inherentCap,
+  });
 
   Iterable<int> get hardcodedStackSamples => switch (this) {
     StackType.turns => <int>[1],
@@ -29,7 +38,7 @@ enum StackType implements Comparable<StackType> {
     StackType.targetBuffs => <int>[],
     StackType.targetDebuffs => <int>[],
     StackType.synergyCount => <int>[],
-    StackType.qigong => <int>[],
+    StackType.qigong => <int>[1],
   };
 
   Iterable<int> get samplesForNoCap => switch (this) {
@@ -49,7 +58,7 @@ enum StackType implements Comparable<StackType> {
     StackType.targetBuffs =>
       List<int>.generate(gap ~/ 100, (int i) => (i + 1) * 100),
     StackType.synergyCount => List<int>.generate(gap, (int i) => i + 1),
-    StackType.qigong => <int>[],
+    StackType.qigong => <int>[gap ~/ 3, gap ~/ 2, gap],
   };
 
   @override

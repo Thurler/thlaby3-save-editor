@@ -76,6 +76,9 @@ mixin SpellAugmentSkill on SkillAugmentSkill implements SpellAugment {
     overflowingAnomalousPowerBudding,
     // Meiling spell augments
     restorativeQigongAilmentRecovery,
+    qiCrestBlossomingLightOrbQigongGain,
+    mountainBreakingCannonQigongGain,
+    colorfulRainQigongGain,
   ];
 }
 

@@ -80,6 +80,9 @@ mixin UniqueSkill implements Skill {
     focusedGuard,
     initialQigongGain,
     gatekeepersDuty,
+    painToQigong,
+    qigongToStats,
+    parSlay,
   ];
 
   static const UniqueSkill dummy = _DummySkill();
@@ -215,6 +218,7 @@ enum PassiveSkill with UniqueSkill {
     3,
     requirements: <UniqueSkill>[abilityUnbridledGuardPierce, quickCharge2],
   ),
+  directAttackCounter('Direct Attack Counter', 4),
   skill('Skill', 3);
 
   @override
@@ -235,33 +239,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Meiling skills
-  qiCrestBlossomingLightOrbQigongGain(
-    'Qi Crest Blossoming Light Orb: Qigong Gain',
-    2,
-    requirements: <UniqueSkill>[qiCrestBlossomingLightOrb],
-  ),
-  directAttackCounter('Direct Attack Counter', 4),
-  mountainBreakingCannonQigongGain(
-    'Mountain-Breaking Cannon: Qigong Gain',
-    3,
-    requirements: <UniqueSkill>[mountainBreakingCannon],
-  ),
-  painToQigong(
-    'Pain to Qigong',
-    4,
-    requirements: <UniqueSkill>[qigongEnvelopment],
-  ),
-  qigongToStats(
-    'Qigong to Stats',
-    4,
-    requirements: <UniqueSkill>[qigongEnvelopment],
-  ),
-  parSlay('PAR Slay', 3),
-  colorfulRainQigongGain(
-    'Colorful Rain: Qigong Gain',
-    2,
-    requirements: <UniqueSkill>[colorfulRain],
-  ),
   qiCrestBlossomingLightOrbParAffix(
     'Qi Crest Blossoming Light Orb: PAR Affix',
     2,
@@ -277,7 +254,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
     2,
     requirements: <UniqueSkill>[
       mountainBreakingCannonQigongGain,
-      directAttackCounter,
+      PassiveSkill.directAttackCounter,
     ],
   ),
   qiCrestMountainBreakingCannon(
@@ -313,7 +290,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   directAttackCounter2(
     'Direct Attack Counter+',
     2,
-    requirements: <UniqueSkill>[directAttackCounter],
+    requirements: <UniqueSkill>[PassiveSkill.directAttackCounter],
   ),
   mountainBreakingCannonDelay(
     'Mountain-Breaking Cannon: Delay ↓',
