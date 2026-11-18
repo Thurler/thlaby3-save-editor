@@ -155,6 +155,8 @@ class SelfFocusedRequirement implements EffectRequirement {
   String toString() => 'Self with Focused effect';
 }
 
+/// A requirement that checks if the user has at least [stackCount] stacks of
+/// the specified [stackType]
 class StackCountRequirement implements EffectRequirement {
   /// The number the stack counter must be at or above
   final int stackCount;

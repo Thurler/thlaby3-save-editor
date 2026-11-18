@@ -23,6 +23,17 @@ import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 
+extension ComparableRecord<T extends Comparable<dynamic>,
+    U extends Comparable<dynamic>> on (T, U) {
+  int compareTo((T, U) other) {
+    int first = $1.compareTo(other.$1);
+    if (first != 0) {
+      return first;
+    }
+    return $2.compareTo(other.$2);
+  }
+}
+
 typedef ConditionalDamageIncrease = ({
   double powMultiply,
   double multiplierMultiply,
@@ -220,6 +231,16 @@ void main() {
     ).toList(),
     SkillReport.turnCountIncreaseCompareTo,
     (SkillReport report) => report.printReport(report.turnCountIncrease),
+  );
+  printReports(
+    'Stack Count Increase Report',
+    char.where(
+      (SkillReport report) =>
+          report.increasesStackCount &&
+          report.hasValidStackAssociation(report.stackCountIncrease),
+    ).toList(),
+    SkillReport.stackCountIncreaseCompareTo,
+    (SkillReport report) => report.printReport(report.stackCountIncrease),
   );
 }
 
@@ -536,6 +557,7 @@ class SkillReport {
   final StatIncreaseReport statIncrease;
   final ResistanceIncreaseReport resIncrease;
   final TurnCountIncreaseReport turnCountIncrease;
+  final StackCountIncreaseReport stackCountIncrease;
 
   SkillReport({
     required this.probability,
@@ -568,6 +590,7 @@ class SkillReport {
     required this.statIncrease,
     required this.resIncrease,
     required this.turnCountIncrease,
+    required this.stackCountIncrease,
     required this.stackCounts,
   });
 
@@ -635,7 +658,8 @@ class SkillReport {
     damageReduction = DamageReductionReport.fromSkill(skill),
     statIncrease = StatIncreaseReport.fromSkill(skill),
     resIncrease = ResistanceIncreaseReport.fromSkill(skill),
-    turnCountIncrease = TurnCountIncreaseReport.fromSkill(skill) {
+    turnCountIncrease = TurnCountIncreaseReport.fromSkill(skill),
+    stackCountIncrease = StackCountIncreaseReport.fromSkill(skill) {
     heal.associatedDamageReport = damage;
   }
 
@@ -678,6 +702,7 @@ class SkillReport {
       statIncrease: statIncrease.clone(),
       resIncrease: resIncrease.clone(),
       turnCountIncrease: turnCountIncrease.clone(),
+      stackCountIncrease: stackCountIncrease.clone(),
       baseAugments: baseAugments.toList(),
       augments: augments.toList(),
       requirements: requirements.toList(),
@@ -798,6 +823,8 @@ class SkillReport {
     didAugment = resIncrease.applyAugment(augment, probability) || didAugment;
     didAugment =
         turnCountIncrease.applyAugment(augment, probability) || didAugment;
+    didAugment =
+        stackCountIncrease.applyAugment(augment, probability) || didAugment;
     return didAugment;
   }
 
@@ -837,6 +864,8 @@ class SkillReport {
     didAugment =
         resIncrease.applyAugmentForStacks(effect, stackCount) || didAugment;
     didAugment = turnCountIncrease.applyAugmentForStacks(effect, stackCount) ||
+        didAugment;
+    didAugment = stackCountIncrease.applyAugmentForStacks(effect, stackCount) ||
         didAugment;
     return didAugment;
   }
@@ -1032,6 +1061,8 @@ class SkillReport {
   bool get increasesResistances => resIncrease.increasesResistances;
 
   bool get increasesTurnCount => turnCountIncrease.increasesTurnCount;
+
+  bool get increasesStackCount => stackCountIncrease.increasesStackCount;
 
   String _stackString(MapEntry<StackType, int> entry) =>
       '${entry.key.reportChar}: ${entry.value.toString().padLeft(2, '0')}';
@@ -1266,6 +1297,15 @@ class SkillReport {
         foo.turnCountIncrease.compareTo(bar.turnCountIncrease);
     if (turnCountCompare != 0) {
       return -turnCountCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int stackCountIncreaseCompareTo(SkillReport foo, SkillReport bar) {
+    int stackCountCompare =
+        foo.stackCountIncrease.compareTo(bar.stackCountIncrease);
+    if (stackCountCompare != 0) {
+      return -stackCountCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -3342,6 +3382,97 @@ class TurnCountIncreaseReport extends SkillSubReport<TurnCountIncreaseReport> {
 
   @override
   String toReport() => 'Turn Count: $turnCountIncrease';
+}
+
+class ComparablePair<T extends Comparable<dynamic>,
+    U extends Comparable<dynamic>> implements Comparable<ComparablePair<T, U>> {
+  final T first;
+  final U second;
+
+  const ComparablePair(this.first, this.second);
+
+  @override
+  int compareTo(ComparablePair<T, U> other) {
+    int firstCompare = first.compareTo(other.first);
+    if (firstCompare != 0) {
+      return firstCompare;
+    }
+    return second.compareTo(other.second);
+  }
+}
+
+class StackCountIncreaseReport
+    extends SkillSubReport<StackCountIncreaseReport> {
+  final List<ComparablePair<StackType, int>> stackCountIncrease;
+
+  StackCountIncreaseReport({
+    required super.probability,
+    required super.affectedByStacks,
+    required this.stackCountIncrease,
+    super.customRange,
+  });
+
+  StackCountIncreaseReport.fromSkill(Skill skill) :
+    stackCountIncrease = <ComparablePair<StackType, int>>[
+      if (skill is StackCountIncreaser)
+        ComparablePair<StackType, int>(
+          (skill as StackCountIncreaser).stackType,
+          (skill as StackCountIncreaser).stackCountIncrease,
+        ),
+    ],
+    super.fromSkill();
+
+  bool get increasesStackCount => stackCountIncrease.isNotEmpty;
+
+  @override
+  StackCountIncreaseReport clone() => StackCountIncreaseReport(
+    probability: probability,
+    affectedByStacks: affectedByStacks,
+    customRange: customRange,
+    stackCountIncrease: stackCountIncrease.toList(),
+  );
+
+  @override
+  bool applyAugmentEffects(SkillAugment augment) {
+    bool didAugment = false;
+    if (augment is StackCountIncreaseAugment) {
+      didAugment = true;
+      int currentIndex = stackCountIncrease.indexWhere(
+        (ComparablePair<StackType, int> increase) =>
+            increase.first == augment.stackType,
+      );
+      if (currentIndex < 0) {
+        stackCountIncrease.add(
+          ComparablePair<StackType, int>(
+            augment.stackType,
+            augment.stackCountIncrease,
+          ),
+        );
+      } else {
+        ComparablePair<StackType, int> current =
+            stackCountIncrease[currentIndex];
+        stackCountIncrease[currentIndex] = ComparablePair<StackType, int>(
+          current.first,
+          current.second + augment.stackCountIncrease,
+        );
+        current.compareTo(current);
+      }
+    }
+    return didAugment;
+  }
+
+  @override
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
+      false;
+
+  @override
+  List<Comparable<dynamic>> get comparisonAttributes => stackCountIncrease;
+
+  @override
+  String toReport() => stackCountIncrease.map(
+    (ComparablePair<StackType, int> increase) =>
+        '${increase.first.name.upperCaseFirstChar()}: ${increase.second}',
+  ).join(' | ');
 }
 
 String _elementsToString(Iterable<Element> elements) => elements.isEmpty

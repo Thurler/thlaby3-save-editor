@@ -8,6 +8,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/heal.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/ko_reaction.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/race.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/stack_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/turn_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
@@ -693,4 +694,10 @@ mixin TurnCountIncreaseAugment on SkillAugment implements TurnCountIncrease {
   /// How much the turn count increase increases by
   @override
   int get turnCountIncrease;
+}
+
+mixin StackCountIncreaseAugment on SkillAugment implements StackCountIncreaser {
+  /// How much the stack count increase is increased by
+  @override
+  int get stackCountIncrease;
 }

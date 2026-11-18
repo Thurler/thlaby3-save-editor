@@ -9,7 +9,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 
 /// An enumeration of the types of stacks spells use to compute effects
-enum StackType {
+enum StackType implements Comparable<StackType> {
   turns('T', subtractsRequirementOnEffect: true),
   missingHp('H'),
   targetBuffs('B'),
@@ -47,6 +47,18 @@ enum StackType {
       List<int>.generate(gap ~/ 100, (int i) => (i + 1) * 100),
     StackType.synergyCount => List<int>.generate(gap, (int i) => i + 1),
   };
+
+  @override
+  int compareTo(StackType other) => name.compareTo(other.name);
+}
+
+/// An interface for skills that increase a stack type's counter
+abstract interface class StackCountIncreaser {
+  /// The type of stackable entity this effect is based on
+  StackType get stackType;
+
+  /// How much the stack count is increased by
+  int get stackCountIncrease;
 }
 
 /// An interface that signals that an effect is somehow conditioned on a
