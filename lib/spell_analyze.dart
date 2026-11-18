@@ -7,6 +7,7 @@ import 'package:thlaby3_save_editor/save/enums/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/ailment.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/buff.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/conditional_damage.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/damage_reaction.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/debuff.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/focus_reaction.dart';
@@ -605,27 +606,12 @@ class SkillReport {
     baseAugments = <SkillAugment>[],
     augments = <SkillAugment>[],
     requirements = <String>[
-      if (skill is ConditionedEffect)
-        ...(skill as ConditionedEffect).effectRequirements.map(
-          (EffectRequirement req) => req.toString(),
-        ),
       if (skill is ElementProtectionReactioner)
         '${skill.baseSkill.prettyName} procced',
       if (skill is RaceSlayReactioner) '${skill.baseSkill.prettyName} procced',
       if (skill is FocusReactioner) 'Focus used',
-      if (skill is ConditionedFocusReactioner)
-        ...(skill as ConditionedFocusReactioner).reactionRequirements.map(
-          (EffectRequirement req) => req.toString(),
-        ),
+      if (skill is DamageReactioner) 'Damage taken',
       if (skill is KoReactionerSkill) skill.koReactionTriggerString,
-      if (skill is ConditionedKoReactioner)
-        ...(skill as ConditionedKoReactioner).reactionRequirements.map(
-          (EffectRequirement req) => req.toString(),
-        ),
-      if (skill is ConditionedSpellSkill)
-        ...skill.castRequirements.map(
-          (EffectRequirement req) => req.toString(),
-        ),
       if (skill is TurnCountResetSkill) 'Resets turn counter',
     ],
     stackCounts = const <StackType, int>{},
@@ -650,6 +636,27 @@ class SkillReport {
     turnCountIncrease = TurnCountIncreaseReport.fromSkill(skill),
     stackCountIncrease = StackCountIncreaseReport.fromSkill(skill) {
     heal.associatedDamageReport = damage;
+    List<EffectRequirement> complexRequirements = <EffectRequirement>[
+      if (skill is ConditionedEffect)
+        ...(skill as ConditionedEffect).effectRequirements,
+      if (skill is ConditionedFocusReactioner)
+        ...(skill as ConditionedFocusReactioner).reactionRequirements,
+      if (skill is ConditionedDamageReactioner)
+        ...(skill as ConditionedDamageReactioner).reactionRequirements,
+      if (skill is ConditionedKoReactioner)
+        ...(skill as ConditionedKoReactioner).reactionRequirements,
+      if (skill is ConditionedSpellSkill) ...skill.castRequirements,
+    ];
+    Iterable<RandomNumberRequirement> rngRequirements =
+        complexRequirements.whereType<RandomNumberRequirement>();
+    for (RandomNumberRequirement rngRequirement in rngRequirements) {
+      probability *= rngRequirement.chance / 100;
+    }
+    for (EffectRequirement requirement in complexRequirements) {
+      if (requirement is! RandomNumberRequirement) {
+        requirements.add(requirement.toString());
+      }
+    }
   }
 
   static List<SkillReport> fromStackBasedSkill(StackBasedSkill skill) {
