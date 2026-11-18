@@ -23,17 +23,6 @@ import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 
-extension ComparableRecord<T extends Comparable<dynamic>,
-    U extends Comparable<dynamic>> on (T, U) {
-  int compareTo((T, U) other) {
-    int first = $1.compareTo(other.$1);
-    if (first != 0) {
-      return first;
-    }
-    return $2.compareTo(other.$2);
-  }
-}
-
 typedef ConditionalDamageIncrease = ({
   double powMultiply,
   double multiplierMultiply,
@@ -3405,10 +3394,13 @@ class StackCountIncreaseReport
     extends SkillSubReport<StackCountIncreaseReport> {
   final List<ComparablePair<StackType, int>> stackCountIncrease;
 
+  final bool isInitiativeEffect;
+
   StackCountIncreaseReport({
     required super.probability,
     required super.affectedByStacks,
     required this.stackCountIncrease,
+    required this.isInitiativeEffect,
     super.customRange,
   });
 
@@ -3420,6 +3412,7 @@ class StackCountIncreaseReport
           (skill as StackCountIncreaser).stackCountIncrease,
         ),
     ],
+    isInitiativeEffect = skill is StackCountInitiativeIncreaser,
     super.fromSkill();
 
   bool get increasesStackCount => stackCountIncrease.isNotEmpty;
@@ -3429,6 +3422,7 @@ class StackCountIncreaseReport
     probability: probability,
     affectedByStacks: affectedByStacks,
     customRange: customRange,
+    isInitiativeEffect: isInitiativeEffect,
     stackCountIncrease: stackCountIncrease.toList(),
   );
 
@@ -3468,10 +3462,13 @@ class StackCountIncreaseReport
   @override
   List<Comparable<dynamic>> get comparisonAttributes => stackCountIncrease;
 
+  String get _initiativeString => isInitiativeEffect ? ' (Init)' : '';
+
   @override
   String toReport() => stackCountIncrease.map(
     (ComparablePair<StackType, int> increase) =>
-        '${increase.first.name.upperCaseFirstChar()}: ${increase.second}',
+        '${increase.first.name.upperCaseFirstChar()}: '
+        '${increase.second}$_initiativeString',
   ).join(' | ');
 }
 

@@ -61,6 +61,9 @@ abstract interface class StackCountIncreaser {
   int get stackCountIncrease;
 }
 
+/// A mixin that signals the stack count increase occurs as an initiative effect
+mixin StackCountInitiativeIncreaser implements StackCountIncreaser {}
+
 /// An interface that signals that an effect is somehow conditioned on a
 /// character's stackable property
 mixin StackBasedEffect {
