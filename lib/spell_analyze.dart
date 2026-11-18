@@ -1426,6 +1426,7 @@ enum ReportEffectRange {
   party;
 
   factory ReportEffectRange.fromSkillRange(SkillRange range) => switch (range) {
+    SkillRange.frontline => ReportEffectRange.allAllies,
     SkillRange.allEnemies => ReportEffectRange.allEnemies,
   };
 

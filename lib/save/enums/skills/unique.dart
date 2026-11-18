@@ -78,6 +78,8 @@ mixin UniqueSkill implements Skill {
     // Meiling unique skills
     combo,
     focusedGuard,
+    initialQigongGain,
+    gatekeepersDuty,
   ];
 
   static const UniqueSkill dummy = _DummySkill();
@@ -233,26 +235,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Meiling skills
-  qiCrestBlossomingLightOrb(
-    'Light Qi "Qi Crest Blossoming Light Orb"',
-    3,
-    requirements: <UniqueSkill>[blossomingLightOrb],
-  ),
-  combo2('C-C-Combo', 2, requirements: <UniqueSkill>[combo]),
-  mountainBreakingCannon('Flower Sign "Mountain-Breaking Cannon"', 3),
-  qigongEnvelopment('Qigong Envelopment', 3),
-  restorativeQigongAilmentRecovery(
-    'Restorative Qigong: Ailment Recovery Augment',
-    2,
-    requirements: <UniqueSkill>[restorativeQigong],
-  ),
-  colorfulRain(
-    'Colorful Rain',
-    3,
-    requirements: <UniqueSkill>[restorativeQigong],
-  ),
-  initialQigongGain('Initial Qigong Gain', 3),
-  gatekeepersDuty("Gatekeeper's Duty", 3),
   qiCrestBlossomingLightOrbQigongGain(
     'Qi Crest Blossoming Light Orb: Qigong Gain',
     2,

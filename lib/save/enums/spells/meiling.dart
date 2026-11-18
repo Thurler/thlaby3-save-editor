@@ -1,0 +1,453 @@
+import 'package:thlaby3_save_editor/save/enums/element.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/buff.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/conditional_damage.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/focus_reaction.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/stack_count.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
+
+const DamageSpell blossomingLightOrb = _BlossomingLightOrb();
+
+const DamageSpell qiCrestBlossomingLightOrb = _QiCrestBlossomingLightOrb();
+
+const DamageSpell mountainBreakingCannon = _MountainBreakingCannon();
+
+const DamageSpell restorativeQigong = _RestorativeQigong();
+const SpellAugmentSkill restorativeQigongAilmentRecovery =
+    _RestorativeQigongAilmentRecovery();
+
+const DamageSpell colorfulRain = _ColorfulRain();
+
+const SpellSkill qigongEnvelopment = _QigongEnvelopment();
+
+const UniqueSkill initialQigongGain = _InitialQigongGain();
+
+const UniqueSkill combo = _Combo();
+const SkillAugmentSkill combo2 = _Combo2();
+
+const UniqueSkill focusedGuard = _FocusedGuard();
+
+const UniqueSkill gatekeepersDuty = _GatekeepersDuty();
+
+class _BlossomingLightOrb with UniqueSkill implements DirectSpell {
+  const _BlossomingLightOrb();
+
+  @override
+  String get prettyName => 'Light Sign "Blossoming Light Orb"';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+
+  @override
+  int get mpCost => 7;
+
+  @override
+  int get delay => 6600;
+
+  @override
+  List<Element> get elements => const <Element>[Element.spi];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.singleEnemy;
+
+  @override
+  int get accModifier => 8;
+
+  @override
+  double get defGuard => 50;
+
+  @override
+  double get mndGuard => 0;
+
+  @override
+  double get multiplier => 136;
+
+  @override
+  double get atkFactor => 112;
+}
+
+class _QiCrestBlossomingLightOrb
+    with UniqueSkill
+    implements DirectSpell, ConditionedEffect {
+  const _QiCrestBlossomingLightOrb();
+
+  @override
+  String get prettyName => 'Light Qi "Qi Crest Blossoming Light Orb"';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[blossomingLightOrb];
+
+  @override
+  int get mpCost => 8;
+
+  @override
+  int get delay => 5400;
+
+  @override
+  List<Element> get elements => const <Element>[Element.spi];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.singleEnemy;
+
+  @override
+  int get accModifier => 8;
+
+  @override
+  double get defGuard => 50;
+
+  @override
+  double get mndGuard => 0;
+
+  @override
+  double get multiplier => 148;
+
+  @override
+  double get atkFactor => 124;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[StackCountRequirement(StackType.qigong, 1)];
+}
+
+class _MountainBreakingCannon
+    with UniqueSkill
+    implements
+        DirectSpell,
+        OtherFactorSpell,
+        ConditionedEffect,
+        StackCountIncreaser {
+  const _MountainBreakingCannon();
+
+  @override
+  String get prettyName => 'Flower Sign "Mountain-Breaking Cannon"';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+
+  @override
+  int get mpCost => 12;
+
+  @override
+  int get delay => 4000;
+
+  @override
+  List<Element> get elements => const <Element>[Element.ntr];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.singleEnemy;
+
+  @override
+  int get accModifier => -8;
+
+  @override
+  double get defGuard => 50;
+
+  @override
+  double get mndGuard => 0;
+
+  @override
+  double get multiplier => 120;
+
+  @override
+  double get atkFactor => 120;
+
+  @override
+  double get defFactor => 64;
+
+  @override
+  double get mndFactor => 0;
+
+  @override
+  double get spdFactor => 0;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[StackCountRequirement(StackType.qigong, 1)];
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int get stackCountIncrease => -1;
+}
+
+class _RestorativeQigong with UniqueSkill implements DirectSpell {
+  const _RestorativeQigong();
+
+  @override
+  String get prettyName => 'Restorative Qigong';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+
+  @override
+  int get mpCost => 6;
+
+  @override
+  int get delay => 6000;
+
+  @override
+  List<Element> get elements => const <Element>[Element.spi];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.singleAlly;
+
+  @override
+  int get accModifier => 0;
+
+  @override
+  double get defGuard => 0;
+
+  @override
+  double get mndGuard => 0;
+
+  @override
+  double get multiplier => 100;
+
+  @override
+  double get atkFactor => -25;
+}
+
+class _RestorativeQigongAilmentRecovery
+    with UniqueSkill, SkillAugmentSkill
+    implements
+        SpellAugmentSkill,
+        PoisonCleanserAugment,
+        ParalysisCleanserAugment,
+        HeavyCleanserAugment {
+  const _RestorativeQigongAilmentRecovery();
+
+  @override
+  String get prettyName => 'Restorative Qigong: Ailment Recovery Augment';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[restorativeQigong];
+
+  @override
+  SpellSkill get baseSkill => restorativeQigong;
+}
+
+class _ColorfulRain
+    with UniqueSkill
+    implements DirectSpell, ConditionedEffect, StackCountIncreaser {
+  const _ColorfulRain();
+
+  @override
+  String get prettyName => 'Colorful Rain';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[restorativeQigong];
+
+  @override
+  int get mpCost => 7;
+
+  @override
+  int get delay => 5000;
+
+  @override
+  List<Element> get elements => const <Element>[Element.spi];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.self;
+
+  @override
+  int get accModifier => 0;
+
+  @override
+  double get defGuard => 0;
+
+  @override
+  double get mndGuard => 0;
+
+  @override
+  double get multiplier => 100;
+
+  @override
+  double get atkFactor => -40;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[StackCountRequirement(StackType.qigong, 1)];
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int get stackCountIncrease => -1;
+}
+
+class _QigongEnvelopment
+    with UniqueSkill
+    implements SpellSkill, StackCountIncreaser {
+  const _QigongEnvelopment();
+
+  @override
+  String get prettyName => 'Qigong Envelopment';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+
+  @override
+  int get mpCost => 4;
+
+  @override
+  int get delay => 7000;
+
+  @override
+  List<Element> get elements => const <Element>[Element.spi];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.self;
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int get stackCountIncrease => 3;
+}
+
+class _InitialQigongGain
+    with UniqueSkill
+    implements StackCountInitiativeIncreaser {
+  const _InitialQigongGain();
+
+  @override
+  String get prettyName => 'Initial Qigong Gain';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int get stackCountIncrease => 2;
+}
+
+class _Combo
+    with
+        UniqueSkill,
+        ConditionalMultiplierEnhancer,
+        BasicAtackConditionalDamageEnhancer
+    implements ConditionedEffect {
+  const _Combo();
+
+  @override
+  String get prettyName => 'Combo';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+
+  @override
+  double get multiplierMultiply => 2;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[SelfFocusedRequirement()];
+}
+
+class _Combo2
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        ConditionalDamageEnhancerAugment,
+        ConditionalMultiplierEnhancerAugment
+    implements ConditionedEffect {
+  const _Combo2();
+
+  @override
+  String get prettyName => 'C-C-Combo';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[combo];
+
+  @override
+  UniqueSkill get baseSkill => combo;
+
+  @override
+  double get multiplierMultiply => 0.66;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[SelfFocusedRequirement()];
+}
+
+class _FocusedGuard
+    with UniqueSkill
+    implements FocusReactionerSkill, DamageReceivedBuffer {
+  const _FocusedGuard();
+
+  @override
+  String get prettyName => 'Focused Guard';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+
+  @override
+  double get dmgReceivedBuff => 10;
+
+  @override
+  int get dmgReceivedBuffDuration => 1;
+}
+
+class _GatekeepersDuty
+    with UniqueSkill
+    implements ConditionedEffect, CustomRangeEffect, DefenseBuffer {
+  const _GatekeepersDuty();
+
+  @override
+  String get prettyName => "Gatekeeper's Duty";
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[SelfTurnStartRequirement()];
+
+  @override
+  int get defBuff => 5;
+
+  @override
+  SkillRange get effectRange => SkillRange.frontline;
+}

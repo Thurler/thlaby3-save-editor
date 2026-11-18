@@ -13,6 +13,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/turn_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/meiling.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 import 'package:thlaby3_save_editor/spell_analyze.dart';
@@ -88,6 +89,8 @@ mixin SkillAugmentSkill on UniqueSkill implements SkillAugment {
     abilityUnderstandBoundaries,
     relativePsychologyMastery,
     renkosPartner,
+    // Meiling skill augments
+    combo2,
   ];
 
   /// The augments that must be already applied when this augment is applied,

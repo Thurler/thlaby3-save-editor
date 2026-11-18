@@ -68,7 +68,11 @@ mixin SpellSkill on UniqueSkill {
     hazyMoonBarrier,
     // Meiling spells
     blossomingLightOrb,
+    qiCrestBlossomingLightOrb,
+    mountainBreakingCannon,
     restorativeQigong,
+    colorfulRain,
+    qigongEnvelopment,
   ];
 }
 

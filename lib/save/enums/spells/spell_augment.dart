@@ -1,6 +1,7 @@
 import 'package:thlaby3_save_editor/save/enums/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/meiling.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
@@ -73,6 +74,8 @@ mixin SpellAugmentSkill on SkillAugmentSkill implements SpellAugment {
     overflowingAnomalousPowerAnomaly,
     overflowingAnomalousPowerFearsome,
     overflowingAnomalousPowerBudding,
+    // Meiling spell augments
+    restorativeQigongAilmentRecovery,
   ];
 }
 

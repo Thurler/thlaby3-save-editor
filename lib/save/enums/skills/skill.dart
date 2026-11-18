@@ -27,6 +27,7 @@ abstract interface class ConditionedEffect {
 }
 
 enum SkillRange {
+  frontline,
   allEnemies;
 }
 
