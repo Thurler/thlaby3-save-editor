@@ -1,4 +1,5 @@
 import 'package:thlaby3_save_editor/save/enums/element.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/attack_reaction.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/buff.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/conditional_damage.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/damage_reaction.dart';
@@ -17,12 +18,20 @@ const DamageSpell blossomingLightOrb = _BlossomingLightOrb();
 const DamageSpell qiCrestBlossomingLightOrb = _QiCrestBlossomingLightOrb();
 const SpellAugmentSkill qiCrestBlossomingLightOrbQigongGain =
     _QiCrestBlossomingLightOrbQigongGain();
+const SpellAugmentSkill qiCrestBlossomingLightOrbParAffix =
+    _QiCrestBlossomingLightOrbParAffix();
+
+const DamageSpell qiCrestStarPulseShot = _QiCrestStarPulseShot();
 
 const DamageSpell mountainBreakingCannon = _MountainBreakingCannon();
 const SpellAugmentSkill mountainBreakingCannonQigongGain =
     _MountainBreakingCannonQigongGain();
 const NaturalAugment mountainBreakingCannonAdditionalQigong =
     _MountainBreakingCannonAdditionalQigong();
+const SpellAugmentSkill mountainBreakingCannon2 = _MountainBreakingCannon2();
+
+const DamageSpell qiCrestMountainBreakingCannon =
+    _QiCrestMountainBreakingCannon();
 
 const DamageSpell restorativeQigong = _RestorativeQigong();
 const SpellAugmentSkill restorativeQigongAilmentRecovery =
@@ -34,8 +43,10 @@ const NaturalAugment colorfulRainAdditionalQigong =
     _ColorfulRainAdditionalQigong();
 
 const SpellSkill qigongEnvelopment = _QigongEnvelopment();
+const SpellAugmentSkill qigongEnvelopment2 = _QigongEnvelopment2();
 
 const UniqueSkill initialQigongGain = _InitialQigongGain();
+const SkillAugmentSkill initialQigongGain2 = _InitialQigongGain2();
 
 const UniqueSkill combo = _Combo();
 const SkillAugmentSkill combo2 = _Combo2();
@@ -49,6 +60,8 @@ const UniqueSkill painToQigong = _PainToQigong();
 const UniqueSkill qigongToStats = _QigongToStats();
 
 const UniqueSkill parSlay = _ParSlay();
+
+const UniqueSkill qigongFromParFoes = _QigongFromParFoes();
 
 class _BlossomingLightOrb with UniqueSkill implements DirectSpell {
   const _BlossomingLightOrb();
@@ -163,6 +176,84 @@ class _QiCrestBlossomingLightOrbQigongGain
 
   @override
   int get stackCountIncrease => 1;
+}
+
+class _QiCrestBlossomingLightOrbParAffix
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, ParalysisAugment {
+  const _QiCrestBlossomingLightOrbParAffix();
+
+  @override
+  String get prettyName => 'Qi Crest Blossoming Light Orb: PAR Affix';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[qiCrestBlossomingLightOrb];
+
+  @override
+  SpellSkill get baseSkill => qiCrestBlossomingLightOrb;
+
+  @override
+  double get parChance => 48;
+
+  @override
+  int get parDuration => 12800;
+}
+
+class _QiCrestStarPulseShot
+    with UniqueSkill
+    implements DirectSpell, ConditionedEffect, StackCountIncreaser {
+  const _QiCrestStarPulseShot();
+
+  @override
+  String get prettyName => 'Star Qi "Qi Crest Star Pulse Shot"';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[qiCrestBlossomingLightOrbQigongGain];
+
+  @override
+  int get mpCost => 15;
+
+  @override
+  int get delay => 4000;
+
+  @override
+  List<Element> get elements => const <Element>[Element.spi];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.rowEnemy;
+
+  @override
+  int get accModifier => 0;
+
+  @override
+  double get defGuard => 50;
+
+  @override
+  double get mndGuard => 0;
+
+  @override
+  double get multiplier => 200;
+
+  @override
+  double get atkFactor => 112;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[StackCountRequirement(StackType.qigong, 3)];
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int get stackCountIncrease => -1;
 }
 
 class _MountainBreakingCannon
@@ -288,6 +379,99 @@ class _MountainBreakingCannonAdditionalQigong
 
   @override
   int get stackCountIncrease => 1;
+}
+
+class _MountainBreakingCannon2
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, PowAugment, DelayAugment {
+  const _MountainBreakingCannon2();
+
+  @override
+  String get prettyName => 'Mountain-Breaking Cannon: POW ↑';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[
+    mountainBreakingCannonQigongGain,
+    PassiveSkill.directAttackCounter,
+  ];
+
+  @override
+  DamageSpell get baseSkill => mountainBreakingCannon;
+
+  @override
+  double get pow => 6;
+
+  @override
+  int get delay => -800;
+}
+
+class _QiCrestMountainBreakingCannon
+    with UniqueSkill
+    implements
+        DirectSpell,
+        OtherFactorSpell,
+        ConditionedEffect,
+        StackCountIncreaser {
+  const _QiCrestMountainBreakingCannon();
+
+  @override
+  String get prettyName => 'Flower Qi "Qi Crest Mountain-Breaking Cannon"';
+
+  @override
+  int get cost => 4;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[mountainBreakingCannonQigongGain];
+
+  @override
+  int get mpCost => 14;
+
+  @override
+  int get delay => 3000;
+
+  @override
+  List<Element> get elements => const <Element>[Element.ntr];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.singleEnemy;
+
+  @override
+  int get accModifier => -8;
+
+  @override
+  double get defGuard => 40;
+
+  @override
+  double get mndGuard => 0;
+
+  @override
+  double get multiplier => 140;
+
+  @override
+  double get atkFactor => 130;
+
+  @override
+  double get defFactor => 88;
+
+  @override
+  double get mndFactor => 0;
+
+  @override
+  double get spdFactor => 0;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[StackCountRequirement(StackType.qigong, 3)];
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int get stackCountIncrease => -2;
 }
 
 class _RestorativeQigong with UniqueSkill implements DirectSpell {
@@ -496,6 +680,30 @@ class _QigongEnvelopment
   int get stackCountIncrease => 3;
 }
 
+class _QigongEnvelopment2
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, StackCountIncreaseAugment {
+  const _QigongEnvelopment2();
+
+  @override
+  String get prettyName => 'Qigong Envelopment: Qigong Gain ↑';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[qigongEnvelopment];
+
+  @override
+  SpellSkill get baseSkill => qigongEnvelopment;
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int get stackCountIncrease => 1;
+}
+
 class _InitialQigongGain
     with UniqueSkill
     implements StackCountInitiativeIncreaser {
@@ -515,6 +723,30 @@ class _InitialQigongGain
 
   @override
   int get stackCountIncrease => 2;
+}
+
+class _InitialQigongGain2
+    with UniqueSkill, SkillAugmentSkill, StackCountIncreaseAugment {
+  const _InitialQigongGain2();
+
+  @override
+  String get prettyName => 'Initial Qigong Gain+';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[colorfulRainQigongGain, initialQigongGain];
+
+  @override
+  UniqueSkill get baseSkill => initialQigongGain;
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int get stackCountIncrease => 1;
 }
 
 class _Combo
@@ -697,4 +929,30 @@ class _ParSlay with UniqueSkill implements ConditionalMultiplierEnhancer {
 
   @override
   double get multiplierMultiply => 1.5;
+}
+
+class _QigongFromParFoes
+    with UniqueSkill
+    implements ConditionedAttackReactioner, StackCountIncreaser {
+  const _QigongFromParFoes();
+
+  @override
+  String get prettyName => 'Qigong From PAR-Afflicted Foes';
+
+  @override
+  int get cost => 5;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[restorativeQigongAilmentRecovery];
+
+  @override
+  List<EffectRequirement> get reactionRequirements =>
+      const <EffectRequirement>[TargetWithCondition('PAR')];
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int get stackCountIncrease => 2;
 }

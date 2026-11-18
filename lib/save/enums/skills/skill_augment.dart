@@ -91,6 +91,7 @@ mixin SkillAugmentSkill on UniqueSkill implements SkillAugment {
     renkosPartner,
     // Meiling skill augments
     combo2,
+    initialQigongGain2,
   ];
 
   /// The augments that must be already applied when this augment is applied,

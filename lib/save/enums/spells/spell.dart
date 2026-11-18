@@ -70,7 +70,9 @@ mixin SpellSkill on UniqueSkill {
     // Meiling spells
     blossomingLightOrb,
     qiCrestBlossomingLightOrb,
+    qiCrestStarPulseShot,
     mountainBreakingCannon,
+    qiCrestMountainBreakingCannon,
     restorativeQigong,
     colorfulRain,
     qigongEnvelopment,

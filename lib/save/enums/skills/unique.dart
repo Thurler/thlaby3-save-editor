@@ -83,6 +83,7 @@ mixin UniqueSkill implements Skill {
     painToQigong,
     qigongToStats,
     parSlay,
+    qigongFromParFoes,
   ];
 
   static const UniqueSkill dummy = _DummySkill();
@@ -219,6 +220,11 @@ enum PassiveSkill with UniqueSkill {
     requirements: <UniqueSkill>[abilityUnbridledGuardPierce, quickCharge2],
   ),
   directAttackCounter('Direct Attack Counter', 4),
+  parRemovalDown(
+    'PAR Removal Chance ↓',
+    2,
+    requirements: <UniqueSkill>[parSlay],
+  ),
   skill('Skill', 3);
 
   @override
@@ -239,49 +245,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Meiling skills
-  qiCrestBlossomingLightOrbParAffix(
-    'Qi Crest Blossoming Light Orb: PAR Affix',
-    2,
-    requirements: <UniqueSkill>[qiCrestBlossomingLightOrb],
-  ),
-  qiCrestStarPulseShot(
-    'Star Qi "Qi Crest Star Pulse Shot"',
-    3,
-    requirements: <UniqueSkill>[qiCrestBlossomingLightOrbQigongGain],
-  ),
-  mountainBreakingCannon2(
-    'Mountain-Breaking Cannon: POW ↑',
-    2,
-    requirements: <UniqueSkill>[
-      mountainBreakingCannonQigongGain,
-      PassiveSkill.directAttackCounter,
-    ],
-  ),
-  qiCrestMountainBreakingCannon(
-    'Flower Qi "Qi Crest Mountain-Breaking Cannon"',
-    4,
-    requirements: <UniqueSkill>[mountainBreakingCannonQigongGain],
-  ),
-  qigongEnvelopment2(
-    'Qigong Envelopment: Qigong Gain ↑',
-    3,
-    requirements: <UniqueSkill>[qigongEnvelopment],
-  ),
-  qigongFromParFoes(
-    'Qigong From PAR-Afflicted Foes',
-    5,
-    requirements: <UniqueSkill>[restorativeQigongAilmentRecovery],
-  ),
-  parRemovalDown(
-    'PAR Removal Chance ↓',
-    2,
-    requirements: <UniqueSkill>[parSlay],
-  ),
-  initialQigongGain2(
-    'Initial Qigong Gain+',
-    2,
-    requirements: <UniqueSkill>[colorfulRainQigongGain, initialQigongGain],
-  ),
   qiCrestBlossomingLightOrb2(
     'Qi Crest Blossoming Light Orb: POW ↑',
     3,
@@ -348,7 +311,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   parRemovalDown2(
     'PAR Removal Chance ↓+',
     2,
-    requirements: <UniqueSkill>[parRemovalDown],
+    requirements: <UniqueSkill>[PassiveSkill.parRemovalDown],
   ),
   initialQigongGain3(
     'Initial Qigong Gain++',

@@ -77,8 +77,11 @@ mixin SpellAugmentSkill on SkillAugmentSkill implements SpellAugment {
     // Meiling spell augments
     restorativeQigongAilmentRecovery,
     qiCrestBlossomingLightOrbQigongGain,
+    qiCrestBlossomingLightOrbParAffix,
     mountainBreakingCannonQigongGain,
+    mountainBreakingCannon2,
     colorfulRainQigongGain,
+    qigongEnvelopment2,
   ];
 }
 
