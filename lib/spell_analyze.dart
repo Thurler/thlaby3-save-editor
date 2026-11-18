@@ -5,6 +5,7 @@ import 'package:tfields/extensions.dart';
 import 'package:thlaby3_save_editor/save/enums/character.dart';
 import 'package:thlaby3_save_editor/save/enums/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/ailment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/attack_reaction.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/buff.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/conditional_damage.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/damage_reaction.dart';
@@ -610,6 +611,7 @@ class SkillReport {
         '${skill.baseSkill.prettyName} procced',
       if (skill is RaceSlayReactioner) '${skill.baseSkill.prettyName} procced',
       if (skill is FocusReactioner) 'Focus used',
+      if (skill is AttackReactioner) 'Damage dealt',
       if (skill is DamageReactioner) 'Damage taken',
       if (skill is KoReactionerSkill) skill.koReactionTriggerString,
       if (skill is TurnCountResetSkill) 'Resets turn counter',
@@ -643,6 +645,8 @@ class SkillReport {
         ...(skill as ConditionedFocusReactioner).reactionRequirements,
       if (skill is ConditionedDamageReactioner)
         ...(skill as ConditionedDamageReactioner).reactionRequirements,
+      if (skill is ConditionedAttackReactioner)
+        ...(skill as ConditionedAttackReactioner).reactionRequirements,
       if (skill is ConditionedKoReactioner)
         ...(skill as ConditionedKoReactioner).reactionRequirements,
       if (skill is ConditionedSpellSkill) ...skill.castRequirements,
@@ -1450,6 +1454,7 @@ enum ReportEffectRange {
     SpellTargetMode.self => ReportEffectRange.self,
     SpellTargetMode.singleEnemy => ReportEffectRange.singleEnemy,
     SpellTargetMode.rowEnemyDiminished => ReportEffectRange.rowEnemyDiminished,
+    SpellTargetMode.rowEnemy => ReportEffectRange.rowEnemy,
     SpellTargetMode.allEnemies => ReportEffectRange.allEnemies,
     SpellTargetMode.singleAlly => ReportEffectRange.singleAlly,
     SpellTargetMode.allAlliesDiminished =>

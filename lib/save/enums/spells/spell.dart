@@ -11,6 +11,7 @@ enum SpellTargetMode {
   self,
   singleEnemy,
   rowEnemyDiminished,
+  rowEnemy,
   allEnemies,
   singleAlly,
   allAlliesDiminished,

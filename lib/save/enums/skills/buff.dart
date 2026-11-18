@@ -141,6 +141,7 @@ enum BuffAmplificationRange {
     SpellTargetMode.self => BuffAmplificationRange.self,
     SpellTargetMode.singleEnemy => BuffAmplificationRange.singleEnemy,
     SpellTargetMode.rowEnemyDiminished => BuffAmplificationRange.rowEnemy,
+    SpellTargetMode.rowEnemy => BuffAmplificationRange.rowEnemy,
     SpellTargetMode.allEnemies => BuffAmplificationRange.allEnemies,
     SpellTargetMode.singleAlly => BuffAmplificationRange.singleAlly,
     SpellTargetMode.allAlliesDiminished => BuffAmplificationRange.frontline,
