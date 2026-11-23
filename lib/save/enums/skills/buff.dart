@@ -130,6 +130,7 @@ abstract interface class PermanentAllBuffer
 /// An enumeration of buff amplification range values
 enum BuffAmplificationRange {
   self,
+  counter,
   singleAlly,
   frontline,
   singleEnemy,
@@ -139,6 +140,7 @@ enum BuffAmplificationRange {
   factory BuffAmplificationRange.fromTargetMode(SpellTargetMode mode) =>
       switch (mode) {
     SpellTargetMode.self => BuffAmplificationRange.self,
+    SpellTargetMode.counter => BuffAmplificationRange.counter,
     SpellTargetMode.singleEnemy => BuffAmplificationRange.singleEnemy,
     SpellTargetMode.rowEnemyDiminished => BuffAmplificationRange.rowEnemy,
     SpellTargetMode.rowEnemy => BuffAmplificationRange.rowEnemy,

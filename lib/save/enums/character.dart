@@ -268,7 +268,7 @@ enum Character {
       },
       LevelGate.third: <int, UniqueSkill>{
         1: qiCrestBlossomingLightOrbQigongGain,
-        2: PassiveSkill.directAttackCounter,
+        2: directAttackCounter,
         3: mountainBreakingCannonQigongGain,
         4: painToQigong,
         5: qigongToStats,

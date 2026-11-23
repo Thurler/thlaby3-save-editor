@@ -1425,6 +1425,7 @@ class PermanentBuff implements Comparable<PermanentBuff> {
 
 enum ReportEffectRange {
   self,
+  counter,
   singleEnemy,
   rowEnemy,
   rowEnemyDiminished,
@@ -1452,6 +1453,7 @@ enum ReportEffectRange {
   factory ReportEffectRange.fromSpellTargetMode(SpellTargetMode mode) =>
       switch (mode) {
     SpellTargetMode.self => ReportEffectRange.self,
+    SpellTargetMode.counter => ReportEffectRange.counter,
     SpellTargetMode.singleEnemy => ReportEffectRange.singleEnemy,
     SpellTargetMode.rowEnemyDiminished => ReportEffectRange.rowEnemyDiminished,
     SpellTargetMode.rowEnemy => ReportEffectRange.rowEnemy,
@@ -1481,6 +1483,7 @@ enum ReportEffectRange {
   ) =>
       switch (range) {
     BuffAmplificationRange.self => ReportEffectRange.self,
+    BuffAmplificationRange.counter => ReportEffectRange.counter,
     BuffAmplificationRange.singleAlly => ReportEffectRange.singleAlly,
     BuffAmplificationRange.frontline => ReportEffectRange.allAllies,
     BuffAmplificationRange.singleEnemy => ReportEffectRange.singleEnemy,

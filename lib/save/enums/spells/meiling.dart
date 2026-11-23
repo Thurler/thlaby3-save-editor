@@ -42,6 +42,8 @@ const SpellAugmentSkill colorfulRainQigongGain = _ColorfulRainQigongGain();
 const NaturalAugment colorfulRainAdditionalQigong =
     _ColorfulRainAdditionalQigong();
 
+const DamageSpell directAttackCounter = _DirectAttackCounter();
+
 const SpellSkill qigongEnvelopment = _QigongEnvelopment();
 const SpellAugmentSkill qigongEnvelopment2 = _QigongEnvelopment2();
 
@@ -395,7 +397,7 @@ class _MountainBreakingCannon2
   @override
   List<UniqueSkill> get requirements => const <UniqueSkill>[
     mountainBreakingCannonQigongGain,
-    PassiveSkill.directAttackCounter,
+    directAttackCounter,
   ];
 
   @override
@@ -645,6 +647,39 @@ class _ColorfulRainAdditionalQigong
 
   @override
   int get stackCountIncrease => 1;
+}
+
+class _DirectAttackCounter extends BasicAttack
+    implements DirectSpell, ConditionedEffect {
+  const _DirectAttackCounter();
+
+  @override
+  String get prettyName => 'Direct Attack Counter';
+
+  @override
+  List<Element> get elements => const <Element>[Element.phy];
+
+  @override
+  int get cost => 4;
+
+  @override
+  int get delay => -1;
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.counter;
+
+  @override
+  double get defGuard => 50;
+
+  @override
+  double get mndGuard => 0;
+
+  @override
+  double get atkFactor => 100;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[RandomNumberRequirement(50)];
 }
 
 class _QigongEnvelopment

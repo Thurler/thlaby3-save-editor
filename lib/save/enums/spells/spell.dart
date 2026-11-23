@@ -9,6 +9,7 @@ import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 /// The target mode associated with a spell
 enum SpellTargetMode {
   self,
+  counter,
   singleEnemy,
   rowEnemyDiminished,
   rowEnemy,
@@ -75,11 +76,12 @@ mixin SpellSkill on UniqueSkill {
     qiCrestMountainBreakingCannon,
     restorativeQigong,
     colorfulRain,
+    directAttackCounter,
     qigongEnvelopment,
   ];
 }
 
-sealed class BasicAttack with UniqueSkill implements DamageSpell {
+abstract class BasicAttack with UniqueSkill implements DamageSpell {
   const BasicAttack();
 
   @override

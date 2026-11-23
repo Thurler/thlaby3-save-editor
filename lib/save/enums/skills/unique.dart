@@ -219,7 +219,6 @@ enum PassiveSkill with UniqueSkill {
     3,
     requirements: <UniqueSkill>[abilityUnbridledGuardPierce, quickCharge2],
   ),
-  directAttackCounter('Direct Attack Counter', 4),
   parRemovalDown(
     'PAR Removal Chance ↓',
     2,
@@ -253,7 +252,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   directAttackCounter2(
     'Direct Attack Counter+',
     2,
-    requirements: <UniqueSkill>[PassiveSkill.directAttackCounter],
+    requirements: <UniqueSkill>[directAttackCounter],
   ),
   mountainBreakingCannonDelay(
     'Mountain-Breaking Cannon: Delay ↓',
