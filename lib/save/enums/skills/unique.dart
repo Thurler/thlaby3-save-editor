@@ -224,6 +224,16 @@ enum PassiveSkill with UniqueSkill {
     2,
     requirements: <UniqueSkill>[parSlay],
   ),
+  masterfulQigongEnvelopment(
+    'Masterful Qigong Envelopment',
+    5,
+    requirements: <UniqueSkill>[qigongEnvelopment2, qigongFromParFoes],
+  ),
+  parRemovalDown2(
+    'PAR Removal Chance ↓+',
+    2,
+    requirements: <UniqueSkill>[PassiveSkill.parRemovalDown],
+  ),
   skill('Skill', 3);
 
   @override
@@ -244,57 +254,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Meiling skills
-  qiCrestBlossomingLightOrbParBoost(
-    'Qi Crest Blossoming Light Orb: PAR Boost',
-    3,
-    requirements: <UniqueSkill>[
-      qiCrestBlossomingLightOrbParAffix,
-      qiCrestBlossomingLightOrb2,
-    ],
-  ),
-  qiCrestStarPulseShotQigongParAffix(
-    'Qi Crest Star Pulse Shot: Qigong PAR Affix',
-    3,
-    requirements: <UniqueSkill>[qiCrestStarPulseShot],
-  ),
-  mountainBreakingCannon3(
-    'Mountain-Breaking Cannon: POW ↑+',
-    2,
-    requirements: <UniqueSkill>[
-      mountainBreakingCannon2,
-      mountainBreakingCannonDelay,
-    ],
-  ),
-  masterfulMountainBreakingCannon(
-    'Ultimate Flower "Masterful Mountain-Breaking Cannon"',
-    4,
-    requirements: <UniqueSkill>[qiCrestMountainBreakingCannon],
-  ),
-  qigongEnvelopment3(
-    'Qigong Envelopment: Qigong Gain ↑+',
-    3,
-    requirements: <UniqueSkill>[qigongEnvelopment2],
-  ),
-  masterfulQigongEnvelopment(
-    'Masterful Qigong Envelopment',
-    5,
-    requirements: <UniqueSkill>[qigongEnvelopment2, qigongFromParFoes],
-  ),
-  parRemovalDown2(
-    'PAR Removal Chance ↓+',
-    2,
-    requirements: <UniqueSkill>[PassiveSkill.parRemovalDown],
-  ),
-  initialQigongGain3(
-    'Initial Qigong Gain++',
-    2,
-    requirements: <UniqueSkill>[initialQigongGain2],
-  ),
-  gatekeepersDuty2(
-    "Gatekeeper's Duty+",
-    2,
-    requirements: <UniqueSkill>[gatekeepersDuty],
-  ),
   directAttackCounter3(
     'Direct Attack Counter++',
     2,
@@ -313,12 +272,15 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   jiQigongResultsTraining(
     'Ji Qigong: Results of Training',
     3,
-    requirements: <UniqueSkill>[masterfulQigongEnvelopment],
+    requirements: <UniqueSkill>[PassiveSkill.masterfulQigongEnvelopment],
   ),
   jiQigongMuscleSolstice(
     'Ji Qigong: Muscle Solstice',
     3,
-    requirements: <UniqueSkill>[masterfulQigongEnvelopment, parRemovalDown2],
+    requirements: <UniqueSkill>[
+      PassiveSkill.masterfulQigongEnvelopment,
+      PassiveSkill.parRemovalDown2,
+    ],
   ),
   masterfulEarthMovingStarPulseShot(
     'Ultimate Star "Masterful Earth-Moving Star Pulse Shot"',
@@ -338,7 +300,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   jiQigong2(
     'Ji Qigong: Duration ↑',
     2,
-    requirements: <UniqueSkill>[masterfulQigongEnvelopment],
+    requirements: <UniqueSkill>[PassiveSkill.masterfulQigongEnvelopment],
   ),
   // Alice skills
   manipulatePuppet('Puppeteer Sign "Manipulate Puppet"', 3),

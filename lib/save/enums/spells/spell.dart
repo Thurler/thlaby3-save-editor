@@ -74,6 +74,7 @@ mixin SpellSkill on UniqueSkill {
     qiCrestStarPulseShot,
     mountainBreakingCannon,
     qiCrestMountainBreakingCannon,
+    masterfulMountainBreakingCannon,
     restorativeQigong,
     colorfulRain,
     directAttackCounter,

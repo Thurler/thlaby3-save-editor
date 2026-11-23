@@ -92,9 +92,11 @@ mixin SkillAugmentSkill on UniqueSkill implements SkillAugment {
     // Meiling skill augments
     combo2,
     initialQigongGain2,
+    initialQigongGain3,
     painToQigong2,
     parSlay2,
     focusedGuard2,
+    gatekeepersDuty2,
   ];
 
   /// The augments that must be already applied when this augment is applied,
