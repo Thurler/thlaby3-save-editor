@@ -20,6 +20,10 @@ const SpellAugmentSkill qiCrestBlossomingLightOrbQigongGain =
     _QiCrestBlossomingLightOrbQigongGain();
 const SpellAugmentSkill qiCrestBlossomingLightOrbParAffix =
     _QiCrestBlossomingLightOrbParAffix();
+const SpellAugmentSkill qiCrestBlossomingLightOrb2 =
+    _QiCrestBlossomingLightOrb2();
+const NaturalAugment qiCrestBlossomingLightOrbQigongPow =
+    _QiCrestBlossomingLightOrbQigongPow();
 
 const DamageSpell qiCrestStarPulseShot = _QiCrestStarPulseShot();
 
@@ -29,6 +33,8 @@ const SpellAugmentSkill mountainBreakingCannonQigongGain =
 const NaturalAugment mountainBreakingCannonAdditionalQigong =
     _MountainBreakingCannonAdditionalQigong();
 const SpellAugmentSkill mountainBreakingCannon2 = _MountainBreakingCannon2();
+const SpellAugmentSkill mountainBreakingCannonDelay =
+    _MountainBreakingCannonDelay();
 
 const DamageSpell qiCrestMountainBreakingCannon =
     _QiCrestMountainBreakingCannon();
@@ -41,8 +47,11 @@ const DamageSpell colorfulRain = _ColorfulRain();
 const SpellAugmentSkill colorfulRainQigongGain = _ColorfulRainQigongGain();
 const NaturalAugment colorfulRainAdditionalQigong =
     _ColorfulRainAdditionalQigong();
+const SpellAugmentSkill colorfulRainQigongRecoveryUp =
+    _ColorfulRainQigongRecoveryUp();
 
 const DamageSpell directAttackCounter = _DirectAttackCounter();
+const SpellAugmentSkill directAttackCounter2 = _DirectAttackCounter2();
 
 const SpellSkill qigongEnvelopment = _QigongEnvelopment();
 const SpellAugmentSkill qigongEnvelopment2 = _QigongEnvelopment2();
@@ -54,14 +63,17 @@ const UniqueSkill combo = _Combo();
 const SkillAugmentSkill combo2 = _Combo2();
 
 const UniqueSkill focusedGuard = _FocusedGuard();
+const SkillAugmentSkill focusedGuard2 = _FocusedGuard2();
 
 const UniqueSkill gatekeepersDuty = _GatekeepersDuty();
 
 const UniqueSkill painToQigong = _PainToQigong();
+const SkillAugmentSkill painToQigong2 = _PainToQigong2();
 
 const UniqueSkill qigongToStats = _QigongToStats();
 
 const UniqueSkill parSlay = _ParSlay();
+const SkillAugmentSkill parSlay2 = _ParSlay2();
 
 const UniqueSkill qigongFromParFoes = _QigongFromParFoes();
 
@@ -203,6 +215,61 @@ class _QiCrestBlossomingLightOrbParAffix
 
   @override
   int get parDuration => 12800;
+}
+
+class _QiCrestBlossomingLightOrb2
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, PowAugment, NaturallyAugmentedSkill {
+  const _QiCrestBlossomingLightOrb2();
+
+  @override
+  String get prettyName => 'Qi Crest Blossoming Light Orb: POW ↑';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[qiCrestBlossomingLightOrbQigongGain];
+
+  @override
+  DamageSpell get baseSkill => qiCrestBlossomingLightOrb;
+
+  @override
+  double get pow => 8;
+
+  @override
+  List<NaturalAugment> get naturalAugments =>
+      const <NaturalAugment>[qiCrestBlossomingLightOrbQigongPow];
+}
+
+class _QiCrestBlossomingLightOrbQigongPow
+    with StackBasedEffect, StackBasedAugment, PowIncreasePerStackAugment
+    implements NaturalAugment {
+  const _QiCrestBlossomingLightOrbQigongPow();
+
+  @override
+  DamageSpell get baseSkill => qiCrestBlossomingLightOrb;
+
+  @override
+  String get description => 'Additional POW for Qigong';
+
+  @override
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    LearnedSkillRequirement(qiCrestBlossomingLightOrb2),
+  ];
+
+  @override
+  double get pow => 3;
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int? get stackCountCap => stackType.inherentCap;
+
+  @override
+  int get stackCountRequirement => 0;
 }
 
 class _QiCrestStarPulseShot
@@ -408,6 +475,28 @@ class _MountainBreakingCannon2
 
   @override
   int get delay => -800;
+}
+
+class _MountainBreakingCannonDelay
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, DelayAugment {
+  const _MountainBreakingCannonDelay();
+
+  @override
+  String get prettyName => 'Mountain-Breaking Cannon: Delay ↓';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[mountainBreakingCannonQigongGain];
+
+  @override
+  DamageSpell get baseSkill => mountainBreakingCannon;
+
+  @override
+  int get delay => 2000;
 }
 
 class _QiCrestMountainBreakingCannon
@@ -649,6 +738,42 @@ class _ColorfulRainAdditionalQigong
   int get stackCountIncrease => 1;
 }
 
+class _ColorfulRainQigongRecoveryUp
+    with
+        UniqueSkill,
+        SkillAugmentSkill,
+        StackBasedEffect,
+        StackBasedAugment,
+        MultiplierMultiplyPerStackAugment
+    implements SpellAugmentSkill {
+  const _ColorfulRainQigongRecoveryUp();
+
+  @override
+  String get prettyName => 'Colorful Rain: Qigong Recovery ↑';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[colorfulRainQigongGain];
+
+  @override
+  DamageSpell get baseSkill => colorfulRain;
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int? get stackCountCap => stackType.inherentCap;
+
+  @override
+  int get stackCountRequirement => 0;
+
+  @override
+  double get multiplier => 0.04;
+}
+
 class _DirectAttackCounter extends BasicAttack
     implements DirectSpell, ConditionedEffect {
   const _DirectAttackCounter();
@@ -680,6 +805,39 @@ class _DirectAttackCounter extends BasicAttack
   @override
   List<EffectRequirement> get effectRequirements =>
       const <EffectRequirement>[RandomNumberRequirement(50)];
+}
+
+class _DirectAttackCounter2
+    with UniqueSkill, SkillAugmentSkill
+    implements
+        SpellAugmentSkill,
+        ConditionedEffect,
+        PowAugment,
+        MultiplierAugment {
+  const _DirectAttackCounter2();
+
+  @override
+  String get prettyName => 'Direct Attack Counter+';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[directAttackCounter];
+
+  @override
+  DamageSpell get baseSkill => directAttackCounter;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[RandomNumberRequirement(150)];
+
+  @override
+  double get pow => 15;
+
+  @override
+  double get multiplier => 15;
 }
 
 class _QigongEnvelopment
@@ -859,6 +1017,29 @@ class _FocusedGuard
   int get dmgReceivedBuffDuration => 1;
 }
 
+class _FocusedGuard2
+    with UniqueSkill, SkillAugmentSkill, DamageReceivedBuffAugment {
+  const _FocusedGuard2();
+
+  @override
+  String get prettyName => 'Focused Guard+';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[focusedGuard];
+
+  @override
+  UniqueSkill get baseSkill => focusedGuard;
+
+  @override
+  double get dmgReceivedBuff => 10;
+
+  @override
+  int get dmgReceivedBuffDuration => 0;
+}
+
 class _GatekeepersDuty
     with UniqueSkill
     implements ConditionedEffect, CustomRangeEffect, DefenseBuffer {
@@ -907,6 +1088,34 @@ class _PainToQigong
 
   @override
   int get stackCountIncrease => 1;
+}
+
+class _PainToQigong2
+    with UniqueSkill, SkillAugmentSkill
+    implements StackCountIncreaseAugment, ConditionedEffect {
+  const _PainToQigong2();
+
+  @override
+  String get prettyName => 'Pain to Qigong+';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[painToQigong];
+
+  @override
+  UniqueSkill get baseSkill => painToQigong;
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int get stackCountIncrease => 0;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[RandomNumberRequirement(160)];
 }
 
 class _QigongToStats
@@ -964,6 +1173,27 @@ class _ParSlay with UniqueSkill implements ConditionalMultiplierEnhancer {
 
   @override
   double get multiplierMultiply => 1.5;
+}
+
+class _ParSlay2
+    with UniqueSkill, SkillAugmentSkill, ConditionalDamageEnhancerAugment
+    implements ConditionalMultiplierEnhancerAugment {
+  const _ParSlay2();
+
+  @override
+  String get prettyName => 'PAR Slay+';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[parSlay];
+
+  @override
+  UniqueSkill get baseSkill => parSlay;
+
+  @override
+  double get multiplierMultiply => 0.3;
 }
 
 class _QigongFromParFoes

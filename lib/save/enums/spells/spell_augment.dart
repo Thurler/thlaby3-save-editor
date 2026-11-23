@@ -78,10 +78,14 @@ mixin SpellAugmentSkill on SkillAugmentSkill implements SpellAugment {
     restorativeQigongAilmentRecovery,
     qiCrestBlossomingLightOrbQigongGain,
     qiCrestBlossomingLightOrbParAffix,
+    qiCrestBlossomingLightOrb2,
     mountainBreakingCannonQigongGain,
     mountainBreakingCannon2,
+    mountainBreakingCannonDelay,
     colorfulRainQigongGain,
+    colorfulRainQigongRecoveryUp,
     qigongEnvelopment2,
+    directAttackCounter2,
   ];
 }
 

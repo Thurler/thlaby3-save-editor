@@ -244,33 +244,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Meiling skills
-  qiCrestBlossomingLightOrb2(
-    'Qi Crest Blossoming Light Orb: POW ↑',
-    3,
-    requirements: <UniqueSkill>[qiCrestBlossomingLightOrbQigongGain],
-  ),
-  directAttackCounter2(
-    'Direct Attack Counter+',
-    2,
-    requirements: <UniqueSkill>[directAttackCounter],
-  ),
-  mountainBreakingCannonDelay(
-    'Mountain-Breaking Cannon: Delay ↓',
-    2,
-    requirements: <UniqueSkill>[mountainBreakingCannonQigongGain],
-  ),
-  painToQigong2(
-    'Pain to Qigong+',
-    3,
-    requirements: <UniqueSkill>[painToQigong],
-  ),
-  parSlay2('PAR Slay+', 2, requirements: <UniqueSkill>[parSlay]),
-  colorfulRainQigongRecoveryUp(
-    'Colorful Rain: Qigong Recovery ↑',
-    2,
-    requirements: <UniqueSkill>[colorfulRainQigongGain],
-  ),
-  focusedGuard2('Focused Guard+', 2, requirements: <UniqueSkill>[focusedGuard]),
   qiCrestBlossomingLightOrbParBoost(
     'Qi Crest Blossoming Light Orb: PAR Boost',
     3,
