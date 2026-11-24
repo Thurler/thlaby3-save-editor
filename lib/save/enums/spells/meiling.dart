@@ -34,6 +34,9 @@ const SpellAugmentSkill qiCrestStarPulseShotQigongParAffix =
 const NaturalAugment qiCrestStarPulseShotQigongParAffixBoost =
     _QiCrestStarPulseShotQigongParAffixBoost();
 
+const DamageSpell masterfulEarthMovingStarPulseShot =
+    _MasterfulEarthMovingStarPulseShot();
+
 const DamageSpell mountainBreakingCannon = _MountainBreakingCannon();
 const SpellAugmentSkill mountainBreakingCannonQigongGain =
     _MountainBreakingCannonQigongGain();
@@ -51,6 +54,8 @@ const DamageSpell qiCrestMountainBreakingCannon =
 
 const DamageSpell masterfulMountainBreakingCannon =
     _MasterfulMountainBreakingCannon();
+const SpellAugmentSkill masterfulMountainBreakingCannonGuardPierce =
+    _MasterfulMountainBreakingCannonGuardPierce();
 
 const DamageSpell restorativeQigong = _RestorativeQigong();
 const SpellAugmentSkill restorativeQigongAilmentRecovery =
@@ -96,6 +101,8 @@ const SkillAugmentSkill parSlay2 = _ParSlay2();
 const UniqueSkill qigongFromParFoes = _QigongFromParFoes();
 
 const UniqueSkill jiQigongResultsTraining = _JiQigongResultsTraining();
+const SkillAugmentSkill jiQigongCulminationTraining =
+    _JiQigongCulminationTraining();
 
 const UniqueSkill jiQigongMuscleSolstice = _JiQigongMuscleSolstice();
 
@@ -433,6 +440,60 @@ class _QiCrestStarPulseShotQigongParAffixBoost
 
   @override
   int get parDuration => 1000;
+}
+
+class _MasterfulEarthMovingStarPulseShot
+    with UniqueSkill
+    implements DirectSpell, ConditionedEffect, StackCountIncreaser {
+  const _MasterfulEarthMovingStarPulseShot();
+
+  @override
+  String get prettyName =>
+      'Ultimate Star "Masterful Earth-Moving Star Pulse Shot"';
+
+  @override
+  int get cost => 5;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[qiCrestStarPulseShotQigongParAffix];
+
+  @override
+  int get mpCost => 17;
+
+  @override
+  int get delay => 4000;
+
+  @override
+  List<Element> get elements => const <Element>[Element.ntr, Element.spi];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.rowEnemy;
+
+  @override
+  int get accModifier => 0;
+
+  @override
+  double get defGuard => 50;
+
+  @override
+  double get mndGuard => 0;
+
+  @override
+  double get multiplier => 250;
+
+  @override
+  double get atkFactor => 150;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[StackCountRequirement(StackType.jiQigong, 1)];
+
+  @override
+  StackType get stackType => StackType.jiQigong;
+
+  @override
+  int get stackCountIncrease => -1;
 }
 
 class _MountainBreakingCannon
@@ -784,6 +845,31 @@ class _MasterfulMountainBreakingCannon
   @override
   List<EffectRequirement> get effectRequirements =>
       const <EffectRequirement>[StackCountRequirement(StackType.jiQigong, 1)];
+}
+
+class _MasterfulMountainBreakingCannonGuardPierce
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, GuardAugment {
+  const _MasterfulMountainBreakingCannonGuardPierce();
+
+  @override
+  String get prettyName => 'Masterful Mountain-Breaking Cannon: Guard Pierce';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[masterfulMountainBreakingCannon, painToQigong3];
+
+  @override
+  DamageSpell get baseSkill => masterfulMountainBreakingCannon;
+
+  @override
+  double get defGuard => -25;
+
+  @override
+  double get mndGuard => 0;
 }
 
 class _RestorativeQigong with UniqueSkill implements DirectSpell {
@@ -1589,6 +1675,46 @@ class _JiQigongResultsTraining
   @override
   List<EffectRequirement> get effectRequirements =>
       const <EffectRequirement>[StackCountRequirement(StackType.jiQigong, 1)];
+
+  @override
+  int get atkIncrease => 10;
+
+  @override
+  int get defIncrease => 10;
+
+  @override
+  int get magIncrease => 10;
+
+  @override
+  int get mndIncrease => 10;
+
+  @override
+  int get spdIncrease => 10;
+
+  @override
+  int get accIncrease => 10;
+
+  @override
+  int get evaIncrease => 10;
+}
+
+class _JiQigongCulminationTraining
+    with UniqueSkill, SkillAugmentSkill
+    implements AllIncreaseAugment {
+  const _JiQigongCulminationTraining();
+
+  @override
+  String get prettyName => 'Ji Qigong: Culmination of Training';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[painToQigong, jiQigongResultsTraining];
+
+  @override
+  UniqueSkill get baseSkill => jiQigongResultsTraining;
 
   @override
   int get atkIncrease => 10;

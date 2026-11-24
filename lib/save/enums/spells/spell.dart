@@ -72,6 +72,7 @@ mixin SpellSkill on UniqueSkill {
     blossomingLightOrb,
     qiCrestBlossomingLightOrb,
     qiCrestStarPulseShot,
+    masterfulEarthMovingStarPulseShot,
     mountainBreakingCannon,
     qiCrestMountainBreakingCannon,
     masterfulMountainBreakingCannon,

@@ -236,6 +236,11 @@ enum PassiveSkill with UniqueSkill {
     2,
     requirements: <UniqueSkill>[PassiveSkill.parRemovalDown],
   ),
+  jiQigong2(
+    'Ji Qigong: Duration ↑',
+    2,
+    requirements: <UniqueSkill>[PassiveSkill.masterfulQigongEnvelopment],
+  ),
   skill('Skill', 3);
 
   @override
@@ -255,27 +260,6 @@ enum PassiveSkill with UniqueSkill {
 }
 
 enum UncategorizedUniqueSkill with UniqueSkill {
-  // Meiling skills
-  masterfulEarthMovingStarPulseShot(
-    'Ultimate Star "Masterful Earth-Moving Star Pulse Shot"',
-    5,
-    requirements: <UniqueSkill>[qiCrestStarPulseShotQigongParAffix],
-  ),
-  masterfulMountainBreakingCannonGuardPierce(
-    'Masterful Mountain-Breaking Cannon: Guard Pierce',
-    3,
-    requirements: <UniqueSkill>[masterfulMountainBreakingCannon, painToQigong3],
-  ),
-  jiQigongCulminationTraining(
-    'Ji Qigong: Culmination of Training',
-    3,
-    requirements: <UniqueSkill>[painToQigong, jiQigongResultsTraining],
-  ),
-  jiQigong2(
-    'Ji Qigong: Duration ↑',
-    2,
-    requirements: <UniqueSkill>[PassiveSkill.masterfulQigongEnvelopment],
-  ),
   // Alice skills
   manipulatePuppet('Puppeteer Sign "Manipulate Puppet"', 3),
   artfulSacrifice('Magic Sign "Artful Sacrifice"', 3),

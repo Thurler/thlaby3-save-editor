@@ -98,6 +98,7 @@ mixin SkillAugmentSkill on UniqueSkill implements SkillAugment {
     parSlay2,
     focusedGuard2,
     gatekeepersDuty2,
+    jiQigongCulminationTraining,
   ];
 
   /// The augments that must be already applied when this augment is applied,
