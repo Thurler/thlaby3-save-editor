@@ -8,6 +8,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/stack_count.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
@@ -42,6 +43,8 @@ const SpellAugmentSkill mountainBreakingCannon2 = _MountainBreakingCannon2();
 const SpellAugmentSkill mountainBreakingCannonDelay =
     _MountainBreakingCannonDelay();
 const SpellAugmentSkill mountainBreakingCannon3 = _MountainBreakingCannon3();
+const SpellAugmentSkill mountainBreakingCannonQigongGain2 =
+    _MountainBreakingCannonQigongGain2();
 
 const DamageSpell qiCrestMountainBreakingCannon =
     _QiCrestMountainBreakingCannon();
@@ -62,6 +65,7 @@ const SpellAugmentSkill colorfulRainQigongRecoveryUp =
 
 const DamageSpell directAttackCounter = _DirectAttackCounter();
 const SpellAugmentSkill directAttackCounter2 = _DirectAttackCounter2();
+const SpellAugmentSkill directAttackCounter3 = _DirectAttackCounter3();
 
 const SpellSkill qigongEnvelopment = _QigongEnvelopment();
 const SpellAugmentSkill qigongEnvelopment2 = _QigongEnvelopment2();
@@ -82,6 +86,7 @@ const SkillAugmentSkill gatekeepersDuty2 = _GatekeepersDuty2();
 
 const UniqueSkill painToQigong = _PainToQigong();
 const SkillAugmentSkill painToQigong2 = _PainToQigong2();
+const SkillAugmentSkill painToQigong3 = _PainToQigong3();
 
 const UniqueSkill qigongToStats = _QigongToStats();
 
@@ -89,6 +94,10 @@ const UniqueSkill parSlay = _ParSlay();
 const SkillAugmentSkill parSlay2 = _ParSlay2();
 
 const UniqueSkill qigongFromParFoes = _QigongFromParFoes();
+
+const UniqueSkill jiQigongResultsTraining = _JiQigongResultsTraining();
+
+const UniqueSkill jiQigongMuscleSolstice = _JiQigongMuscleSolstice();
 
 class _BlossomingLightOrb with UniqueSkill implements DirectSpell {
   const _BlossomingLightOrb();
@@ -625,6 +634,35 @@ class _MountainBreakingCannon3
   int get delay => -800;
 }
 
+class _MountainBreakingCannonQigongGain2
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, ConditionedEffect, StackCountIncreaseAugment {
+  const _MountainBreakingCannonQigongGain2();
+
+  @override
+  String get prettyName => 'Mountain-Breaking Cannon: Qigong Gain+';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[mountainBreakingCannonDelay];
+
+  @override
+  SpellSkill get baseSkill => mountainBreakingCannon;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[RandomNumberRequirement(150)];
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int get stackCountIncrease => 0;
+}
+
 class _QiCrestMountainBreakingCannon
     with UniqueSkill
     implements
@@ -1023,6 +1061,39 @@ class _DirectAttackCounter2
   double get multiplier => 15;
 }
 
+class _DirectAttackCounter3
+    with UniqueSkill, SkillAugmentSkill
+    implements
+        SpellAugmentSkill,
+        ConditionedEffect,
+        PowAugment,
+        MultiplierAugment {
+  const _DirectAttackCounter3();
+
+  @override
+  String get prettyName => 'Direct Attack Counter++';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[directAttackCounter2];
+
+  @override
+  DamageSpell get baseSkill => directAttackCounter;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[RandomNumberRequirement(120)];
+
+  @override
+  double get pow => 15;
+
+  @override
+  double get multiplier => 15;
+}
+
 class _QigongEnvelopment
     with UniqueSkill
     implements SpellSkill, StackCountIncreaser {
@@ -1368,6 +1439,34 @@ class _PainToQigong2
       const <EffectRequirement>[RandomNumberRequirement(160)];
 }
 
+class _PainToQigong3
+    with UniqueSkill, SkillAugmentSkill
+    implements StackCountIncreaseAugment, ConditionedEffect {
+  const _PainToQigong3();
+
+  @override
+  String get prettyName => 'Pain to Qigong++';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[painToQigong2];
+
+  @override
+  UniqueSkill get baseSkill => painToQigong;
+
+  @override
+  StackType get stackType => StackType.qigong;
+
+  @override
+  int get stackCountIncrease => 0;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[RandomNumberRequirement(125)];
+}
+
 class _QigongToStats
     with
         UniqueSkill,
@@ -1470,4 +1569,111 @@ class _QigongFromParFoes
 
   @override
   int get stackCountIncrease => 2;
+}
+
+class _JiQigongResultsTraining
+    with UniqueSkill
+    implements ConditionedEffect, AllIncreaser {
+  const _JiQigongResultsTraining();
+
+  @override
+  String get prettyName => 'Ji Qigong: Results of Training';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[PassiveSkill.masterfulQigongEnvelopment];
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[StackCountRequirement(StackType.jiQigong, 1)];
+
+  @override
+  int get atkIncrease => 10;
+
+  @override
+  int get defIncrease => 10;
+
+  @override
+  int get magIncrease => 10;
+
+  @override
+  int get mndIncrease => 10;
+
+  @override
+  int get spdIncrease => 10;
+
+  @override
+  int get accIncrease => 10;
+
+  @override
+  int get evaIncrease => 10;
+}
+
+class _JiQigongMuscleSolstice
+    with UniqueSkill
+    implements ConditionedEffect, PermanentAllBuffer {
+  const _JiQigongMuscleSolstice();
+
+  @override
+  String get prettyName => 'Ji Qigong: Muscle Solstice';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[
+    PassiveSkill.masterfulQigongEnvelopment,
+    PassiveSkill.parRemovalDown2,
+  ];
+
+  @override
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    StackCountRequirement(StackType.jiQigong, 1),
+    SelfTurnStartRequirement(),
+  ];
+
+  @override
+  int get permAtkBuff => 1;
+
+  @override
+  double get permAtkBuffCap => 10;
+
+  @override
+  int get permDefBuff => 1;
+
+  @override
+  double get permDefBuffCap => 10;
+
+  @override
+  int get permMagBuff => 1;
+
+  @override
+  double get permMagBuffCap => 10;
+
+  @override
+  int get permMndBuff => 1;
+
+  @override
+  double get permMndBuffCap => 10;
+
+  @override
+  int get permSpdBuff => 1;
+
+  @override
+  double get permSpdBuffCap => 10;
+
+  @override
+  int get permAccBuff => 1;
+
+  @override
+  double get permAccBuffCap => 10;
+
+  @override
+  int get permEvaBuff => 1;
+
+  @override
+  double get permEvaBuffCap => 10;
 }

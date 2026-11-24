@@ -307,11 +307,11 @@ enum Character {
         9: gatekeepersDuty2,
       },
       LevelGate.seventh: <int, UniqueSkill>{
-        2: UncategorizedUniqueSkill.directAttackCounter3,
-        3: UncategorizedUniqueSkill.mountainBreakingCannonQigongGain2,
-        4: UncategorizedUniqueSkill.painToQigong3,
-        5: UncategorizedUniqueSkill.jiQigongResultsTraining,
-        6: UncategorizedUniqueSkill.jiQigongMuscleSolstice,
+        2: directAttackCounter3,
+        3: mountainBreakingCannonQigongGain2,
+        4: painToQigong3,
+        5: jiQigongResultsTraining,
+        6: jiQigongMuscleSolstice,
         9: bondsScarletDevilMansion3,
       },
       LevelGate.eighth: <int, UniqueSkill>{

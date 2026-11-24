@@ -85,11 +85,13 @@ mixin SpellAugmentSkill on SkillAugmentSkill implements SpellAugment {
     mountainBreakingCannon2,
     mountainBreakingCannonDelay,
     mountainBreakingCannon3,
+    mountainBreakingCannonQigongGain2,
     colorfulRainQigongGain,
     colorfulRainQigongRecoveryUp,
     qigongEnvelopment2,
     qigongEnvelopment3,
     directAttackCounter2,
+    directAttackCounter3,
   ];
 }
 

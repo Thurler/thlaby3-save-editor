@@ -94,6 +94,7 @@ mixin SkillAugmentSkill on UniqueSkill implements SkillAugment {
     initialQigongGain2,
     initialQigongGain3,
     painToQigong2,
+    painToQigong3,
     parSlay2,
     focusedGuard2,
     gatekeepersDuty2,

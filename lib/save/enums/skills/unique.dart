@@ -84,6 +84,8 @@ mixin UniqueSkill implements Skill {
     qigongToStats,
     parSlay,
     qigongFromParFoes,
+    jiQigongResultsTraining,
+    jiQigongMuscleSolstice,
   ];
 
   static const UniqueSkill dummy = _DummySkill();
@@ -254,34 +256,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Meiling skills
-  directAttackCounter3(
-    'Direct Attack Counter++',
-    2,
-    requirements: <UniqueSkill>[directAttackCounter2],
-  ),
-  mountainBreakingCannonQigongGain2(
-    'Mountain-Breaking Cannon: Qigong Gain+',
-    2,
-    requirements: <UniqueSkill>[mountainBreakingCannonDelay],
-  ),
-  painToQigong3(
-    'Pain to Qigong++',
-    3,
-    requirements: <UniqueSkill>[painToQigong2],
-  ),
-  jiQigongResultsTraining(
-    'Ji Qigong: Results of Training',
-    3,
-    requirements: <UniqueSkill>[PassiveSkill.masterfulQigongEnvelopment],
-  ),
-  jiQigongMuscleSolstice(
-    'Ji Qigong: Muscle Solstice',
-    3,
-    requirements: <UniqueSkill>[
-      PassiveSkill.masterfulQigongEnvelopment,
-      PassiveSkill.parRemovalDown2,
-    ],
-  ),
   masterfulEarthMovingStarPulseShot(
     'Ultimate Star "Masterful Earth-Moving Star Pulse Shot"',
     5,
