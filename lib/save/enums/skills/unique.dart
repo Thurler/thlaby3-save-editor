@@ -247,6 +247,21 @@ enum PassiveSkill with UniqueSkill {
     2,
     requirements: <UniqueSkill>[PassiveSkill.masterfulQigongEnvelopment],
   ),
+  manipulatePuppetShanghaiOption(
+    'Manipulate Puppet: Shanghai Dolls Option',
+    3,
+    requirements: <UniqueSkill>[manipulatePuppet2],
+  ),
+  manipulatePuppetDuration(
+    'Manipulate Puppet: Duration ↑',
+    3,
+    requirements: <UniqueSkill>[manipulatePuppet2],
+  ),
+  efficientPuppeteering(
+    'Efficient Puppeteering',
+    3,
+    requirements: <UniqueSkill>[quickCharge, mAliceCannonAlice],
+  ),
   skill('Skill', 3);
 
   @override
@@ -267,40 +282,10 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Alice skills
-  manipulatePuppetShanghaiOption(
-    'Manipulate Puppet: Shanghai Dolls Option',
-    3,
-    requirements: <UniqueSkill>[manipulatePuppet2],
-  ),
-  manipulatePuppetDuration(
-    'Manipulate Puppet: Duration ↑',
-    3,
-    requirements: <UniqueSkill>[manipulatePuppet2],
-  ),
-  tripwireWireArt(
-    'Tripwire: Wire Art',
-    3,
-    requirements: <UniqueSkill>[tripwire],
-  ),
-  tripwire2(
-    'Tripwire: Damage Multiplier ↑',
-    3,
-    requirements: <UniqueSkill>[tripwire],
-  ),
-  soldierOfCross(
-    'Sword Sign "Soldier of Cross"',
-    3,
-    requirements: <UniqueSkill>[inorganicExpert],
-  ),
-  efficientPuppeteering(
-    'Efficient Puppeteering',
-    3,
-    requirements: <UniqueSkill>[quickCharge, mAliceCannonAlice],
-  ),
   manipulatePuppetHouraiOption(
     'Manipulate Puppet: Hanged Hourai Dolls Option',
     3,
-    requirements: <UniqueSkill>[manipulatePuppetShanghaiOption],
+    requirements: <UniqueSkill>[PassiveSkill.manipulatePuppetShanghaiOption],
   ),
   mercilessPursuit2(
     'Merciless Pursuit+',
@@ -331,12 +316,12 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   manipulatePuppetMpCut(
     'Manipulate Puppet: MP Cut',
     3,
-    requirements: <UniqueSkill>[manipulatePuppetShanghaiOption],
+    requirements: <UniqueSkill>[PassiveSkill.manipulatePuppetShanghaiOption],
   ),
   manipulatePuppetDuration2(
     'Manipulate Puppet: Duration ↑+',
     3,
-    requirements: <UniqueSkill>[manipulatePuppetDuration],
+    requirements: <UniqueSkill>[PassiveSkill.manipulatePuppetDuration],
   ),
   tripwireHighWireArt(
     'Tripwire: Highly-Skilled Wire Art',
@@ -412,7 +397,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
     5,
     requirements: <UniqueSkill>[
       quickCharge2,
-      efficientPuppeteering,
+      PassiveSkill.efficientPuppeteering,
       mAliceCannonAlice2,
     ],
   ),

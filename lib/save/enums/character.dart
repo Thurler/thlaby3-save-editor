@@ -427,12 +427,12 @@ enum Character {
         9: mAliceCannonAlice,
       },
       LevelGate.fourth: <int, UniqueSkill>{
-        0: UncategorizedUniqueSkill.manipulatePuppetShanghaiOption,
-        1: UncategorizedUniqueSkill.manipulatePuppetDuration,
-        2: UncategorizedUniqueSkill.tripwireWireArt,
-        3: UncategorizedUniqueSkill.tripwire2,
-        8: UncategorizedUniqueSkill.soldierOfCross,
-        9: UncategorizedUniqueSkill.efficientPuppeteering,
+        0: PassiveSkill.manipulatePuppetShanghaiOption,
+        1: PassiveSkill.manipulatePuppetDuration,
+        2: tripwireWireArt,
+        3: tripwire2,
+        8: soldierOfCross,
+        9: PassiveSkill.efficientPuppeteering,
       },
       LevelGate.fifth: <int, UniqueSkill>{
         0: UncategorizedUniqueSkill.manipulatePuppetHouraiOption,

@@ -1,6 +1,7 @@
 import 'package:thlaby3_save_editor/save/enums/character.dart';
 import 'package:thlaby3_save_editor/save/enums/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/ailment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/buff.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/conditional_damage.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/debuff.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/race.dart';
@@ -28,6 +29,10 @@ const SpellAugmentSkill shanghaiDollsHvy = _ShanghaiDollsHvy();
 const DamageSpell hangedHouraiDolls = _HangedHouraiDolls();
 
 const DamageSpell tripwire = _Tripwire();
+const SpellAugmentSkill tripwireWireArt = _TripwireWireArt();
+const SpellAugmentSkill tripwire2 = _Tripwire2();
+
+const SpellSkill soldierOfCross = _SoldierOfCross();
 
 const RaceSlayerSkill inorganicExpert = _InorganicExpert();
 const SkillAugmentSkill inorganicExpert2 = _InorganicExpert2();
@@ -38,7 +43,17 @@ const UniqueSkill dollGuard = _DollGuard();
 
 const UniqueSkill mAliceCannonAlice = _MAliceCannonAlice();
 
-class _ManipulatePuppet with UniqueSkill implements FollowUpTriggererSpell {
+abstract class _AliceSpell
+    with UniqueSkill
+    implements SpellSkill, NaturallyAugmentedSkill {
+  const _AliceSpell();
+
+  @override
+  List<NaturalAugment> get naturalAugments =>
+      <NaturalAugment>[_EfficientPuppeteering(this)];
+}
+
+class _ManipulatePuppet extends _AliceSpell implements FollowUpTriggererSpell {
   const _ManipulatePuppet();
 
   @override
@@ -116,7 +131,7 @@ class _PuppeteeringFollowUp extends BasicAttack implements MagicSpell {
   SpellTargetMode get targetMode => SpellTargetMode.followUp;
 }
 
-class _ArtfulSacrifice with UniqueSkill implements MagicSpell {
+class _ArtfulSacrifice extends _AliceSpell implements MagicSpell {
   const _ArtfulSacrifice();
 
   @override
@@ -201,7 +216,7 @@ class _ArtfulSacrificeGunpowder
   double get mndGuard => -50;
 }
 
-class _ShanghaiDolls with UniqueSkill implements MagicSpell {
+class _ShanghaiDolls extends _AliceSpell implements MagicSpell {
   const _ShanghaiDolls();
 
   @override
@@ -265,7 +280,7 @@ class _ShanghaiDollsHvy
   int get hvyDuration => 20000;
 }
 
-class _HangedHouraiDolls with UniqueSkill implements MagicSpell {
+class _HangedHouraiDolls extends _AliceSpell implements MagicSpell {
   const _HangedHouraiDolls();
 
   @override
@@ -305,8 +320,7 @@ class _HangedHouraiDolls with UniqueSkill implements MagicSpell {
   double get multiplier => 158;
 }
 
-class _Tripwire
-    with UniqueSkill
+class _Tripwire extends _AliceSpell
     implements MagicSpell, ParalysisInflictor, HeavyInflictor, SpeedDebuffer {
   const _Tripwire();
 
@@ -363,6 +377,84 @@ class _Tripwire
 
   @override
   double get spdDebuffChance => 90;
+}
+
+class _TripwireWireArt
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, PowAugment, ConditionedEffect {
+  const _TripwireWireArt();
+
+  @override
+  String get prettyName => 'Tripwire: Wire Art';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[tripwire];
+
+  @override
+  DamageSpell get baseSkill => tripwire;
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[TargetWithCondition('PAR, HVY, or SPD debuff')];
+
+  @override
+  double get pow => 20;
+}
+
+class _Tripwire2
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, MultiplierAugment {
+  const _Tripwire2();
+
+  @override
+  String get prettyName => 'Tripwire: Damage Multiplier ↑';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[tripwire];
+
+  @override
+  DamageSpell get baseSkill => tripwire;
+
+  @override
+  double get multiplier => 20;
+}
+
+class _SoldierOfCross extends _AliceSpell
+    implements SpellSkill, DamageReceivedBuffer {
+  const _SoldierOfCross();
+
+  @override
+  String get prettyName => 'Sword Sign "Soldier of Cross"';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[inorganicExpert];
+
+  @override
+  int get mpCost => 7;
+
+  @override
+  int get delay => 8000;
+
+  @override
+  List<Element> get elements => const <Element>[Element.phy];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.singleAlly;
+
+  @override
+  double get dmgReceivedBuff => 20;
+
+  @override
+  int get dmgReceivedBuffDuration => 1;
 }
 
 class _InorganicExpert
@@ -475,4 +567,22 @@ class _MAliceCannonAlice
 
   @override
   int get magIncrease => 10;
+}
+
+class _EfficientPuppeteering implements NaturalAugment, DelayAugment {
+  @override
+  final SpellSkill baseSkill;
+
+  const _EfficientPuppeteering(this.baseSkill);
+
+  @override
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    LearnedSkillRequirement(PassiveSkill.efficientPuppeteering),
+  ];
+
+  @override
+  String get description => PassiveSkill.efficientPuppeteering.prettyName;
+
+  @override
+  int get delay => 500;
 }

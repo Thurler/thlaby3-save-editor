@@ -99,6 +99,8 @@ mixin SpellAugmentSkill on SkillAugmentSkill implements SpellAugment {
     artfulSacrificeGunpowder,
     shanghaiDollsHvy,
     manipulatePuppet2,
+    tripwireWireArt,
+    tripwire2,
   ];
 }
 
