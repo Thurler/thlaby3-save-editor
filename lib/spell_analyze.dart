@@ -2904,6 +2904,11 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
       par.duration += augment.parDuration;
       par.chance += augment.parChance;
     }
+    if (augment is HeavyAugment) {
+      didAugment = true;
+      hvy.duration += augment.hvyDuration;
+      hvy.chance += augment.hvyChance;
+    }
     if (augment is TerrorAugment) {
       didAugment = true;
       trr.duration += augment.trrDuration;

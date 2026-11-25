@@ -2,6 +2,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 
 enum EnemyRace {
   youkai,
+  inorganic,
   other;
 }
 

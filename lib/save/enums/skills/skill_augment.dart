@@ -380,6 +380,17 @@ mixin ParalysisAugment on SkillAugment implements ParalysisInflictor {
   double get parChance;
 }
 
+/// A mixin for augments that change a skill's heavy infliction
+mixin HeavyAugment on SkillAugment implements HeavyInflictor {
+  /// How much the ailment duration increases by
+  @override
+  int get hvyDuration;
+
+  /// How much the ailment chance increases by
+  @override
+  double get hvyChance;
+}
+
 /// A mixin for augments that change a skill's silence infliction
 mixin SilenceAugment on SkillAugment implements SilenceInflictor {
   /// How much the ailment duration increases by
