@@ -2918,6 +2918,14 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
       didAugment = true;
       dth += augment.dthChance;
     }
+    if (augment is ParalysisMultiplierAugment) {
+      par.duration *= augment.parDurationMult;
+      par.chance *= augment.parChanceMult;
+    }
+    if (augment is HeavyMultiplierAugment) {
+      hvy.duration *= augment.hvyDurationMult;
+      hvy.chance *= augment.hvyChanceMult;
+    }
     return didAugment;
   }
 

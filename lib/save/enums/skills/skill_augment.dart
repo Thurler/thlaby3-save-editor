@@ -440,6 +440,16 @@ mixin ParalysisMultiplierAugment on SkillAugment {
   double get parChanceMult;
 }
 
+/// A mixin for augments that change a skill's heavy infliction
+/// multiplicatively
+mixin HeavyMultiplierAugment on SkillAugment {
+  /// How much the ailment duration is multiplied by
+  double get hvyDurationMult;
+
+  /// How much the ailment chance is multiplied by
+  double get hvyChanceMult;
+}
+
 /// A mixin for augments that change a skill's silence infliction
 /// multiplicatively
 mixin SilenceMultiplierAugment on SkillAugment {
