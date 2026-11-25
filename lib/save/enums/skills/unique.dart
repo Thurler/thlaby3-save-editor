@@ -89,6 +89,9 @@ mixin UniqueSkill implements Skill {
     jiQigongMuscleSolstice,
     // Alice unique skills
     inorganicExpert,
+    mercilessPursuit,
+    dollGuard,
+    mAliceCannonAlice,
   ];
 
   static const UniqueSkill dummy = _DummySkill();
@@ -264,30 +267,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Alice skills
-  manipulatePuppet2(
-    'Manipulate Puppet: POW ↑',
-    3,
-    requirements: <UniqueSkill>[manipulatePuppet],
-  ),
-  mercilessPursuit(
-    'Merciless Pursuit',
-    3,
-    requirements: <UniqueSkill>[manipulatePuppet],
-  ),
-  hangedHouraiDolls(
-    'Malediction "Hanged Hourai Dolls"',
-    3,
-    requirements: <UniqueSkill>[shanghaiDolls],
-  ),
-  dollGuard('Doll Guard', 3),
-  inorganicExpert2(
-    'Inorganic Expert+',
-    3,
-    requirements: <UniqueSkill>[inorganicExpert],
-  ),
-  // Copies from focus_reaction.dart
-  //quickCharge('Quick Charge', 3),
-  mAliceCannonAlice('MAlice Cannon (Alice)', 3),
   manipulatePuppetShanghaiOption(
     'Manipulate Puppet: Shanghai Dolls Option',
     3,
