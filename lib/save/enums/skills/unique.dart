@@ -87,6 +87,8 @@ mixin UniqueSkill implements Skill {
     qigongFromParFoes,
     jiQigongResultsTraining,
     jiQigongMuscleSolstice,
+    // Alice unique skills
+    inorganicExpert,
   ];
 
   static const UniqueSkill dummy = _DummySkill();
@@ -262,23 +264,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Alice skills
-  tripwire('Focus Power "Tripwire"', 3),
-  artfulSacrificeAcc(
-    'Artful Sacrifice: ACC Modifier ↑',
-    3,
-    requirements: <UniqueSkill>[artfulSacrifice],
-  ),
-  artfulSacrificeGunpowder(
-    'Artful Sacrifice: Gunpowder-Lobbing Witch',
-    3,
-    requirements: <UniqueSkill>[artfulSacrifice],
-  ),
-  shanghaiDollsHvy(
-    'Magically Luminous Shanghai Dolls: HVY Affix',
-    3,
-    requirements: <UniqueSkill>[shanghaiDolls],
-  ),
-  inorganicExpert('Inorganic Expert', 3),
   manipulatePuppet2(
     'Manipulate Puppet: POW ↑',
     3,

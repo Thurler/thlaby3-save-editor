@@ -411,11 +411,11 @@ enum Character {
         5: shanghaiDolls,
       },
       LevelGate.second: <int, UniqueSkill>{
-        3: UncategorizedUniqueSkill.tripwire,
-        4: UncategorizedUniqueSkill.artfulSacrificeAcc,
-        5: UncategorizedUniqueSkill.artfulSacrificeGunpowder,
-        6: UncategorizedUniqueSkill.shanghaiDollsHvy,
-        7: UncategorizedUniqueSkill.inorganicExpert,
+        3: tripwire,
+        4: artfulSacrificeAcc,
+        5: artfulSacrificeGunpowder,
+        6: shanghaiDollsHvy,
+        7: inorganicExpert,
       },
       LevelGate.third: <int, UniqueSkill>{
         0: UncategorizedUniqueSkill.manipulatePuppet2,

@@ -1,15 +1,28 @@
 import 'package:thlaby3_save_editor/save/enums/element.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/ailment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/debuff.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/race.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/spell_augment.dart';
 
 const SpellSkill manipulatePuppet = _ManipulatePuppet();
 
 const DamageSpell puppeteeringFollowUp = _PuppeteeringFollowUp();
 
 const DamageSpell artfulSacrifice = _ArtfulSacrifice();
+const SpellAugmentSkill artfulSacrificeAcc = _ArtfulSacrificeAcc();
+const SpellAugmentSkill artfulSacrificeGunpowder = _ArtfulSacrificeGunpowder();
 
 const DamageSpell shanghaiDolls = _ShanghaiDolls();
+const SpellAugmentSkill shanghaiDollsHvy = _ShanghaiDollsHvy();
+
+const DamageSpell tripwire = _Tripwire();
+
+const RaceSlayerSkill inorganicExpert = _InorganicExpert();
 
 class _ManipulatePuppet with UniqueSkill implements FollowUpTriggererSpell {
   const _ManipulatePuppet();
@@ -108,6 +121,51 @@ class _ArtfulSacrifice with UniqueSkill implements MagicSpell {
   double get multiplier => 120;
 }
 
+class _ArtfulSacrificeAcc
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, AccuracyAugment {
+  const _ArtfulSacrificeAcc();
+
+  @override
+  String get prettyName => 'Artful Sacrifice: ACC Modifier ↑';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[artfulSacrifice];
+
+  @override
+  DamageSpell get baseSkill => artfulSacrifice;
+
+  @override
+  int get accModifier => 16;
+}
+
+class _ArtfulSacrificeGunpowder
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, GuardAugment {
+  const _ArtfulSacrificeGunpowder();
+
+  @override
+  String get prettyName => 'Artful Sacrifice: Gunpowder-Lobbing Witch';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[artfulSacrifice];
+
+  @override
+  DamageSpell get baseSkill => artfulSacrifice;
+
+  @override
+  double get defGuard => 50;
+
+  @override
+  double get mndGuard => -50;
+}
+
 class _ShanghaiDolls with UniqueSkill implements MagicSpell {
   const _ShanghaiDolls();
 
@@ -146,4 +204,113 @@ class _ShanghaiDolls with UniqueSkill implements MagicSpell {
 
   @override
   double get multiplier => 128;
+}
+
+class _ShanghaiDollsHvy
+    with UniqueSkill, SkillAugmentSkill
+    implements SpellAugmentSkill, HeavyAugment {
+  const _ShanghaiDollsHvy();
+
+  @override
+  String get prettyName => 'Magically Luminous Shanghai Dolls: HVY Affix';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[shanghaiDolls];
+
+  @override
+  DamageSpell get baseSkill => shanghaiDolls;
+
+  @override
+  double get hvyChance => 50;
+
+  @override
+  int get hvyDuration => 20000;
+}
+
+class _Tripwire
+    with UniqueSkill
+    implements MagicSpell, ParalysisInflictor, HeavyInflictor, SpeedDebuffer {
+  const _Tripwire();
+
+  @override
+  String get prettyName => 'Focus Power "Tripwire"';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+
+  @override
+  int get mpCost => 17;
+
+  @override
+  int get delay => 7000;
+
+  @override
+  List<Element> get elements => const <Element>[Element.phy];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.allEnemies;
+
+  @override
+  int get accModifier => 0;
+
+  @override
+  double get defGuard => 0;
+
+  @override
+  double get mndGuard => 50;
+
+  @override
+  double get magFactor => 80;
+
+  @override
+  double get multiplier => 240;
+
+  @override
+  double get parChance => 30;
+
+  @override
+  int get parDuration => 16000;
+
+  @override
+  double get hvyChance => 60;
+
+  @override
+  int get hvyDuration => 16000;
+
+  @override
+  int get spdDebuff => 9;
+
+  @override
+  double get spdDebuffChance => 90;
+}
+
+class _InorganicExpert
+    with UniqueSkill
+    implements RaceSlayerSkill, ConditionedEffect {
+  const _InorganicExpert();
+
+  @override
+  String get prettyName => 'Inorganic Expert';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+
+  @override
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[FrontlineSelfRequirement()];
+
+  @override
+  List<EnemyRace> get races => const <EnemyRace>[EnemyRace.inorganic];
+
+  @override
+  double get slayBonus => 12;
 }

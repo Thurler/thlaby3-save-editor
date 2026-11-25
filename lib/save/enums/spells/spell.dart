@@ -87,6 +87,7 @@ mixin SpellSkill on UniqueSkill {
     manipulatePuppet,
     artfulSacrifice,
     shanghaiDolls,
+    tripwire,
   ];
 }
 
