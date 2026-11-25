@@ -10,6 +10,9 @@ abstract interface class PercentDamageReducer {
   double get dmgReducedPercent;
 }
 
+/// A mixin to signal that a stat increase is flat instead of multiplicative
+mixin FlatIncreaser {}
+
 /// An interface for skills that provide a global attack stat increase
 abstract interface class AttackIncreaser {
   /// How much the stat is increased by, in percentage

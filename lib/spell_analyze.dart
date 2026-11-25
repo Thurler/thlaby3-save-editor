@@ -3228,6 +3228,7 @@ class DamageReductionReport extends SkillSubReport<DamageReductionReport> {
 }
 
 class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
+  bool isFlatIncrease;
   int atk;
   int def;
   int mag;
@@ -3246,6 +3247,7 @@ class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
     required this.spd,
     required this.acc,
     required this.eva,
+    required this.isFlatIncrease,
     super.customRange,
   });
 
@@ -3261,6 +3263,7 @@ class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
       : 0,
     eva =
         skill is EvasionIncreaser ? (skill as EvasionIncreaser).evaIncrease : 0,
+    isFlatIncrease = skill is FlatIncreaser,
     super.fromSkill();
 
   bool get increasesStats =>
@@ -3278,6 +3281,7 @@ class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
     spd: spd,
     acc: acc,
     eva: eva,
+    isFlatIncrease: isFlatIncrease,
   );
 
   @override
@@ -3352,14 +3356,16 @@ class StatIncreaseReport extends SkillSubReport<StatIncreaseReport> {
   List<Comparable<dynamic>> get comparisonAttributes =>
       <Comparable<dynamic>>[atk, def, mag, mnd, spd, acc, eva];
 
+  String get _flat => isFlatIncrease ? '+' : '';
+
   @override
-  String toReport() => 'ATK: ${atk > 0 ? atk : '--'} | '
-      'DEF: ${def > 0 ? def : '--'} | '
-      'MAG: ${mag > 0 ? mag : '--'} | '
-      'MND: ${mnd > 0 ? mnd : '--'} | '
-      'SPD: ${spd > 0 ? spd : '--'} | '
-      'ACC: ${acc > 0 ? acc : '--'} | '
-      'EVA: ${eva > 0 ? eva : '--'}';
+  String toReport() => 'ATK: ${atk > 0 ? '$_flat$atk' : '--'} | '
+      'DEF: ${def > 0 ? '$_flat$def' : '--'} | '
+      'MAG: ${mag > 0 ? '$_flat$mag' : '--'} | '
+      'MND: ${mnd > 0 ? '$_flat$mnd' : '--'} | '
+      'SPD: ${spd > 0 ? '$_flat$spd' : '--'} | '
+      'ACC: ${acc > 0 ? '$_flat$acc' : '--'} | '
+      'EVA: ${eva > 0 ? '$_flat$eva' : '--'}';
 }
 
 class ResistanceIncreaseReport
