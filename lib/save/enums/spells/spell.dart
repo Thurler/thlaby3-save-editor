@@ -2,6 +2,7 @@ import 'package:thlaby3_save_editor/save/enums/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/alice.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/meiling.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
@@ -82,6 +83,10 @@ mixin SpellSkill on UniqueSkill {
     colorfulRain,
     directAttackCounter,
     qigongEnvelopment,
+    // Alice spells
+    manipulatePuppet,
+    artfulSacrifice,
+    shanghaiDolls,
   ];
 }
 

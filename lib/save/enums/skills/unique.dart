@@ -2,6 +2,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/focus_reaction.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/synergy.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/alice.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/meiling.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
@@ -261,9 +262,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Alice skills
-  manipulatePuppet('Puppeteer Sign "Manipulate Puppet"', 3),
-  artfulSacrifice('Magic Sign "Artful Sacrifice"', 3),
-  shanghaiDolls('Malediction "Magically Luminous Shanghai Dolls"', 3),
   tripwire('Focus Power "Tripwire"', 3),
   artfulSacrificeAcc(
     'Artful Sacrifice: ACC Modifier ↑',

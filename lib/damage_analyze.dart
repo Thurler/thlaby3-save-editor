@@ -12,7 +12,7 @@ import 'package:thlaby3_save_editor/spell_analyze.dart';
 void main() {
   int level = 1;
   int maxLevel = 1000;
-  Character character = Character.meiling;
+  Character character = Character.alice;
   AttackerStats attacker = AttackerStats.fromCharacter(
     character,
     level,

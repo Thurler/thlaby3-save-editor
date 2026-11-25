@@ -4,6 +4,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/synergy.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/training.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
+import 'package:thlaby3_save_editor/save/enums/spells/alice.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/meiling.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
@@ -405,9 +406,9 @@ enum Character {
     ],
     <LevelGate, Map<int, UniqueSkill>>{
       LevelGate.first: <int, UniqueSkill>{
-        1: UncategorizedUniqueSkill.manipulatePuppet,
-        4: UncategorizedUniqueSkill.artfulSacrifice,
-        5: UncategorizedUniqueSkill.shanghaiDolls,
+        1: manipulatePuppet,
+        4: artfulSacrifice,
+        5: shanghaiDolls,
       },
       LevelGate.second: <int, UniqueSkill>{
         3: UncategorizedUniqueSkill.tripwire,

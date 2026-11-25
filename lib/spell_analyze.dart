@@ -35,9 +35,9 @@ typedef ConditionalDamageIncrease = ({
 });
 
 void main() {
-  int maxLevel = 1;
+  int maxLevel = 1000;
   Iterable<SkillReport> char = makeReports(
-    Character.meiling,
+    Character.alice,
     level: maxLevel,
   ).values.expand(
     (List<SkillReport> reports) => reports,
