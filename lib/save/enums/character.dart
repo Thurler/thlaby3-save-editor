@@ -1,3 +1,4 @@
+import 'package:tfields/extensions.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/focus_reaction.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/synergy.dart';
@@ -1245,6 +1246,12 @@ enum Character {
       (Map<int, UniqueSkill> skillMap) => skillMap.values,
     );
   }
+
+  /// Returns the level gate associated with a given [skill]
+  LevelGate? levelGateForSkill(UniqueSkill skill) =>
+      uniqueSkills.keys.firstWhereOrNull(
+    (LevelGate level) => uniqueSkills[level]!.values.contains(skill),
+  );
 
   /// A map for additional requirements to be applied alongside the skill's
   /// requirements. Usually used by generic skills that occupy different

@@ -11,14 +11,30 @@ import 'package:thlaby3_save_editor/spell_analyze.dart';
 
 void main() {
   int level = 1;
+  int maxLevel = 1000;
   Character character = Character.meiling;
-  AttackerStats attacker =
-      AttackerStats.fromCharacter(character, level).withBonuses(
+  AttackerStats attacker = AttackerStats.fromCharacter(
+    character,
+    level,
+  ).withBonuses(
     levelbonus: const AttackerStats.zero(),
     library: const AttackerStats.zero(),
     equip1: const AttackerStats.zero(),
     equip2: const AttackerStats.zero(),
     equip3: const AttackerStats.zero(),
+  );
+  attacker = attacker.withMultipliers(
+    <AttackerStats>[
+      // Character buffs
+      const AttackerStats(
+        atk: Stat(0),
+        def: Stat(0),
+        mag: Stat(0),
+        mnd: Stat(0),
+        spd: Stat(0),
+        acc: Stat(0),
+      ),
+    ],
   );
   DefenderStats defender = const DefenderStats(
     // atk: 109
@@ -42,7 +58,14 @@ void main() {
     character,
     applyDamageDealtBuffs: false,
     userDamageBuffIncreases: damageBuffIncreases,
-    level: level,
+    level: maxLevel,
+    userStackCaps: <StackType, int>{
+      StackType.turns: 3,
+      StackType.synergyCount: 0,
+      StackType.targetBuffs: 100,
+      StackType.targetDebuffs: 50,
+      StackType.missingHp: 50,
+    },
   );
   Map<UniqueSkill, DamageSpellData> damageReportBySkill =
       <UniqueSkill, DamageSpellData>{};
@@ -53,15 +76,16 @@ void main() {
       damageReportBySkill[skill] = data;
     }
   }
+  printSkills(damageReportBySkill, attacker, defender, showCompleteData: true);
   printSkills(damageReportBySkill, attacker, defender);
   for (MapEntry<String, double> increase in damageBuffIncreases.entries) {
     print('+ ${increase.key}: ${increase.value}\n');
-    printSkills(
-      damageReportBySkill,
-      attacker,
-      defender,
-      damageIncrease: increase,
-    );
+    //printSkills(
+    //  damageReportBySkill,
+    //  attacker,
+    //  defender,
+    //  damageIncrease: increase,
+    //);
   }
 }
 
@@ -92,7 +116,7 @@ void printSkills(
 
 void printOutcomes(
   List<DamageAnalysis> outcomes, {
-  bool includeRequirements = false,
+  bool includeRequirements = true,
 }) {
   DamageAnalysis? previous;
   for (DamageAnalysis outcome in outcomes) {
@@ -235,6 +259,22 @@ class AttackerStats {
       ),
     );
   }
+
+  AttackerStats withMultiplier(AttackerStats multiplier) => AttackerStats(
+    atk: atk * (1 + multiplier.atk / 100),
+    def: def * (1 + multiplier.def / 100),
+    mag: mag * (1 + multiplier.mag / 100),
+    mnd: mnd * (1 + multiplier.mnd / 100),
+    spd: spd * (1 + multiplier.spd / 100),
+    acc: acc * (1 + multiplier.acc / 100),
+  );
+
+  AttackerStats withMultipliers(List<AttackerStats> multipliers) =>
+      multipliers.fold(
+    this,
+    (AttackerStats result, AttackerStats multiplier) =>
+        result.withMultiplier(multiplier),
+  );
 }
 
 class DefenderStats {

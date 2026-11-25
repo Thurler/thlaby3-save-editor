@@ -463,6 +463,7 @@ class _NoviceHandmadeBarrier3
         StackBasedEffect,
         StackBasedAugment,
         TurnCountBasedAugment,
+        DamageDealtBuffAugment,
         DamageDealtBuffPerStackEffect
     implements SpellAugmentSkill {
   static const int buffCap = 40;

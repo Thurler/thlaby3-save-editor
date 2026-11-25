@@ -1,5 +1,7 @@
 // ignore_for_file: avoid_print, unreachable_from_main
 
+import 'dart:math';
+
 import 'package:meta/meta.dart';
 import 'package:tfields/extensions.dart';
 import 'package:thlaby3_save_editor/save/enums/character.dart';
@@ -33,7 +35,11 @@ typedef ConditionalDamageIncrease = ({
 });
 
 void main() {
-  Iterable<SkillReport> char = makeReports(Character.meiling).values.expand(
+  int maxLevel = 1;
+  Iterable<SkillReport> char = makeReports(
+    Character.meiling,
+    level: maxLevel,
+  ).values.expand(
     (List<SkillReport> reports) => reports,
   );
   printReports(
@@ -241,6 +247,7 @@ Map<UniqueSkill, List<SkillReport>> makeReports(
   Character character, {
   int level = 1000,
   bool applyDamageDealtBuffs = true,
+  Map<StackType, int> userStackCaps = const <StackType, int>{},
   Map<String, double>? userDamageBuffIncreases,
 }) {
   List<UniqueSkill> baseSkills = <UniqueSkill>[
@@ -278,7 +285,7 @@ Map<UniqueSkill, List<SkillReport>> makeReports(
       <String, ConditionalDamageIncrease>{};
   for (UniqueSkill skill in baseSkills) {
     reportsBySkill[skill] = skill is StackBasedSkill
-      ? SkillReport.fromStackBasedSkill(skill)
+      ? SkillReport.fromStackBasedSkill(skill, character, level, userStackCaps)
       : <SkillReport>[SkillReport.fromSkill(skill)];
     if (skill is DamageDealtBuffer) {
       damageBuffIncreases[skill.prettyName] =
@@ -317,7 +324,14 @@ Map<UniqueSkill, List<SkillReport>> makeReports(
     }
   }
   for (SkillAugment skill in augments) {
-    augmentReports(reportsBySkill[skill.baseSkill], skill, damageBuffIncreases);
+    augmentReports(
+      reportsBySkill[skill.baseSkill],
+      skill,
+      character,
+      level,
+      damageBuffIncreases,
+      userStackCaps,
+    );
     if (skill is ConditionalDamageEnhancerAugment) {
       UniqueSkill baseSkill = skill.baseSkill;
       double pow =
@@ -413,38 +427,61 @@ List<SkillReport> applyDamageDealtBuffsToReports(
 void augmentReports(
   List<SkillReport>? currentReports,
   SkillAugment skill,
+  Character character,
+  int maxLevel,
   Map<String, double> damageBuffIncreases,
+  Map<StackType, int> userStackCaps,
 ) {
   List<SkillReport> augmentedReports;
   if (skill is StackBasedAugment) {
-    Set<int> stacks = makeStacksForStackBasedEffect(skill);
+    Set<int> stacks = makeStacksForStackBasedEffect(skill, userStackCaps);
     augmentedReports = <SkillReport>[];
     for (int stackCount in stacks) {
       augmentedReports.addAll(
         currentReports?.map(
-          (SkillReport report) => report.augmentForStacks(skill, stackCount),
+          (SkillReport report) =>
+              report.augmentForStacks(skill, character, maxLevel, stackCount),
         ).nonNulls.toList() ?? <SkillReport>[],
       );
     }
   } else {
     augmentedReports = currentReports?.map(
-      (SkillReport report) => report.augment(skill),
+      (SkillReport report) => report.augment(skill, character, maxLevel),
     ).nonNulls.toList() ?? <SkillReport>[];
   }
   if (skill is NaturalAugmentChain) {
     for (NaturalAugment chainSkill in skill.chainAugments) {
-      augmentReports(augmentedReports, chainSkill, damageBuffIncreases);
+      augmentReports(
+        augmentedReports,
+        chainSkill,
+        character,
+        maxLevel,
+        damageBuffIncreases,
+        userStackCaps,
+      );
     }
   }
   currentReports?.addAll(augmentedReports);
   if (skill is DamageDealtBuffAugment) {
-    augmentDamageBuffIncreases(skill, damageBuffIncreases);
+    augmentDamageBuffIncreases(skill, damageBuffIncreases, userStackCaps);
   }
 }
 
-Set<int> makeStacksForStackBasedEffect(StackBasedEffect skill) {
+Set<int> makeStacksForStackBasedEffect(
+  StackBasedEffect skill,
+  Map<StackType, int> userStackCaps,
+) {
+  int? userCap = userStackCaps[skill.stackType];
   int? cap = skill.stackCountCap;
+  if (userCap != null && cap != null) {
+    cap = min(userCap, cap);
+  } else if (userCap != null && cap == null) {
+    cap = userCap;
+  }
   int requirement = skill.stackCountRequirement;
+  if (cap != null && cap < requirement) {
+    return const <int>{};
+  }
   Set<int> stacks = <int>{
     0,
     ...skill.stackType.hardcodedStackSamples.map(
@@ -469,12 +506,13 @@ Set<int> makeStacksForStackBasedEffect(StackBasedEffect skill) {
 void augmentDamageBuffIncreases(
   DamageDealtBuffAugment skill,
   Map<String, double> damageBuffIncreases,
+  Map<StackType, int> userStackCaps,
 ) {
   List<(String, double)> increases;
   if (skill is DamageDealtBuffPerStackEffect) {
     DamageDealtBuffPerStackEffect effectSkill =
         skill as DamageDealtBuffPerStackEffect;
-    increases = makeStacksForStackBasedEffect(effectSkill).map(
+    increases = makeStacksForStackBasedEffect(effectSkill, userStackCaps).map(
       (int stacks) => (
         '${skill.description} (${effectSkill.stackType.reportChar}: $stacks)',
         effectSkill.dmgDealtBuffForStacks(stacks),
@@ -682,13 +720,19 @@ class SkillReport {
     }
   }
 
-  static List<SkillReport> fromStackBasedSkill(StackBasedSkill skill) {
+  static List<SkillReport> fromStackBasedSkill(
+    StackBasedSkill skill,
+    Character character,
+    int maxLevel,
+    Map<StackType, int> userStackCaps,
+  ) {
     SkillReport baseReport = SkillReport.fromSkill(UniqueSkill.dummy).clone(
       baseSkillOverride: skill,
     );
-    Set<int> stacks = makeStacksForStackBasedEffect(skill);
+    Set<int> stacks = makeStacksForStackBasedEffect(skill, userStackCaps);
     return stacks.map(
-      (int stackCount) => baseReport.augmentForStacks(skill, stackCount),
+      (int stackCount) =>
+          baseReport.augmentForStacks(skill, character, maxLevel, stackCount),
     ).nonNulls.toList();
   }
 
@@ -731,7 +775,11 @@ class SkillReport {
     return newReport;
   }
 
-  SkillReport? _validateAugment(SkillAugment augment) {
+  SkillReport? _validateAugment(
+    SkillAugment augment,
+    Character character,
+    int maxLevel,
+  ) {
     SkillReport newReport = clone();
     if (
       augments.any(
@@ -757,11 +805,22 @@ class SkillReport {
           (augment as ConditionedEffect).effectRequirements;
       Iterable<LearnedSkillRequirement> skillRequirements =
           requirements.whereType<LearnedSkillRequirement>();
+      Iterable<int> requiredLevels = skillRequirements.map(
+        (LearnedSkillRequirement requirement) => requirement.skill,
+      ).map(
+        (UniqueSkill skill) => character.levelGateForSkill(skill)?.level,
+      ).nonNulls;
+      if (
+        requiredLevels.isNotEmpty &&
+        requiredLevels.any((int level) => level > maxLevel)
+      ) {
+        return null;
+      }
       Iterable<SkillAugmentSkill> requiredAugments = skillRequirements.map(
         (LearnedSkillRequirement requirement) => requirement.skill,
       ).whereType<SkillAugmentSkill>();
       if (
-        requiredAugments.isNotEmpty && !augments.containsAny(requiredAugments)
+        requiredAugments.isNotEmpty && !augments.containsAll(requiredAugments)
       ) {
         return null;
       }
@@ -889,8 +948,12 @@ class SkillReport {
     return didAugment;
   }
 
-  SkillReport? augment(SkillAugment augment) {
-    SkillReport? newReport = _validateAugment(augment);
+  SkillReport? augment(
+    SkillAugment augment,
+    Character character,
+    int maxLevel,
+  ) {
+    SkillReport? newReport = _validateAugment(augment, character, maxLevel);
     if (newReport == null) {
       return null;
     }
@@ -919,9 +982,15 @@ class SkillReport {
     return didAugment ? newReport : null;
   }
 
-  SkillReport? augmentForStacks(StackBasedEffect effect, int stackCount) {
-    SkillReport? newReport =
-        effect is StackBasedAugment ? _validateAugment(effect) : clone();
+  SkillReport? augmentForStacks(
+    StackBasedEffect effect,
+    Character character,
+    int maxLevel,
+    int stackCount,
+  ) {
+    SkillReport? newReport = effect is StackBasedAugment
+      ? _validateAugment(effect, character, maxLevel)
+      : clone();
     if (newReport == null) {
       return null;
     }

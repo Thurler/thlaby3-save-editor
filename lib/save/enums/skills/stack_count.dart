@@ -57,9 +57,9 @@ enum StackType implements Comparable<StackType> {
     StackType.turns => <int>[gap ~/ 4, gap ~/ 2, 3 * gap ~/ 4, gap],
     StackType.missingHp => <int>[gap ~/ 4, gap ~/ 2, 3 * gap ~/ 4, gap],
     StackType.targetDebuffs =>
-      List<int>.generate(gap ~/ 100, (int i) => (i + 1) * 100),
+      List<int>.generate(gap ~/ 50, (int i) => (i + 1) * 50),
     StackType.targetBuffs =>
-      List<int>.generate(gap ~/ 100, (int i) => (i + 1) * 100),
+      List<int>.generate(gap ~/ 50, (int i) => (i + 1) * 50),
     StackType.synergyCount => List<int>.generate(gap, (int i) => i + 1),
     StackType.qigong => <int>[gap ~/ 3, gap ~/ 2, gap],
     StackType.jiQigong => <int>[],
