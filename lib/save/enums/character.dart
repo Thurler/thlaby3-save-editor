@@ -1234,6 +1234,18 @@ enum Character {
     (Map<int, UniqueSkill> skillMap) => skillMap.values,
   );
 
+  /// A flattened version of [uniqueSkills], but capped for [level]
+  Iterable<UniqueSkill> flattenedUniqueSkillsForLevel(int level) {
+    return uniqueSkills.entries.where(
+      (MapEntry<LevelGate, Map<int, UniqueSkill>> entry) =>
+          entry.key.level <= level,
+    ).map(
+      (MapEntry<LevelGate, Map<int, UniqueSkill>> entry) => entry.value,
+    ).expand(
+      (Map<int, UniqueSkill> skillMap) => skillMap.values,
+    );
+  }
+
   /// A map for additional requirements to be applied alongside the skill's
   /// requirements. Usually used by generic skills that occupy different
   /// positions in different characters's trees
