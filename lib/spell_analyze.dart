@@ -283,14 +283,17 @@ Map<UniqueSkill, List<SkillReport>> makeReports(
   Map<String, AilmentData> ailmentIncreases = <String, AilmentData>{};
   Map<String, ConditionalDamageIncrease> conditionalDamageIncreases =
       <String, ConditionalDamageIncrease>{};
-  for (UniqueSkill skill in baseSkills) {
+  for (UniqueSkill baseSkill in baseSkills) {
+    UniqueSkill skill = baseSkill is FollowUpTriggererSpell
+      ? baseSkill.followUpSpell
+      : baseSkill;
     reportsBySkill[skill] = skill is StackBasedSkill
       ? SkillReport.fromStackBasedSkill(skill, character, level, userStackCaps)
       : <SkillReport>[
           SkillReport.fromSkill(
-            skill is FollowUpTriggererSpell ? skill.followUpSpell : skill,
-            additionalRequirements: skill is FollowUpTriggererSpell
-              ? skill.effectRequirements
+            skill,
+            additionalRequirements: baseSkill is FollowUpTriggererSpell
+              ? baseSkill.effectRequirements
               : const <EffectRequirement>[],
           ),
         ];
