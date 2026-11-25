@@ -128,7 +128,7 @@ class AttackerWithBuffsRequirement implements EffectRequirement {
   String toString() => 'Attacker has buffs';
 }
 
-/// A requirement that checks if the target has buffs tied to them
+/// A requirement that checks if the target has a condition tied to them
 class TargetWithCondition implements EffectRequirement {
   final String condition;
 
@@ -136,6 +136,16 @@ class TargetWithCondition implements EffectRequirement {
 
   @override
   String toString() => 'Target with $condition';
+}
+
+/// A requirement that checks if the owner has a condition tied to them
+class SelfWithCondition implements EffectRequirement {
+  final String condition;
+
+  const SelfWithCondition(this.condition);
+
+  @override
+  String toString() => 'Self with $condition';
 }
 
 /// A requirement that checks if any frontliner is afflicted with the specified
@@ -147,14 +157,6 @@ class FrontlineWithCondition implements EffectRequirement {
 
   @override
   String toString() => 'Any frontliner with $condition';
-}
-
-/// A requirement that checks if the user has the Focused status
-class SelfFocusedRequirement implements EffectRequirement {
-  const SelfFocusedRequirement();
-
-  @override
-  String toString() => 'Self with Focused effect';
 }
 
 /// A requirement that checks if the user has at least [stackCount] stacks of

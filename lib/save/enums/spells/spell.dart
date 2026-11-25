@@ -1,5 +1,6 @@
 import 'package:thlaby3_save_editor/save/enums/element.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/maribel.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/meiling.dart';
@@ -10,6 +11,7 @@ import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 enum SpellTargetMode {
   self,
   counter,
+  followUp,
   singleEnemy,
   rowEnemyDiminished,
   rowEnemy,
@@ -157,6 +159,13 @@ mixin CooldownSpell on SpellSkill {
 mixin ConditionedSpellSkill on SpellSkill {
   /// The requirements that must be met to make the spell selectable
   List<EffectRequirement> get castRequirements;
+}
+
+/// A mixin for spells that trigger a follow-up spell when certain conditions
+/// are met
+mixin FollowUpTriggererSpell on SpellSkill implements ConditionedEffect {
+  /// The spell that is triggered as a follow-up to this spell
+  SpellSkill get followUpSpell;
 }
 
 /// A mixin to unify attributes of spells that cause damage

@@ -286,7 +286,14 @@ Map<UniqueSkill, List<SkillReport>> makeReports(
   for (UniqueSkill skill in baseSkills) {
     reportsBySkill[skill] = skill is StackBasedSkill
       ? SkillReport.fromStackBasedSkill(skill, character, level, userStackCaps)
-      : <SkillReport>[SkillReport.fromSkill(skill)];
+      : <SkillReport>[
+          SkillReport.fromSkill(
+            skill is FollowUpTriggererSpell ? skill.followUpSpell : skill,
+            additionalRequirements: skill is FollowUpTriggererSpell
+              ? skill.effectRequirements
+              : const <EffectRequirement>[],
+          ),
+        ];
     if (skill is DamageDealtBuffer) {
       damageBuffIncreases[skill.prettyName] =
           (skill as DamageDealtBuffer).dmgDealtBuff;
@@ -642,7 +649,11 @@ class SkillReport {
     required this.stackCounts,
   });
 
-  SkillReport.fromSkill(UniqueSkill skill) :
+  SkillReport.fromSkill(
+    UniqueSkill skill, {
+    List<EffectRequirement> additionalRequirements =
+        const <EffectRequirement>[],
+  }) :
     probability = 100,
     baseSkill = skill,
     mpCost = skill is SpellSkill ? skill.mpCost : 0,
@@ -696,6 +707,7 @@ class SkillReport {
     stackCountIncrease = StackCountIncreaseReport.fromSkill(skill) {
     heal.associatedDamageReport = damage;
     List<EffectRequirement> complexRequirements = <EffectRequirement>[
+      ...additionalRequirements,
       if (skill is ConditionedEffect)
         ...(skill as ConditionedEffect).effectRequirements,
       if (skill is ConditionedFocusReactioner)
@@ -1514,6 +1526,7 @@ class PermanentBuff implements Comparable<PermanentBuff> {
 enum ReportEffectRange {
   self,
   counter,
+  followUp,
   singleEnemy,
   rowEnemy,
   rowEnemyDiminished,
@@ -1542,6 +1555,7 @@ enum ReportEffectRange {
       switch (mode) {
     SpellTargetMode.self => ReportEffectRange.self,
     SpellTargetMode.counter => ReportEffectRange.counter,
+    SpellTargetMode.followUp => ReportEffectRange.followUp,
     SpellTargetMode.singleEnemy => ReportEffectRange.singleEnemy,
     SpellTargetMode.rowEnemyDiminished => ReportEffectRange.rowEnemyDiminished,
     SpellTargetMode.rowEnemy => ReportEffectRange.rowEnemy,
@@ -1572,6 +1586,7 @@ enum ReportEffectRange {
       switch (range) {
     BuffAmplificationRange.self => ReportEffectRange.self,
     BuffAmplificationRange.counter => ReportEffectRange.counter,
+    BuffAmplificationRange.followUp => ReportEffectRange.followUp,
     BuffAmplificationRange.singleAlly => ReportEffectRange.singleAlly,
     BuffAmplificationRange.frontline => ReportEffectRange.allAllies,
     BuffAmplificationRange.singleEnemy => ReportEffectRange.singleEnemy,

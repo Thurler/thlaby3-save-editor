@@ -1351,7 +1351,7 @@ class _Combo
 
   @override
   List<EffectRequirement> get effectRequirements =>
-      const <EffectRequirement>[SelfFocusedRequirement()];
+      const <EffectRequirement>[SelfWithCondition('Focused effect')];
 }
 
 class _Combo2
@@ -1380,7 +1380,7 @@ class _Combo2
 
   @override
   List<EffectRequirement> get effectRequirements =>
-      const <EffectRequirement>[SelfFocusedRequirement()];
+      const <EffectRequirement>[SelfWithCondition('Focused effect')];
 }
 
 class _FocusedGuard

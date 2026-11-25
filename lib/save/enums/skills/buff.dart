@@ -131,6 +131,7 @@ abstract interface class PermanentAllBuffer
 enum BuffAmplificationRange {
   self,
   counter,
+  followUp,
   singleAlly,
   frontline,
   singleEnemy,
@@ -141,6 +142,7 @@ enum BuffAmplificationRange {
       switch (mode) {
     SpellTargetMode.self => BuffAmplificationRange.self,
     SpellTargetMode.counter => BuffAmplificationRange.counter,
+    SpellTargetMode.followUp => BuffAmplificationRange.followUp,
     SpellTargetMode.singleEnemy => BuffAmplificationRange.singleEnemy,
     SpellTargetMode.rowEnemyDiminished => BuffAmplificationRange.rowEnemy,
     SpellTargetMode.rowEnemy => BuffAmplificationRange.rowEnemy,

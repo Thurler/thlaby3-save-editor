@@ -278,7 +278,7 @@ class _HazyBarrierAttackAbsorption
     description = 'Hazy Buff Absorption (Focused)',
     effectRequirements = const <EffectRequirement>[
       LearnedSkillRequirement(PassiveSkill.maryMagician),
-      SelfFocusedRequirement(),
+      SelfWithCondition('Focused effect'),
     ];
 
   @override
@@ -709,7 +709,7 @@ class _DisorderlyBarrierExpansion
 
   @override
   List<EffectRequirement> get effectRequirements =>
-      const <EffectRequirement>[SelfFocusedRequirement()];
+      const <EffectRequirement>[SelfWithCondition('Focused effect')];
 }
 
 class _OverflowingAnomalousPower
