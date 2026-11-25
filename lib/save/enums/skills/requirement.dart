@@ -111,6 +111,17 @@ class FrontlineCharacterRequirement implements EffectRequirement {
   String toString() => '${character.name.upperCaseFirstChar()} in front';
 }
 
+/// A requirement that checks if the specified character is in the backline
+class BacklineCharacterRequirement implements EffectRequirement {
+  /// The character that must be in the backline
+  final Character character;
+
+  const BacklineCharacterRequirement(this.character);
+
+  @override
+  String toString() => '${character.name.upperCaseFirstChar()} in back';
+}
+
 /// A requirement that checks if the current character is the one starting a
 /// turn
 class SelfTurnStartRequirement implements EffectRequirement {
