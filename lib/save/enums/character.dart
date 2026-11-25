@@ -9,6 +9,39 @@ import 'package:thlaby3_save_editor/save/enums/spells/reimu.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 import 'package:thlaby3_save_editor/save/skill_tree.dart';
 
+/// A struct containing a character's base stats
+class BaseStats {
+  final double hp;
+  final double atk;
+  final double def;
+  final double mag;
+  final double mnd;
+  final double spd;
+  final int acc;
+  final int eva;
+
+  const BaseStats({
+    required this.hp,
+    required this.atk,
+    required this.def,
+    required this.mag,
+    required this.mnd,
+    required this.spd,
+    required this.acc,
+    required this.eva,
+  });
+
+  const BaseStats.zero() :
+    hp = 0,
+    atk = 0,
+    def = 0,
+    mag = 0,
+    mnd = 0,
+    spd = 0,
+    acc = 0,
+    eva = 0;
+}
+
 /// The characters in the game and the static data relating to their in-game
 /// attributes
 enum Character {
@@ -87,6 +120,16 @@ enum Character {
         11: trueFinalPrayer,
       },
     },
+    baseStats: BaseStats(
+      hp: 13.6,
+      atk: 10.8,
+      def: 9.8,
+      mag: 12.4,
+      mnd: 11.8,
+      spd: 11,
+      acc: 98,
+      eva: 2,
+    ),
   ),
   renko(
     <Mastery>[Mastery.cultural, Mastery.madness, Mastery.engineering],
@@ -166,6 +209,16 @@ enum Character {
         11: magicDamage2,
       },
     },
+    baseStats: BaseStats(
+      hp: 12.4,
+      atk: 7.8,
+      def: 8,
+      mag: 7.8,
+      mnd: 7.2,
+      spd: 11.4,
+      acc: 98,
+      eva: 4,
+    ),
   ),
   maribel(
     <Mastery>[Mastery.cultural, Mastery.divine, Mastery.arcane],
@@ -240,6 +293,16 @@ enum Character {
     additionalSkillRequirements: <UniqueSkill, List<Skill>>{
       focusedRecitation: <Skill>[quickCharge],
     },
+    baseStats: BaseStats(
+      hp: 9.8,
+      atk: 5.2,
+      def: 9.6,
+      mag: 12.4,
+      mnd: 8.8,
+      spd: 13,
+      acc: 108,
+      eva: 1,
+    ),
   ),
   meiling(
     <Mastery>[Mastery.vigor, Mastery.botanical, Mastery.heavy],
@@ -321,6 +384,16 @@ enum Character {
         6: PassiveSkill.jiQigong2,
       },
     },
+    baseStats: BaseStats(
+      hp: 18.2,
+      atk: 11.6,
+      def: 11.6,
+      mag: 4,
+      mnd: 8.8,
+      spd: 10.8,
+      acc: 98,
+      eva: 8,
+    ),
   ),
   alice(
     <Mastery>[Mastery.inorganic, Mastery.arcane, Mastery.engineering],
@@ -1172,10 +1245,14 @@ enum Character {
   /// The personalities this character has in the training skill tree
   final List<Personality> personalities;
 
+  /// The character's base stats
+  final BaseStats baseStats;
+
   const Character(
     this.masteries,
     this.personalities,
     this.uniqueSkills, {
     this.additionalSkillRequirements = const <UniqueSkill, List<Skill>>{},
+    this.baseStats = const BaseStats.zero(),
   });
 }
