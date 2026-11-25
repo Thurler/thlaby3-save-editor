@@ -63,6 +63,69 @@ mixin AllDebuffAmplifier
         AccuracyDebuffAmplifier,
         EvasionDebuffAmplifier {}
 
+/// An interface for skills that provide a attack debuff
+abstract interface class AttackDebuffer {
+  /// The debuff intensity
+  int get atkDebuff;
+
+  /// The debuff infliction chance
+  double get atkDebuffChance;
+}
+
+/// An interface for skills that provide a defense debuff
+abstract interface class DefenseDebuffer {
+  /// The debuff intensity
+  int get defDebuff;
+
+  /// The debuff infliction chance
+  double get defDebuffChance;
+}
+
+/// An interface for skills that provide a magic debuff
+abstract interface class MagicDebuffer {
+  /// The debuff intensity
+  int get magDebuff;
+
+  /// The debuff infliction chance
+  double get magDebuffChance;
+}
+
+/// An interface for skills that provide a mind debuff
+abstract interface class MindDebuffer {
+  /// The debuff intensity
+  int get mndDebuff;
+
+  /// The debuff infliction chance
+  double get mndDebuffChance;
+}
+
+/// An interface for skills that provide a speed debuff
+abstract interface class SpeedDebuffer {
+  /// The debuff intensity
+  int get spdDebuff;
+
+  /// The debuff infliction chance
+  double get spdDebuffChance;
+}
+
+/// An interface for skills that provide a accuracy debuff
+abstract interface class AccuracyDebuffer {
+  /// The debuff intensity
+  int get accDebuff;
+
+  /// The debuff infliction chance
+  double get accDebuffChance;
+}
+
+/// An interface for skills that provide a evasion debuff
+abstract interface class EvasionDebuffer {
+  /// The debuff intensity
+  int get evaDebuff;
+
+  /// The debuff infliction chance
+  double get evaDebuffChance;
+}
+
 /// An interface for skills that provide a permanent attack debuff
 abstract interface class PermanentAttackDebuffer {
   /// The debuff intensity

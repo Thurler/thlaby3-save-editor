@@ -867,6 +867,7 @@ class SkillReport {
       augment is DelayAugment ||
       augment is CooldownAugment ||
       augment is MPCostAugment ||
+      augment is AccuracyAugment ||
       augment is ElementAugment
     ) {
       didAugment = true;
@@ -880,6 +881,9 @@ class SkillReport {
     }
     if (augment is MPCostAugment) {
       mpCost += augment.mpCost;
+    }
+    if (augment is AccuracyAugment) {
+      accModifier += augment.accModifier;
     }
     if (augment is ElementAugment) {
       elements.addAll(augment.elements);
@@ -2277,14 +2281,49 @@ class DebuffReport extends SkillSubReport<DebuffReport> {
     super.customRange,
   });
 
-  DebuffReport.fromSkill(_) :
-    atk = AilmentData.zero(),
-    def = AilmentData.zero(),
-    mag = AilmentData.zero(),
-    mnd = AilmentData.zero(),
-    spd = AilmentData.zero(),
-    acc = AilmentData.zero(),
-    eva = AilmentData.zero(),
+  DebuffReport.fromSkill(Skill skill) :
+    atk = skill is AttackDebuffer
+      ? AilmentData(
+          duration: (skill as AttackDebuffer).atkDebuff.toDouble(),
+          chance: (skill as AttackDebuffer).atkDebuffChance,
+        )
+      : AilmentData.zero(),
+    def = skill is DefenseDebuffer
+      ? AilmentData(
+          duration: (skill as DefenseDebuffer).defDebuff.toDouble(),
+          chance: (skill as DefenseDebuffer).defDebuffChance,
+        )
+      : AilmentData.zero(),
+    mag = skill is MagicDebuffer
+      ? AilmentData(
+          duration: (skill as MagicDebuffer).magDebuff.toDouble(),
+          chance: (skill as MagicDebuffer).magDebuffChance,
+        )
+      : AilmentData.zero(),
+    mnd = skill is MindDebuffer
+      ? AilmentData(
+          duration: (skill as MindDebuffer).mndDebuff.toDouble(),
+          chance: (skill as MindDebuffer).mndDebuffChance,
+        )
+      : AilmentData.zero(),
+    spd = skill is SpeedDebuffer
+      ? AilmentData(
+          duration: (skill as SpeedDebuffer).spdDebuff.toDouble(),
+          chance: (skill as SpeedDebuffer).spdDebuffChance,
+        )
+      : AilmentData.zero(),
+    acc = skill is AccuracyDebuffer
+      ? AilmentData(
+          duration: (skill as AccuracyDebuffer).accDebuff.toDouble(),
+          chance: (skill as AccuracyDebuffer).accDebuffChance,
+        )
+      : AilmentData.zero(),
+    eva = skill is EvasionDebuffer
+      ? AilmentData(
+          duration: (skill as EvasionDebuffer).evaDebuff.toDouble(),
+          chance: (skill as EvasionDebuffer).evaDebuffChance,
+        )
+      : AilmentData.zero(),
     super.fromSkill();
 
   bool get providesDebuff =>
@@ -2812,7 +2851,12 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
           chance: (skill as ParalysisInflictor).parChance,
         )
       : AilmentData.zero(),
-    hvy = AilmentData.zero(),
+    hvy = skill is HeavyInflictor
+      ? AilmentData(
+          duration: (skill as HeavyInflictor).hvyDuration.toDouble(),
+          chance: (skill as HeavyInflictor).hvyChance,
+        )
+      : AilmentData.zero(),
     sil = skill is SilenceInflictor
       ? AilmentData(
           duration: (skill as SilenceInflictor).silDuration.toDouble(),

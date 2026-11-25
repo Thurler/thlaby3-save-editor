@@ -7,6 +7,15 @@ abstract interface class ParalysisInflictor {
   double get parChance;
 }
 
+/// An interface for skills that cause heavy to be inflicted
+abstract interface class HeavyInflictor {
+  /// The ailment duration
+  int get hvyDuration;
+
+  /// The ailment chance
+  double get hvyChance;
+}
+
 /// An interface for skills that cause terror to be inflicted
 abstract interface class TerrorInflictor {
   /// The ailment duration

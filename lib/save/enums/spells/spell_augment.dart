@@ -174,6 +174,15 @@ mixin GuardAugment on SpellAugment {
   double get mndGuard;
 }
 
+/// A mixin for augments that change a spell's accuracy modifier
+mixin AccuracyAugment on SpellAugment {
+  @override
+  DamageSpell get baseSkill;
+
+  /// How much the accuracy modifier increases by
+  int get accModifier;
+}
+
 /// A mixin for augments that change a fixed hp percent damage
 mixin HpPercentDamageAugment on SpellAugment {
   /// How much more percentage of current HP is dealt as damage
