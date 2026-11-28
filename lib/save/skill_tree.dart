@@ -194,7 +194,7 @@ class SkillTree {
           column: skill.column,
           additionalRequirements: <Skill>[
             if (extra != null)
-              character.masteries[extra.index].skills[extra.level - 1],
+              character.personalities[extra.index].skills[extra.level - 1],
           ],
         ),
       );
