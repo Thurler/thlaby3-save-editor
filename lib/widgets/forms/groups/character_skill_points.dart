@@ -77,6 +77,7 @@ class CharacterSkillPointsFormWidget
   @override
   Widget build(BuildContext context) {
     return TGridRow(
+      crossAxisAlignment: CrossAxisAlignment.start,
       mdFlexLimit: 1,
       children: CharacterSkillPointsFormField.values.map(
         (CharacterSkillPointsFormField field) => TGridItem(child: form[field]),
