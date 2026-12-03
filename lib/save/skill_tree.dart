@@ -60,7 +60,10 @@ class SkillNode {
 
   /// The complete requirements for this skill node, adding the skill's base
   /// requirements with the additional requirements imposed by the tree
-  List<Skill> get requirements => skill.requirements + additionalRequirements;
+  List<Skill> get requirements => <Skill>[
+    ...skill.requirements,
+    ...additionalRequirements,
+  ];
 
   @override
   bool operator ==(Object other) => other is SkillNode && skill == other.skill;
@@ -83,6 +86,13 @@ class SkillTree {
   /// A getter that returns the skills set as an [Iterable], so that callers can
   /// iterate on the [SkillNode]s but not alter the contents of the set struct
   Iterable<SkillNode> get skills => _skills;
+
+  /// Makes a tree with the provided set of skill nodes
+  SkillTree.fromNodes(Iterable<SkillNode> nodes) {
+    for (SkillNode node in nodes) {
+      _skills.add(node);
+    }
+  }
 
   /// Creates a representation of a character's unique skill tree
   SkillTree.uniqueTree(Character character) {

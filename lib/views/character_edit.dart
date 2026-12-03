@@ -58,6 +58,10 @@ class CharacterEditState extends State<CharacterEditWidget>
       await log(TLogLevel.info, 'User consented to invalid data');
     }
 
+    // Automatically fix any training skills learned above the current level,
+    // refunding their points before the new data is built
+    _characterForm.unlearnInvalidSkills();
+
     // Get save file reference and commit changes to forms
     CharacterData newData = _characterForm.makeEntity(null);
     await log(TLogLevel.debug, 'New character data: $newData');

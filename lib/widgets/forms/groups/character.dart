@@ -8,12 +8,14 @@ import 'package:thlaby3_save_editor/save/enums/character.dart';
 import 'package:thlaby3_save_editor/save/levelbonus.dart';
 import 'package:thlaby3_save_editor/save/library.dart';
 import 'package:thlaby3_save_editor/save/shrine_item.dart';
+import 'package:thlaby3_save_editor/save/skill.dart';
 import 'package:thlaby3_save_editor/save/skill_tree.dart';
 import 'package:thlaby3_save_editor/widgets/forms/groups/character_basic.dart';
 import 'package:thlaby3_save_editor/widgets/forms/groups/character_level_bonus.dart';
 import 'package:thlaby3_save_editor/widgets/forms/groups/character_library.dart';
 import 'package:thlaby3_save_editor/widgets/forms/groups/character_shrine_items.dart';
 import 'package:thlaby3_save_editor/widgets/forms/groups/character_skill_points.dart';
+import 'package:thlaby3_save_editor/widgets/forms/groups/character_skills_tree.dart';
 
 /// An enumeration of the subforms we want in our character data form
 enum CharacterFormField
@@ -61,11 +63,11 @@ class CharacterForm extends TFormGroup<CharacterData, void, CharacterFormField>
   final CharacterSkillPointsFormKey _skillPointsFormKey =
       CharacterSkillPointsFormKey();
 
-  //final CharacterSkillLevelFormKey _uniqueSkillsFormKey =
-  //    CharacterSkillLevelFormKey();
+  final CharacterSkillTreeFormKey _uniqueSkillsFormKey =
+      CharacterSkillTreeFormKey();
 
-  //final CharacterSkillLevelFormKey _trainingSkillsFormKey =
-  //    CharacterSkillLevelFormKey();
+  final CharacterSkillTreeFormKey _trainingSkillsFormKey =
+      CharacterSkillTreeFormKey();
 
   final CharacterShrineItemsFormKey _shrineItemsFormKey =
       CharacterShrineItemsFormKey();
@@ -136,35 +138,35 @@ class CharacterForm extends TFormGroup<CharacterData, void, CharacterFormField>
       ),
     );
 
-    //addGenericForm(
-    //  formName: CharacterFormField.uniqueSkills,
-    //  key: _uniqueSkillsFormKey,
-    //  form: CharacterSkillLevelForm(
-    //    key: _genericSkillsFormKey,
-    //    initialValue: initialCommonSkillsValue,
-    //    onLevelChange: (_) => _onSkillLevelChange(),
-    //    dataOverrides: <Skill, ({bool? enabled, String? subtitle})>{
-    //      for ((int, Skill) indexSkill in tomeSkills.indexed)
-    //        indexSkill.$2: initialData.getCommonSkillLocked(indexSkill.$1)
-    //        ? (enabled: false, subtitle: TomeData.lockedMessage)
-    //        : (enabled: null, subtitle: null),
-    //    },
-    //    enabled: enabled,
-    //    setState: setState,
-    //  ),
-    //);
+    addGenericForm(
+      formName: CharacterFormField.uniqueSkills,
+      key: _uniqueSkillsFormKey,
+      form: CharacterSkillTreeForm(
+        key: _uniqueSkillsFormKey,
+        enabled: enabled,
+        setState: setState,
+        initialValue: initialData.skills.uniqueSkillTree,
+        initialLevel: initialData.level,
+        // Whenever a skill is learned / unlearned, update the unique skill
+        // points that are available to be spent
+        onSkillChange: _onUniqueLevelChange,
+      ),
+    );
 
-    //addGenericForm(
-    //  formName: CharacterFormField.trainingSkills,
-    //  key: _trainingSkillsFormKey,
-    //  form: CharacterSkillLevelForm(
-    //    key: _personalSkillsFormKey,
-    //    initialValue: initialPersonalSkillsValue,
-    //    onLevelChange: (_) => _onSkillLevelChange(),
-    //    enabled: enabled,
-    //    setState: setState,
-    //  ),
-    //);
+    addGenericForm(
+      formName: CharacterFormField.trainingSkills,
+      key: _trainingSkillsFormKey,
+      form: CharacterSkillTreeForm(
+        key: _trainingSkillsFormKey,
+        enabled: enabled,
+        setState: setState,
+        initialValue: initialData.skills.trainingSkillTree,
+        initialLevel: initialData.level,
+        // Whenever a skill is learned / unlearned, update the training skill
+        // points that are available to be spent
+        onSkillChange: _onTrainingLevelChange,
+      ),
+    );
 
     addGenericForm(
       formName: CharacterFormField.shrineItems,
@@ -207,7 +209,29 @@ class CharacterForm extends TFormGroup<CharacterData, void, CharacterFormField>
   }
 
   void _onCurrentLevelChange(int? newLevel) {
-    // We must cause a validation error on skill nodes above the current level
+    if (newLevel == null || newLevel <= 0) {
+      return;
+    }
+    // Refresh the skill trees so that nodes are redrawn as locked or available
+    // based on the character's new current level
+    _uniqueSkillsFormKey.currentState?.widget.group.toggleEnableForLevel(
+      newLevel,
+    );
+    _trainingSkillsFormKey.currentState?.widget.group.toggleEnableForLevel(
+      newLevel,
+    );
+  }
+
+  /// Unlearns every skill that is above the character's current level,
+  /// refunding level, refunding the spent points back to the appropriate unused
+  /// skill points count
+  void unlearnInvalidSkills() {
+    _uniqueSkillsFormKey.currentState?.widget.group.unlearnInvalidSkills(
+      basicData.level,
+    );
+    _trainingSkillsFormKey.currentState?.widget.group.unlearnInvalidSkills(
+      basicData.level,
+    );
   }
 
   void _onUniqueLevelChange() {
@@ -231,7 +255,7 @@ class CharacterForm extends TFormGroup<CharacterData, void, CharacterFormField>
       available += (min(level, 1000) - 100) ~/ 10;
     }
     // Subtract points for each skill learned based on its data
-    for (SkillNode node in initialData.skills.uniqueSkillTree.skills) {
+    for (SkillNode node in uniqueSkillTree.skills) {
       if (node.isLearned) {
         available -= node.skill.cost;
       }
@@ -254,8 +278,7 @@ class CharacterForm extends TFormGroup<CharacterData, void, CharacterFormField>
       }
       needed += 1;
     }
-    // Subtract points for each skill learned based on its data
-    for (SkillNode node in initialData.skills.trainingSkillTree.skills) {
+    for (SkillNode node in trainingSkillTree.skills) {
       if (node.isLearned) {
         available -= node.skill.cost;
       }
@@ -270,22 +293,27 @@ class CharacterForm extends TFormGroup<CharacterData, void, CharacterFormField>
   //}
 
   @override
-  CharacterData makeEntity(void additionalData) => CharacterData(
-    character: initialData.character,
-    level: basicData.level,
-    maxLevel: basicData.maxLevel,
-    mainEquipLevel: initialData.mainEquipLevel,
-    unusedUniqueSkillPoints: skillPointsData.$1,
-    unusedTrainingSkillPoints: skillPointsData.$2,
-    bp: basicData.battlePoints,
-    experience: basicData.exp,
-    libraryLevels: libraryData,
-    levelBonus: levelBonusData,
-    skills: initialData.skills,
-    shrineItems: shrineItemData,
-    mainEquips: initialData.mainEquips,
-    subEquips: initialData.subEquips,
-  );
+  CharacterData makeEntity(void additionalData) {
+    return CharacterData(
+      character: initialData.character,
+      level: basicData.level,
+      maxLevel: basicData.maxLevel,
+      mainEquipLevel: initialData.mainEquipLevel,
+      unusedUniqueSkillPoints: skillPointsData.$1,
+      unusedTrainingSkillPoints: skillPointsData.$2,
+      bp: basicData.battlePoints,
+      experience: basicData.exp,
+      libraryLevels: libraryData,
+      levelBonus: levelBonusData,
+      skills: SkillData(
+        uniqueSkillTree: uniqueSkillTree,
+        trainingSkillTree: trainingSkillTree,
+      ),
+      shrineItems: shrineItemData,
+      mainEquips: initialData.mainEquips,
+      subEquips: initialData.subEquips,
+    );
+  }
 
   CharacterBasic get basicData =>
       _basicFormKey.currentState?.value ??
@@ -303,11 +331,13 @@ class CharacterForm extends TFormGroup<CharacterData, void, CharacterFormField>
     initialData.unusedTrainingSkillPoints,
   );
 
-  //Map<Skill, int> get commonSkills =>
-  //    _genericSkillsFormKey.currentState?.value ?? initialCommonSkillsValue;
+  SkillTree get uniqueSkillTree =>
+      _uniqueSkillsFormKey.currentState?.value ??
+      initialData.skills.uniqueSkillTree;
 
-  //Map<Skill, int> get personalSkills =>
-  //   _personalSkillsFormKey.currentState?.value ?? initialPersonalSkillsValue;
+  SkillTree get trainingSkillTree =>
+      _trainingSkillsFormKey.currentState?.value ??
+      initialData.skills.trainingSkillTree;
 
   ShrineItemData get shrineItemData =>
       _shrineItemsFormKey.currentState?.value ?? initialData.shrineItems;
@@ -324,6 +354,8 @@ class CharacterForm extends TFormGroup<CharacterData, void, CharacterFormField>
     CharacterFormField.library,
     CharacterFormField.levelBonus,
     CharacterFormField.skillPoints,
+    CharacterFormField.uniqueSkills,
+    CharacterFormField.trainingSkills,
     CharacterFormField.shrineItems,
   ];
 }
