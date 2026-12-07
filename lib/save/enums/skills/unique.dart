@@ -89,9 +89,11 @@ mixin UniqueSkill implements Skill {
     jiQigongMuscleSolstice,
     // Alice unique skills
     inorganicExpert,
+    inorganicExpertDamageTaken,
     mercilessPursuit,
     dollGuard,
     mAliceCannonAlice,
+    dollCrusader,
   ];
 
   static const UniqueSkill dummy = _DummySkill();
@@ -262,6 +264,16 @@ enum PassiveSkill with UniqueSkill {
     3,
     requirements: <UniqueSkill>[quickCharge, mAliceCannonAlice],
   ),
+  manipulatePuppetHouraiOption(
+    'Manipulate Puppet: Hanged Hourai Dolls Option',
+    3,
+    requirements: <UniqueSkill>[PassiveSkill.manipulatePuppetShanghaiOption],
+  ),
+  suicideSquad(
+    'Suicide Squad',
+    4,
+    requirements: <UniqueSkill>[tripwire, artfulSacrifice, hangedHouraiDolls],
+  ),
   skill('Skill', 3);
 
   @override
@@ -282,37 +294,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Alice skills
-  manipulatePuppetHouraiOption(
-    'Manipulate Puppet: Hanged Hourai Dolls Option',
-    3,
-    requirements: <UniqueSkill>[PassiveSkill.manipulatePuppetShanghaiOption],
-  ),
-  mercilessPursuit2(
-    'Merciless Pursuit+',
-    2,
-    requirements: <UniqueSkill>[mercilessPursuit],
-  ),
-  littleLegion(
-    'War Sign "Little Legion"',
-    3,
-    requirements: <UniqueSkill>[tripwire2],
-  ),
-  tripwireAilmentBoost(
-    'Tripwire: Ailment Boost',
-    3,
-    requirements: <UniqueSkill>[tripwire2],
-  ),
-  suicideSquad(
-    'Suicide Squad',
-    4,
-    requirements: <UniqueSkill>[tripwire, artfulSacrifice, hangedHouraiDolls],
-  ),
-  dollCrusader('Doll Crusader', 3, requirements: <UniqueSkill>[dollGuard]),
-  inorganicExpertDamageTaken(
-    'Inorganic Expert: Damage Taken ↓ Augment',
-    3,
-    requirements: <UniqueSkill>[inorganicExpert2],
-  ),
   manipulatePuppetMpCut(
     'Manipulate Puppet: MP Cut',
     3,
@@ -336,14 +317,14 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   suicideSquadSize(
     'Suicide Squad: Squad Size ↑',
     3,
-    requirements: <UniqueSkill>[suicideSquad],
+    requirements: <UniqueSkill>[PassiveSkill.suicideSquad],
   ),
   returnInanimateness('Magic Puppeteering "Return Inanimateness"', 3),
   dollGuard2('Doll Guard+', 3, requirements: <UniqueSkill>[dollCrusader]),
   manipulatePuppetTripwireOption(
     'Manipulate Puppet: Tripwire Option',
     3,
-    requirements: <UniqueSkill>[manipulatePuppetHouraiOption],
+    requirements: <UniqueSkill>[PassiveSkill.manipulatePuppetHouraiOption],
   ),
   ailmentChance(
     'Ailment Chance ↑',

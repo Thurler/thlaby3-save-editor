@@ -16,7 +16,8 @@ enum StackType implements Comparable<StackType> {
   targetDebuffs('D'),
   synergyCount('C'),
   qigong('Qi', inherentCap: 10),
-  jiQigong('JiQi', inherentCap: 1);
+  jiQigong('JiQi', inherentCap: 1),
+  suicideSquad('SSq', inherentCap: 10);
 
   /// The string used in reports to indicate the stack's count
   final String reportChar;
@@ -41,6 +42,7 @@ enum StackType implements Comparable<StackType> {
     StackType.synergyCount => <int>[],
     StackType.qigong => <int>[1],
     StackType.jiQigong => <int>[1],
+    StackType.suicideSquad => <int>[1],
   };
 
   Iterable<int> get samplesForNoCap => switch (this) {
@@ -51,6 +53,7 @@ enum StackType implements Comparable<StackType> {
     StackType.synergyCount => <int>[],
     StackType.qigong => <int>[],
     StackType.jiQigong => <int>[],
+    StackType.suicideSquad => <int>[],
   };
 
   Iterable<int> samplesForGap(int gap) => switch (this) {
@@ -63,6 +66,7 @@ enum StackType implements Comparable<StackType> {
     StackType.synergyCount => List<int>.generate(gap, (int i) => i + 1),
     StackType.qigong => <int>[gap ~/ 3, gap ~/ 2, gap],
     StackType.jiQigong => <int>[],
+    StackType.suicideSquad => <int>[gap ~/ 3, gap ~/ 2, gap],
   };
 
   @override

@@ -8,6 +8,7 @@ import 'package:thlaby3_save_editor/save/enums/skills/race.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
+import 'package:thlaby3_save_editor/save/enums/skills/stack_count.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 import 'package:thlaby3_save_editor/save/enums/spells/spell.dart';
@@ -31,17 +32,25 @@ const DamageSpell hangedHouraiDolls = _HangedHouraiDolls();
 const DamageSpell tripwire = _Tripwire();
 const SpellAugmentSkill tripwireWireArt = _TripwireWireArt();
 const SpellAugmentSkill tripwire2 = _Tripwire2();
+const SpellAugmentSkill tripwireAilmentBoost = _TripwireAilmentBoost();
+
+const DamageSpell littleLegion = _LittleLegion();
 
 const SpellSkill soldierOfCross = _SoldierOfCross();
 
 const RaceSlayerSkill inorganicExpert = _InorganicExpert();
 const SkillAugmentSkill inorganicExpert2 = _InorganicExpert2();
+const RaceSlayReactioner inorganicExpertDamageTaken =
+    _InorganicExpertDamageTaken();
 
 const UniqueSkill mercilessPursuit = _MercilessPursuit();
+const SkillAugmentSkill mercilessPursuit2 = _MercilessPursuit2();
 
 const UniqueSkill dollGuard = _DollGuard();
 
 const UniqueSkill mAliceCannonAlice = _MAliceCannonAlice();
+
+const UniqueSkill dollCrusader = _DollCrusader();
 
 abstract class _AliceSpell
     with UniqueSkill
@@ -51,6 +60,25 @@ abstract class _AliceSpell
   @override
   List<NaturalAugment> get naturalAugments =>
       <NaturalAugment>[_EfficientPuppeteering(this)];
+}
+
+abstract class _DollSpell extends _AliceSpell {
+  const _DollSpell();
+
+  @override
+  List<NaturalAugment> get naturalAugments =>
+      <NaturalAugment>[...super.naturalAugments, _SuicideSquadCharge(this)];
+}
+
+abstract class _SuicideSpell extends _AliceSpell implements DamageSpell {
+  const _SuicideSpell();
+
+  @override
+  List<NaturalAugment> get naturalAugments => <NaturalAugment>[
+    ...super.naturalAugments,
+    _SuicideSquadConsume(this),
+    _SuicideSquadBoost(this),
+  ];
 }
 
 class _ManipulatePuppet extends _AliceSpell implements FollowUpTriggererSpell {
@@ -131,7 +159,7 @@ class _PuppeteeringFollowUp extends BasicAttack implements MagicSpell {
   SpellTargetMode get targetMode => SpellTargetMode.followUp;
 }
 
-class _ArtfulSacrifice extends _AliceSpell implements MagicSpell {
+class _ArtfulSacrifice extends _SuicideSpell implements MagicSpell {
   const _ArtfulSacrifice();
 
   @override
@@ -216,7 +244,7 @@ class _ArtfulSacrificeGunpowder
   double get mndGuard => -50;
 }
 
-class _ShanghaiDolls extends _AliceSpell implements MagicSpell {
+class _ShanghaiDolls extends _DollSpell implements MagicSpell {
   const _ShanghaiDolls();
 
   @override
@@ -280,7 +308,7 @@ class _ShanghaiDollsHvy
   int get hvyDuration => 20000;
 }
 
-class _HangedHouraiDolls extends _AliceSpell implements MagicSpell {
+class _HangedHouraiDolls extends _DollSpell implements MagicSpell {
   const _HangedHouraiDolls();
 
   @override
@@ -320,7 +348,7 @@ class _HangedHouraiDolls extends _AliceSpell implements MagicSpell {
   double get multiplier => 158;
 }
 
-class _Tripwire extends _AliceSpell
+class _Tripwire extends _DollSpell
     implements MagicSpell, ParalysisInflictor, HeavyInflictor, SpeedDebuffer {
   const _Tripwire();
 
@@ -425,6 +453,93 @@ class _Tripwire2
   double get multiplier => 20;
 }
 
+class _TripwireAilmentBoost
+    with UniqueSkill, SkillAugmentSkill
+    implements
+        SpellAugmentSkill,
+        ParalysisAugment,
+        HeavyAugment,
+        ParalysisMultiplierAugment,
+        HeavyMultiplierAugment {
+  const _TripwireAilmentBoost();
+
+  @override
+  String get prettyName => 'Tripwire: Ailment Boost';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[tripwire2];
+
+  @override
+  DamageSpell get baseSkill => tripwire;
+
+  @override
+  double get hvyChance => 6;
+
+  @override
+  int get hvyDuration => 0;
+
+  @override
+  double get parChance => 6;
+
+  @override
+  int get parDuration => 0;
+
+  @override
+  double get hvyChanceMult => 1;
+
+  @override
+  double get hvyDurationMult => 1.2;
+
+  @override
+  double get parChanceMult => 1;
+
+  @override
+  double get parDurationMult => 1.2;
+}
+
+class _LittleLegion extends _AliceSpell implements MagicSpell {
+  const _LittleLegion();
+
+  @override
+  String get prettyName => 'War Sign "Little Legion"';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[tripwire2];
+
+  @override
+  int get mpCost => 18;
+
+  @override
+  int get delay => 4000;
+
+  @override
+  List<Element> get elements => const <Element>[Element.phy];
+
+  @override
+  SpellTargetMode get targetMode => SpellTargetMode.allEnemies;
+
+  @override
+  int get accModifier => 0;
+
+  @override
+  double get defGuard => 0;
+
+  @override
+  double get mndGuard => 50;
+
+  @override
+  double get magFactor => 120;
+
+  @override
+  double get multiplier => 166;
+}
+
 class _SoldierOfCross extends _AliceSpell
     implements SpellSkill, DamageReceivedBuffer {
   const _SoldierOfCross();
@@ -506,6 +621,30 @@ class _InorganicExpert2
   double get slayBonus => 8;
 }
 
+class _InorganicExpertDamageTaken
+    with UniqueSkill
+    implements RaceSlayReactioner, DamageReceivedBuffer {
+  const _InorganicExpertDamageTaken();
+
+  @override
+  String get prettyName => 'Inorganic Expert: Damage Taken ↓ Augment';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[inorganicExpert2];
+
+  @override
+  RaceSlayerSkill get baseSkill => inorganicExpert;
+
+  @override
+  double get dmgReceivedBuff => 10;
+
+  @override
+  int get dmgReceivedBuffDuration => 1;
+}
+
 class _MercilessPursuit
     with UniqueSkill
     implements ConditionedEffect, ConditionalMultiplierEnhancer {
@@ -529,6 +668,27 @@ class _MercilessPursuit
   @override
   List<EffectRequirement> get effectRequirements =>
       const <EffectRequirement>[TargetWithCondition('status ailment')];
+}
+
+class _MercilessPursuit2
+    with UniqueSkill, SkillAugmentSkill, ConditionalDamageEnhancerAugment
+    implements ConditionalMultiplierEnhancerAugment {
+  const _MercilessPursuit2();
+
+  @override
+  String get prettyName => 'Merciless Pursuit+';
+
+  @override
+  int get cost => 2;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[mercilessPursuit];
+
+  @override
+  UniqueSkill get baseSkill => mercilessPursuit;
+
+  @override
+  double get multiplierMultiply => 0.08;
 }
 
 class _DollGuard with UniqueSkill implements EvasionIncreaser, FlatIncreaser {
@@ -585,4 +745,106 @@ class _EfficientPuppeteering implements NaturalAugment, DelayAugment {
 
   @override
   int get delay => 500;
+}
+
+class _SuicideSquadCharge implements NaturalAugment, StackCountIncreaseAugment {
+  @override
+  final SpellSkill baseSkill;
+
+  const _SuicideSquadCharge(this.baseSkill);
+
+  @override
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    LearnedSkillRequirement(PassiveSkill.suicideSquad),
+  ];
+
+  @override
+  String get description => PassiveSkill.suicideSquad.prettyName;
+
+  @override
+  int get stackCountIncrease => 1;
+
+  @override
+  StackType get stackType => StackType.suicideSquad;
+}
+
+class _SuicideSquadConsume
+    implements NaturalAugment, StackCountIncreaseAugment {
+  @override
+  final DamageSpell baseSkill;
+
+  const _SuicideSquadConsume(this.baseSkill);
+
+  @override
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    LearnedSkillRequirement(PassiveSkill.suicideSquad),
+  ];
+
+  @override
+  String get description => PassiveSkill.suicideSquad.prettyName;
+
+  @override
+  int get stackCountIncrease => -10;
+
+  @override
+  StackType get stackType => StackType.suicideSquad;
+}
+
+class _SuicideSquadBoost
+    with StackBasedEffect, StackBasedAugment, PowIncreasePerStackAugment
+    implements NaturalAugment {
+  @override
+  final DamageSpell baseSkill;
+
+  const _SuicideSquadBoost(this.baseSkill);
+
+  @override
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    LearnedSkillRequirement(PassiveSkill.suicideSquad),
+  ];
+
+  @override
+  String get description => PassiveSkill.suicideSquad.prettyName;
+
+  @override
+  StackType get stackType => StackType.suicideSquad;
+
+  @override
+  double get pow => 8;
+
+  @override
+  int? get stackCountCap => stackType.inherentCap;
+
+  @override
+  int get stackCountRequirement => 0;
+}
+
+class _DollCrusader
+    with
+        UniqueSkill,
+        StackBasedEffect,
+        StackBasedSkill,
+        DefenseIncreasePerStackEffect {
+  const _DollCrusader();
+
+  @override
+  String get prettyName => 'Doll Crusader';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[dollGuard];
+
+  @override
+  StackType get stackType => StackType.suicideSquad;
+
+  @override
+  int? get stackCountCap => stackType.inherentCap;
+
+  @override
+  int get stackCountRequirement => 0;
+
+  @override
+  int get defIncrease => 3;
 }

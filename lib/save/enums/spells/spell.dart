@@ -89,6 +89,7 @@ mixin SpellSkill on UniqueSkill {
     shanghaiDolls,
     hangedHouraiDolls,
     tripwire,
+    littleLegion,
     soldierOfCross,
   ];
 }

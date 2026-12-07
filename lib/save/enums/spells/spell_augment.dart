@@ -101,6 +101,7 @@ mixin SpellAugmentSkill on SkillAugmentSkill implements SpellAugment {
     manipulatePuppet2,
     tripwireWireArt,
     tripwire2,
+    tripwireAilmentBoost,
   ];
 }
 

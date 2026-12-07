@@ -102,6 +102,7 @@ mixin SkillAugmentSkill on UniqueSkill implements SkillAugment {
     jiQigongCulminationTraining,
     // Alice skill augments
     inorganicExpert2,
+    mercilessPursuit2,
   ];
 
   /// The augments that must be already applied when this augment is applied,
