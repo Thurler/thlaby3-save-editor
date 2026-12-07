@@ -63,6 +63,7 @@ mixin Navigatable<T extends StatefulWidget> on TLoggable, State<T> {
     return selected;
   }
 
+  /// Navigate to the view that manages character-specific data
   Future<void> navigateToCharacterEdit(Character character) => _navigate(
     CharacterEditWidget(character: character),
     'character data edit',
