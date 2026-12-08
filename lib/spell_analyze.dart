@@ -481,6 +481,10 @@ Set<int> makeStacksForStackBasedEffect(
   StackBasedEffect skill,
   Map<StackType, int> userStackCaps,
 ) {
+  Set<int>? override = skill.stacksOverride;
+  if (override != null) {
+    return override;
+  }
   int? userCap = userStackCaps[skill.stackType];
   int? cap = skill.stackCountCap;
   if (userCap != null && cap != null) {

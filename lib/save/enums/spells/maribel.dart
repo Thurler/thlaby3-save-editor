@@ -450,10 +450,13 @@ class _NoviceBarrierRecovery2
 
   @override
   int? get stackCountCap =>
-      ((recoveryCap - baseHealPercent) ~/ healPercent) + stackCountRequirement;
+      (recoveryCap ~/ healPercent) + stackCountRequirement;
 
   @override
   int get stackCountRequirement => 2;
+
+  @override
+  Set<int>? get stacksOverride => <int>{0, 3, 4, 5, 6, 7, 8};
 }
 
 class _NoviceHandmadeBarrier3
@@ -493,6 +496,9 @@ class _NoviceHandmadeBarrier3
 
   @override
   int get stackCountRequirement => 2;
+
+  @override
+  Set<int>? get stacksOverride => <int>{0, 3, 4, 5, 7, 9, 12};
 }
 
 class _NoviceBarrierKnowledge
