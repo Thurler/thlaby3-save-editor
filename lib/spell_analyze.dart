@@ -1793,6 +1793,14 @@ class DamageReport extends SkillSubReport<DamageReport> {
         spdFactor += augment.pow;
       }
     }
+    if (augment is PowMultiplyAugment) {
+      didAugment = true;
+      atkFactor *= augment.pow;
+      magFactor *= augment.pow;
+      defFactor *= augment.pow;
+      mndFactor *= augment.pow;
+      spdFactor *= augment.pow;
+    }
     if (augment is HpPercentDamageAugment) {
       didAugment = true;
       hpPercentDamage += augment.hpPercentDamage;

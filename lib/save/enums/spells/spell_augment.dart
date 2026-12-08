@@ -153,6 +153,15 @@ mixin PowAugment on SpellAugment {
   double get pow;
 }
 
+/// A mixin for augments that change a spell's pow multiplicatively
+mixin PowMultiplyAugment on SpellAugment {
+  @override
+  DamageSpell get baseSkill;
+
+  /// How much pow increases by
+  double get pow;
+}
+
 /// A mixin for augments that change a spell's multiplier
 mixin MultiplierAugment on SpellAugment {
   @override

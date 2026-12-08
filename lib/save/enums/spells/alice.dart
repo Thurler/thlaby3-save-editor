@@ -409,7 +409,7 @@ class _Tripwire extends _DollSpell
 
 class _TripwireWireArt
     with UniqueSkill, SkillAugmentSkill
-    implements SpellAugmentSkill, PowAugment, ConditionedEffect {
+    implements SpellAugmentSkill, PowMultiplyAugment, ConditionedEffect {
   const _TripwireWireArt();
 
   @override
@@ -429,7 +429,7 @@ class _TripwireWireArt
       const <EffectRequirement>[TargetWithCondition('PAR, HVY, or SPD debuff')];
 
   @override
-  double get pow => 20;
+  double get pow => 1.2;
 }
 
 class _Tripwire2
