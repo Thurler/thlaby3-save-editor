@@ -496,7 +496,7 @@ class _PersuasionNeedleHpDrain
 
 class _GreatHakureiBarrier
     with UniqueSkill
-    implements ConditionedSpellSkill, DefenseBuffer, MindBuffer, CooldownSpell {
+    implements DefenseBuffer, MindBuffer, CooldownSpell {
   const _GreatHakureiBarrier();
 
   @override
@@ -516,17 +516,13 @@ class _GreatHakureiBarrier
   int get delay => 4000;
 
   @override
-  int get cooldown => 2;
+  int get cooldown => 4;
 
   @override
   List<Element> get elements => const <Element>[Element.spi];
 
   @override
   SpellTargetMode get targetMode => SpellTargetMode.allAllies;
-
-  @override
-  List<EffectRequirement> get castRequirements =>
-      const <EffectRequirement>[TurnMultipleRequirement(2)];
 
   @override
   int get defBuff => 50;
@@ -718,7 +714,7 @@ class _HakureiTalisman
 
 class _FlashExorcismBarrier
     with UniqueSkill
-    implements ConditionedSpellSkill, DirectSpell, MagicSpell, CooldownSpell {
+    implements DirectSpell, MagicSpell, CooldownSpell {
   const _FlashExorcismBarrier();
 
   @override
@@ -737,17 +733,13 @@ class _FlashExorcismBarrier
   int get delay => 2000;
 
   @override
-  int get cooldown => 2;
+  int get cooldown => 4;
 
   @override
   List<Element> get elements => const <Element>[Element.spi];
 
   @override
   SpellTargetMode get targetMode => SpellTargetMode.allAlliesDiminished;
-
-  @override
-  List<EffectRequirement> get castRequirements =>
-      const <EffectRequirement>[TurnMultipleRequirement(2)];
 
   @override
   int get accModifier => 10000;

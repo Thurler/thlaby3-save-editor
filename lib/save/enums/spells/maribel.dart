@@ -330,7 +330,11 @@ class _AllGuardPierce implements NaturalAugment, GuardAugment {
 
 class _NoviceHandmadeBarrier
     with UniqueSkill
-    implements DamageDealtBuffer, ConditionedSpellSkill, TurnCountResetSkill {
+    implements
+        SpellSkill,
+        CooldownSpell,
+        DamageDealtBuffer,
+        TurnCountResetSkill {
   const _NoviceHandmadeBarrier();
 
   @override
@@ -349,15 +353,13 @@ class _NoviceHandmadeBarrier
   int get delay => 3000;
 
   @override
+  int get cooldown => 3;
+
+  @override
   List<Element> get elements => const <Element>[Element.drk];
 
   @override
   SpellTargetMode get targetMode => SpellTargetMode.allAllies;
-
-  @override
-  List<EffectRequirement> get castRequirements => const <EffectRequirement>[
-    TurnMultipleRequirement(2),
-  ];
 
   @override
   double get dmgDealtBuff => 20;
@@ -714,8 +716,9 @@ class _DisorderlyBarrierExpansion
   AugmentRange get augmentRange => AugmentRange.allEnemies;
 
   @override
-  List<EffectRequirement> get effectRequirements =>
-      const <EffectRequirement>[SelfWithCondition('Focused effect')];
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    SelfWithCondition('Focused effect or Damage Dealt buff'),
+  ];
 }
 
 class _OverflowingAnomalousPower

@@ -483,7 +483,7 @@ class _MasterfulEarthMovingStarPulseShot
   double get multiplier => 250;
 
   @override
-  double get atkFactor => 150;
+  double get atkFactor => 200;
 
   @override
   List<EffectRequirement> get effectRequirements =>
@@ -1101,7 +1101,7 @@ class _DirectAttackCounter extends BasicAttack
   SpellTargetMode get targetMode => SpellTargetMode.counter;
 
   @override
-  double get defGuard => 50;
+  double get defGuard => 20;
 
   @override
   double get mndGuard => 0;

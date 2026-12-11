@@ -528,10 +528,10 @@ class _LittleLegion extends _AliceSpell implements MagicSpell {
   int get accModifier => 0;
 
   @override
-  double get defGuard => 0;
+  double get defGuard => 50;
 
   @override
-  double get mndGuard => 50;
+  double get mndGuard => 0;
 
   @override
   double get magFactor => 120;
