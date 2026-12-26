@@ -274,6 +274,16 @@ enum PassiveSkill with UniqueSkill {
     4,
     requirements: <UniqueSkill>[tripwire, artfulSacrifice, hangedHouraiDolls],
   ),
+  manipulatePuppetMpCut(
+    'Manipulate Puppet: MP Cut',
+    3,
+    requirements: <UniqueSkill>[PassiveSkill.manipulatePuppetShanghaiOption],
+  ),
+  manipulatePuppetDuration2(
+    'Manipulate Puppet: Duration ↑+',
+    3,
+    requirements: <UniqueSkill>[PassiveSkill.manipulatePuppetDuration],
+  ),
   skill('Skill', 3);
 
   @override
@@ -294,16 +304,6 @@ enum PassiveSkill with UniqueSkill {
 
 enum UncategorizedUniqueSkill with UniqueSkill {
   // Alice skills
-  manipulatePuppetMpCut(
-    'Manipulate Puppet: MP Cut',
-    3,
-    requirements: <UniqueSkill>[PassiveSkill.manipulatePuppetShanghaiOption],
-  ),
-  manipulatePuppetDuration2(
-    'Manipulate Puppet: Duration ↑+',
-    3,
-    requirements: <UniqueSkill>[PassiveSkill.manipulatePuppetDuration],
-  ),
   tripwireHighWireArt(
     'Tripwire: Highly-Skilled Wire Art',
     3,
@@ -361,7 +361,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   manipulatePuppetOptionChance(
     'Manipulate Puppet: Option Chance ↑',
     3,
-    requirements: <UniqueSkill>[manipulatePuppetMpCut],
+    requirements: <UniqueSkill>[PassiveSkill.manipulatePuppetMpCut],
   ),
   dollsWar(
     '''War Puppeteering "Dolls' War"''',

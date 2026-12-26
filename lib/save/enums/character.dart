@@ -21,6 +21,7 @@ class BaseStats {
   final double spd;
   final int acc;
   final int eva;
+  final double growthFactor;
 
   const BaseStats({
     required this.hp,
@@ -31,6 +32,7 @@ class BaseStats {
     required this.spd,
     required this.acc,
     required this.eva,
+    required this.growthFactor,
   });
 
   const BaseStats.zero() :
@@ -41,7 +43,8 @@ class BaseStats {
     mnd = 0,
     spd = 0,
     acc = 0,
-    eva = 0;
+    eva = 0,
+    growthFactor = 0;
 }
 
 /// The characters in the game and the static data relating to their in-game
@@ -131,6 +134,7 @@ enum Character {
       spd: 11,
       acc: 98,
       eva: 2,
+      growthFactor: 0.96,
     ),
   ),
   renko(
@@ -220,6 +224,7 @@ enum Character {
       spd: 11.4,
       acc: 98,
       eva: 4,
+      growthFactor: 0.8,
     ),
   ),
   maribel(
@@ -304,6 +309,7 @@ enum Character {
       spd: 13,
       acc: 108,
       eva: 1,
+      growthFactor: 0.94,
     ),
   ),
   meiling(
@@ -395,6 +401,7 @@ enum Character {
       spd: 10.8,
       acc: 98,
       eva: 8,
+      growthFactor: 0.98,
     ),
   ),
   alice(
@@ -444,8 +451,8 @@ enum Character {
         6: inorganicExpertDamageTaken,
       },
       LevelGate.sixth: <int, UniqueSkill>{
-        0: UncategorizedUniqueSkill.manipulatePuppetMpCut,
-        1: UncategorizedUniqueSkill.manipulatePuppetDuration2,
+        0: PassiveSkill.manipulatePuppetMpCut,
+        1: PassiveSkill.manipulatePuppetDuration2,
         2: UncategorizedUniqueSkill.tripwireHighWireArt,
         3: UncategorizedUniqueSkill.littleLegionDamageRange,
         4: UncategorizedUniqueSkill.suicideSquadSize,
@@ -469,6 +476,17 @@ enum Character {
         9: UncategorizedUniqueSkill.efficientPuppeteering2,
       },
     },
+    baseStats: BaseStats(
+      hp: 12.8,
+      atk: 6.7,
+      def: 10.8,
+      mag: 11.6,
+      mnd: 10.6,
+      spd: 8.8,
+      acc: 98,
+      eva: 2,
+      growthFactor: 0.92,
+    ),
   ),
   nitori(
     <Mastery>[Mastery.engineering, Mastery.cultural, Mastery.heavy],
