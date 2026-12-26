@@ -44,6 +44,8 @@ mixin UniqueSkill implements Skill {
     // Generic unique skills
     focusedRecitation,
     quickCharge,
+    //yakumoHousehold,
+    //yakumoHousehold2,
     // Reimu unique skills
     armoredYinYangOrb,
     armoredYinYangOrbBoost,
@@ -1707,7 +1709,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
     3,
     requirements: <UniqueSkill>[hyperactiveFlyingObject],
   ),
-  yakumoHousehold('Yakumo Household', 3),
+  // yakumoHousehold('Yakumo Household', 3),
   boundaryOfWaveAndParticle('Boundary of Wave and Particle', 3),
   boundaryOfMeleeAndDanmaku(
     'Boundary of Melee and Danmaku',
@@ -1842,11 +1844,11 @@ enum UncategorizedUniqueSkill with UniqueSkill {
     2,
     requirements: <UniqueSkill>[boundaryOfRecoveryAndInjuryShare],
   ),
-  yakumoHousehold2(
-    'Yakumo Household+',
-    2,
-    requirements: <UniqueSkill>[yakumoHousehold],
-  ),
+  // yakumoHousehold2(
+  //   'Yakumo Household+',
+  //   2,
+  //   requirements: <UniqueSkill>[yakumoHousehold],
+  // ),
   boundaryOfWaveAndParticle3(
     'Boundary of Wave and Particle++',
     3,
@@ -2602,7 +2604,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   ),
   banquetGeneralGods('Shikigami "Banquet of the Twelve General Gods"', 3),
   gomaBoards('Ascetic Sign "Eighty Million Goma Boards"', 3),
-  conflictYakumoHousehold('Yakumo Household', 3),
+  // yakumoHousehold('Yakumo Household', 3),
   shikigamiPowerCombatConversion(
     'Shikigami Power: Combat Conversion',
     3,
@@ -2680,7 +2682,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   abilityToUseShikigami(
     'Ability to Use Shikigami',
     3,
-    requirements: <UniqueSkill>[conflictYakumoHousehold],
+    requirements: <UniqueSkill>[yakumoHousehold],
   ),
   shikigamiPowerDharmicExpansion(
     'Shikigami Power: Dharmic Expansion',
@@ -2770,11 +2772,11 @@ enum UncategorizedUniqueSkill with UniqueSkill {
     3,
     requirements: <UniqueSkill>[abilityToUseShikigami],
   ),
-  conflictYakumoHousehold2(
-    'Yakumo Household+',
-    2,
-    requirements: <UniqueSkill>[conflictYakumoHousehold],
-  ),
+  // yakumoHousehold2(
+  //   'Yakumo Household+',
+  //   2,
+  //   requirements: <UniqueSkill>[yakumoHousehold],
+  // ),
   shikigamiPowerDharmicAwakening(
     'Shikigami Power: Dharmic Awakening',
     3,
