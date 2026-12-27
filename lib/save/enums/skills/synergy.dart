@@ -10,9 +10,16 @@ const SyngerySkillAugment bondsScarletDevilMansion2 =
 const SyngerySkillAugmentChain bondsScarletDevilMansion3 =
     _BondsScarletDevilMansion3();
 
+const BaseSynergySkill yakumoHousehold = _YakumoHousehold();
+const SyngerySkillAugment yakumoHousehold2 =
+    _YakumoHousehold2();
+const SyngerySkillAugmentChain yakumoHousehold3 =
+    _YakumoHousehold3();
+
 /// An enumeration of the synergy types
 enum SyngergyClass {
-  scarletDevilMansion(5, 6, <int>[3, 6]);
+  scarletDevilMansion(5, 6, <int>[3, 6]),
+  yakumoHousehold(3, 8, <int>[4, 8]);
 
   /// How many characters have access to this syngery class
   final int numberOfCharacters;
@@ -46,6 +53,7 @@ abstract class BaseSynergySkill
         EvasionIncreasePerStackEffect {
   static const List<BaseSynergySkill> values = <BaseSynergySkill>[
     bondsScarletDevilMansion,
+    yakumoHousehold,
   ];
 
   /// The type of syngery this skill represents
@@ -99,6 +107,7 @@ abstract class SyngerySkillAugment
         EvasionIncreasePerStackEffect {
   static const List<SyngerySkillAugment> values = <SyngerySkillAugment>[
     bondsScarletDevilMansion2,
+    yakumoHousehold2,
   ];
 
   @override
@@ -160,6 +169,7 @@ abstract class SyngerySkillAugmentChain
   static const List<SyngerySkillAugmentChain> values =
       <SyngerySkillAugmentChain>[
     bondsScarletDevilMansion3,
+    yakumoHousehold3,
   ];
 
   @override
@@ -231,6 +241,33 @@ class _BondsScarletDevilMansion2 extends SyngerySkillAugment {
 
 class _BondsScarletDevilMansion3 extends SyngerySkillAugmentChain {
   const _BondsScarletDevilMansion3() : super(bondsScarletDevilMansion2);
+
+  @override
+  int get cost => 2;
+}
+
+class _YakumoHousehold extends BaseSynergySkill {
+  const _YakumoHousehold() : super(SyngergyClass.yakumoHousehold);
+
+  @override
+  String get prettyName => 'Yakumo Household';
+
+  @override
+  int get cost => 3;
+
+  @override
+  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+}
+
+class _YakumoHousehold2 extends SyngerySkillAugment {
+  const _YakumoHousehold2() : super(yakumoHousehold);
+
+  @override
+  int get cost => 2;
+}
+
+class _YakumoHousehold3 extends SyngerySkillAugmentChain {
+  const _YakumoHousehold3() : super(yakumoHousehold2);
 
   @override
   int get cost => 2;
