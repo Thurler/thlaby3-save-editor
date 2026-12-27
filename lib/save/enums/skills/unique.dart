@@ -197,7 +197,7 @@ enum PassiveSkill with UniqueSkill {
   ),
   // Maribel passives
   abilityFiddleBarriers(
-    'Ability to Fiddle with Barriers',
+    'Ability to Fiddle With Barriers',
     3,
     requirements: <UniqueSkill>[abilitySeeBarriers],
   ),
@@ -206,6 +206,7 @@ enum PassiveSkill with UniqueSkill {
     5,
     requirements: <UniqueSkill>[
       hazyBarrierAttackSpi,
+      boundaryAnchoring,
       overflowingAnomalousPower,
     ],
   ),
@@ -229,7 +230,11 @@ enum PassiveSkill with UniqueSkill {
   allEncompassingGuardPierce(
     'All-Encompassing Guard Pierce',
     3,
-    requirements: <UniqueSkill>[abilityUnbridledGuardPierce, quickCharge2],
+    requirements: <UniqueSkill>[
+      abilityUnbridledGuardPierce2,
+      focusedRecitation,
+      quickCharge2,
+    ],
   ),
   parRemovalDown(
     'PAR Removal Chance ↓',

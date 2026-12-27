@@ -44,8 +44,7 @@ class LearnedSkillRequirement implements EffectRequirement {
   String toString() => skill.prettyName;
 }
 
-/// A requirement that checks if the current MP count is below a percent of the
-/// character's max MP
+/// Checks whether current MP is at or below a percentage of maximum MP.
 class BelowMpPercentRequirement implements EffectRequirement {
   /// The percent of max MP used to trigger
   final int mpPercent;
@@ -53,7 +52,7 @@ class BelowMpPercentRequirement implements EffectRequirement {
   const BelowMpPercentRequirement(this.mpPercent);
 
   @override
-  String toString() => 'Below $mpPercent% MP';
+  String toString() => 'At or below $mpPercent% MP';
 }
 
 /// A requirement that checks if the character has at least [tpCount] TP
@@ -131,12 +130,12 @@ class SelfTurnStartRequirement implements EffectRequirement {
   String toString() => 'Self turn start';
 }
 
-/// A requirement that checks if the attacker has buffs tied to them
-class AttackerWithBuffsRequirement implements EffectRequirement {
-  const AttackerWithBuffsRequirement();
+/// Applies to the enemy on either side of a damage calculation.
+class OpponentWithBuffsRequirement implements EffectRequirement {
+  const OpponentWithBuffsRequirement();
 
   @override
-  String toString() => 'Attacker has buffs';
+  String toString() => 'Opponent has buffs';
 }
 
 /// A requirement that checks if the target has a condition tied to them

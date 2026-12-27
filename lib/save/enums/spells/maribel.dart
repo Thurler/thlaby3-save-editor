@@ -1016,7 +1016,7 @@ class _AbilityUnbridledPowerDevelopment
 
   @override
   List<UniqueSkill> get requirements =>
-      const <UniqueSkill>[abilityUnbridledGuardPierce];
+      const <UniqueSkill>[abilityUnbridledPowerControl];
 
   @override
   DamageSpell get baseSkill => abilityUnbridled;
@@ -1075,7 +1075,7 @@ class _ChaosBarrier extends _NonHazyAttackSpell
 
   @override
   List<UniqueSkill> get requirements =>
-      const <UniqueSkill>[noviceBarrier3, disorderlyBarrierThirdLayer];
+      const <UniqueSkill>[noviceBarrier2, disorderlyBarrierThirdLayer];
 
   @override
   List<NaturalAugment> get naturalAugments => <NaturalAugment>[
@@ -1187,7 +1187,7 @@ class _ChaosBarrierDoubleBoost
   String get prettyName => 'Chaos Barrier: Double Boost';
 
   @override
-  int get cost => 4;
+  int get cost => 3;
 
   @override
   List<UniqueSkill> get requirements => const <UniqueSkill>[chaosBarrier];
@@ -1319,8 +1319,10 @@ class _BoundaryAnchoring
   double get permMndDebuffCap => 12;
 
   @override
-  List<EffectRequirement> get effectRequirements =>
-      const <EffectRequirement>[SelfTurnStartRequirement()];
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    SelfTurnStartRequirement(),
+    TargetWithCondition('MND debuff'),
+  ];
 
   @override
   SkillRange get effectRange => SkillRange.allEnemies;
@@ -1348,7 +1350,7 @@ class _AbilitySeeBarriers
 
   @override
   List<EffectRequirement> get effectRequirements =>
-      const <EffectRequirement>[AttackerWithBuffsRequirement()];
+      const <EffectRequirement>[OpponentWithBuffsRequirement()];
 
   @override
   bool checkValidReport(SkillReport report) => report.baseSkill is DamageSpell;

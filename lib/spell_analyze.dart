@@ -361,6 +361,8 @@ Map<UniqueSkill, List<SkillReport>> makeReports(
         conditionCheck: skill.checkValidReport,
         additionalRequirements: skill is ConditionedEffect
           ? (skill as ConditionedEffect).effectRequirements
+          : baseSkill is ConditionedEffect
+          ? (baseSkill as ConditionedEffect).effectRequirements
           : const <EffectRequirement>[],
       );
     }
