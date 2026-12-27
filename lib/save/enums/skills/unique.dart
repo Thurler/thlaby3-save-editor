@@ -327,7 +327,11 @@ enum UncategorizedUniqueSkill with UniqueSkill {
     3,
     requirements: <UniqueSkill>[PassiveSkill.suicideSquad],
   ),
-  returnInanimateness('Magic Puppeteering "Return Inanimateness"', 3),
+  returnInanimateness(
+    'Magic Puppeteering "Return Inanimateness"',
+    3,
+    requirements: <UniqueSkill>[PassiveSkill.suicideSquad],
+  ),
   dollGuard2('Doll Guard+', 3, requirements: <UniqueSkill>[dollCrusader]),
   manipulatePuppetTripwireOption(
     'Manipulate Puppet: Tripwire Option',
@@ -353,7 +357,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   guardianMarionette(
     'Knight Sign "Guardian Marionette"',
     3,
-    requirements: <UniqueSkill>[soldierOfCross],
+    requirements: <UniqueSkill>[dollGuard2, soldierOfCross],
   ),
   // Copies from focus_reaction.dart
   //quickCharge2(
@@ -362,7 +366,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   //  requirements: <UniqueSkill>[quickCharge],
   //),
   mAliceCannonAlice2(
-    'MAlice Cannon (Alice)+',
+    'Malice Cannon (Alice)+',
     3,
     requirements: <UniqueSkill>[mAliceCannonAlice],
   ),

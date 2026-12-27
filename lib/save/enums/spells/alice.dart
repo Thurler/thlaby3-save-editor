@@ -321,7 +321,7 @@ class _HangedHouraiDolls extends _DollSpell implements MagicSpell {
   List<UniqueSkill> get requirements => const <UniqueSkill>[shanghaiDolls];
 
   @override
-  int get mpCost => 4;
+  int get mpCost => 14;
 
   @override
   int get delay => 6000;
@@ -551,7 +551,7 @@ class _SoldierOfCross extends _AliceSpell
   int get cost => 3;
 
   @override
-  List<UniqueSkill> get requirements => const <UniqueSkill>[inorganicExpert];
+  List<UniqueSkill> get requirements => const <UniqueSkill>[inorganicExpert2];
 
   @override
   int get mpCost => 7;
@@ -682,7 +682,8 @@ class _MercilessPursuit2
   int get cost => 2;
 
   @override
-  List<UniqueSkill> get requirements => const <UniqueSkill>[mercilessPursuit];
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[mercilessPursuit, tripwireWireArt];
 
   @override
   UniqueSkill get baseSkill => mercilessPursuit;
@@ -713,7 +714,7 @@ class _MAliceCannonAlice
   const _MAliceCannonAlice();
 
   @override
-  String get prettyName => 'MAlice Cannon (Alice)';
+  String get prettyName => 'Malice Cannon (Alice)';
 
   @override
   int get cost => 3;
@@ -791,7 +792,7 @@ class _SuicideSquadConsume
 }
 
 class _SuicideSquadBoost
-    with StackBasedEffect, StackBasedAugment, PowIncreasePerStackAugment
+    with StackBasedEffect, StackBasedAugment, PowMultiplyPerStackAugment
     implements NaturalAugment {
   @override
   final DamageSpell baseSkill;
@@ -810,7 +811,7 @@ class _SuicideSquadBoost
   StackType get stackType => StackType.suicideSquad;
 
   @override
-  double get pow => 8;
+  double get pow => 0.08;
 
   @override
   int? get stackCountCap => stackType.inherentCap;
