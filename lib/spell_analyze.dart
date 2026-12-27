@@ -34,11 +34,14 @@ typedef ConditionalDamageIncrease = ({
   List<EffectRequirement> additionalRequirements,
 });
 
-void main() {
-  int maxLevel = 1000;
+/// Run with e.g. `dart lib/spell_analyze.dart renko 64`.
+void main(List<String> args) {
+  Character character = args.isEmpty
+    ? Character.alice
+    : Character.values.byName(args.first.toLowerCase());
   Iterable<SkillReport> char = makeReports(
-    Character.alice,
-    level: maxLevel,
+    character,
+    level: args.length > 1 ? int.parse(args[1]) : 1000,
   ).values.expand(
     (List<SkillReport> reports) => reports,
   );
@@ -49,8 +52,7 @@ void main() {
           report.dealsDamage && report.hasValidStackAssociation(report.damage),
     ).toList(),
     SkillReport.damageCompareTo,
-    (SkillReport report) =>
-        report.printReport(report.damage, includeAugmentsAndRequirements: true),
+    (SkillReport report) => report.printReport(report.damage),
   );
   printReports(
     'Healing Report',
@@ -266,13 +268,10 @@ Map<UniqueSkill, List<SkillReport>> makeReports(
   ];
   List<SkillAugment> augments = <SkillAugment>[];
   List<NaturalAugment> naturalAugments = <NaturalAugment>[];
-  List<SkillAugmentSkill> naturalAugmentChains = <SkillAugmentSkill>[];
+  Set<SkillAugmentSkill> pending = <SkillAugmentSkill>{};
   for (UniqueSkill skill in character.flattenedUniqueSkillsForLevel(level)) {
-    if (
-      skill is NaturalAugmentChainSkill ||
-      skill is SpellNaturalAugmentChainSkill
-    ) {
-      naturalAugmentChains.add(skill as SkillAugmentSkill);
+    if (skill is SkillAugmentSkill) {
+      pending.add(skill);
     } else if (skill is SkillAugment) {
       augments.add(skill as SkillAugment);
     } else {
@@ -282,8 +281,20 @@ Map<UniqueSkill, List<SkillReport>> makeReports(
       naturalAugments.addAll(skill.naturalAugments);
     }
   }
+  // Apply replacements before their dependents, even when they replace
+  // natural effects. The original effect is excluded on those branches.
+  while (pending.isNotEmpty) {
+    List<SkillAugmentSkill> ready = pending.where(
+      (SkillAugmentSkill skill) =>
+          !skill.requiredAugments.any(pending.contains),
+    ).toList();
+    if (ready.isEmpty) {
+      throw StateError('Cyclic augment requirements for ${character.name}');
+    }
+    augments.addAll(ready);
+    pending.removeAll(ready);
+  }
   augments.addAll(naturalAugments);
-  augments.addAll(naturalAugmentChains);
   Map<UniqueSkill, List<SkillReport>> reportsBySkill =
       <UniqueSkill, List<SkillReport>>{};
   Map<String, double> damageBuffIncreases =
@@ -343,6 +354,8 @@ Map<UniqueSkill, List<SkillReport>> makeReports(
       );
     }
   }
+  Map<(UniqueSkill, StackType), Set<int>> samples =
+      _sharedStackSamples(augments, userStackCaps);
   for (SkillAugment skill in augments) {
     augmentReports(
       reportsBySkill[skill.baseSkill],
@@ -351,6 +364,9 @@ Map<UniqueSkill, List<SkillReport>> makeReports(
       level,
       damageBuffIncreases,
       userStackCaps,
+      sharedSamples: skill is StackBasedAugment
+        ? samples[(skill.baseSkill, skill.stackType)]
+        : null,
     );
     if (skill is ConditionalDamageEnhancerAugment) {
       UniqueSkill baseSkill = skill.baseSkill;
@@ -372,8 +388,8 @@ Map<UniqueSkill, List<SkillReport>> makeReports(
         additionalRequirements: skill is ConditionedEffect
           ? (skill as ConditionedEffect).effectRequirements
           : baseSkill is ConditionedEffect
-          ? (baseSkill as ConditionedEffect).effectRequirements
-          : const <EffectRequirement>[],
+            ? (baseSkill as ConditionedEffect).effectRequirements
+            : const <EffectRequirement>[],
       );
     }
   }
@@ -452,11 +468,13 @@ void augmentReports(
   Character character,
   int maxLevel,
   Map<String, double> damageBuffIncreases,
-  Map<StackType, int> userStackCaps,
-) {
+  Map<StackType, int> userStackCaps, {
+  Set<int>? sharedSamples,
+}) {
   List<SkillReport> augmentedReports;
   if (skill is StackBasedAugment) {
-    Set<int> stacks = makeStacksForStackBasedEffect(skill, userStackCaps);
+    Set<int> stacks =
+        sharedSamples ?? makeStacksForStackBasedEffect(skill, userStackCaps);
     augmentedReports = <SkillReport>[];
     for (int stackCount in stacks) {
       augmentedReports.addAll(
@@ -484,8 +502,22 @@ void augmentReports(
     }
   }
   currentReports?.addAll(augmentedReports);
+  // Read the actual results so replacements and prerequisite bonuses are
+  // counted once, without treating unrelated unlocks as damage buffs.
   if (skill is DamageDealtBuffAugment) {
-    augmentDamageBuffIncreases(skill, damageBuffIncreases, userStackCaps);
+    for (SkillReport report in augmentedReports) {
+      String label = skill.description;
+      if (skill case StackBasedAugment effect) {
+        StackType type = effect.stackType;
+        int count = report.stackCounts[type]!;
+        if (effect.effectForStacks(count) == 0) {
+          continue;
+        }
+        label += ' (${type.reportChar}: $count)';
+      }
+      damageBuffIncreases[label] =
+          report.damageIncrease.damageIncreasedBuff.percent;
+    }
   }
 }
 
@@ -493,20 +525,14 @@ Set<int> makeStacksForStackBasedEffect(
   StackBasedEffect skill,
   Map<StackType, int> userStackCaps,
 ) {
-  Set<int>? override = skill.stacksOverride;
-  if (override != null) {
-    return override;
-  }
   int? userCap = userStackCaps[skill.stackType];
   int? cap = skill.stackCountCap;
-  if (userCap != null && cap != null) {
-    cap = min(userCap, cap);
-  } else if (userCap != null && cap == null) {
-    cap = userCap;
+  if (userCap != null) {
+    cap = max(0, min(userCap, cap ?? userCap));
   }
   int requirement = skill.stackCountRequirement;
-  if (cap != null && cap < requirement) {
-    return const <int>{};
+  if (cap != null && cap <= requirement) {
+    return <int>{0, cap};
   }
   Set<int> stacks = <int>{
     0,
@@ -519,7 +545,8 @@ Set<int> makeStacksForStackBasedEffect(
       skill.stackType.samplesForNoCap.map((int sample) => requirement + sample),
     );
   } else {
-    int gap = cap - skill.stackCountRequirement;
+    stacks.add(cap);
+    int gap = cap - requirement;
     stacks.addAll(
       skill.stackType.samplesForGap(gap).map(
         (int sample) => requirement + sample,
@@ -529,48 +556,64 @@ Set<int> makeStacksForStackBasedEffect(
   return stacks;
 }
 
-void augmentDamageBuffIncreases(
-  DamageDealtBuffAugment skill,
-  Map<String, double> damageBuffIncreases,
+Map<(UniqueSkill, StackType), Set<int>> _sharedStackSamples(
+  List<SkillAugment> augments,
   Map<StackType, int> userStackCaps,
 ) {
-  List<(String, double)> increases;
-  if (skill is DamageDealtBuffPerStackEffect) {
-    DamageDealtBuffPerStackEffect effectSkill =
-        skill as DamageDealtBuffPerStackEffect;
-    increases = makeStacksForStackBasedEffect(effectSkill, userStackCaps).map(
-      (int stacks) => (
-        '${skill.description} (${effectSkill.stackType.reportChar}: $stacks)',
-        effectSkill.dmgDealtBuffForStacks(stacks),
-      ),
-    ).where(
-      ((String, double) increase) => increase.$2 > 0,
-    ).toList();
-  } else {
-    increases = <(String, double)>[(skill.description, skill.dmgDealtBuff)];
-  }
-  if (skill.baseSkill is DamageDealtBuffer) {
-    DamageDealtBuffer base = skill.baseSkill as DamageDealtBuffer;
-    increases = increases.map(
-      ((String, double) increase) =>
-          (increase.$1, base.dmgDealtBuff + increase.$2),
-    ).toList();
-  }
-  if (skill is UniqueSkill) {
-    Iterable<DamageDealtBuffer> requirements =
-        (skill as UniqueSkill).allRequirements.where(
-      (UniqueSkill requirement) => requirement != skill.baseSkill,
-    ).whereType<DamageDealtBuffer>();
-    for (DamageDealtBuffer requirement in requirements) {
-      increases = increases.map(
-        ((String, double) increase) =>
-            (increase.$1, requirement.dmgDealtBuff + increase.$2),
-      ).toList();
+  // Effects sharing a counter must be evaluated at the same samples, even
+  // if one effect reaches its own cap before the others.
+  Map<(UniqueSkill, StackType), Set<int>> samples =
+      <(UniqueSkill, StackType), Set<int>>{};
+  for (StackBasedAugment effect in augments.whereType<StackBasedAugment>()) {
+    Set<int> counts = samples[(effect.baseSkill, effect.stackType)] ??= <int>{};
+    counts.addAll(makeStacksForStackBasedEffect(effect, userStackCaps));
+    // Sample the first permitted cast and the first cast at full strength.
+    UniqueSkill base = effect.baseSkill;
+    int? limit = userStackCaps[effect.stackType];
+    void sample(int count) {
+      if (limit == null || count <= limit) {
+        counts.add(count);
+      }
+    }
+
+    if (base is ConditionedEffect) {
+      ConditionedEffect baseEffect = base as ConditionedEffect;
+      for (EffectRequirement requirement in baseEffect.effectRequirements) {
+        if (
+          requirement is StackCountRequirement &&
+          requirement.stackType == effect.stackType
+        ) {
+          sample(requirement.stackCount);
+        }
+      }
+    }
+    if (effect.stackType == StackType.turns && base is ConditionedSpellSkill) {
+      Iterable<TurnMultipleRequirement> multipleRequirement =
+          base.castRequirements.whereType<TurnMultipleRequirement>();
+      for (TurnMultipleRequirement requirement in multipleRequirement) {
+        int step = requirement.multipleOf;
+        int maxCount = counts.reduce(max);
+        for (int turn = step; turn <= maxCount; turn += step) {
+          sample(turn);
+        }
+        sample((maxCount / step).ceil() * step);
+      }
     }
   }
-  for ((String, double) increase in increases) {
-    damageBuffIncreases[increase.$1] = increase.$2;
+  for (SkillAugment skill in augments) {
+    if (skill is ConditionedEffect) {
+      ConditionedEffect effectSkill = skill as ConditionedEffect;
+      Iterable<TurnCountRequirement> countRequirements =
+          effectSkill.effectRequirements.whereType<TurnCountRequirement>();
+      for (TurnCountRequirement requirement in countRequirements) {
+        int turn = requirement.turnCount;
+        if (turn <= (userStackCaps[StackType.turns] ?? turn)) {
+          samples[(skill.baseSkill, StackType.turns)]?.add(turn);
+        }
+      }
+    }
   }
+  return samples;
 }
 
 void printReports(
@@ -581,7 +624,16 @@ void printReports(
   bool printReportsWithIdenticalEffects = false,
 }) {
   print('=== $reportHeader ===');
-  reports.sort(sortFunction);
+  // For identical effects, show the variant requiring the fewest extras.
+  reports.sort((SkillReport a, SkillReport b) {
+    int order = sortFunction(a, b);
+    if (order != 0) {
+      return order;
+    }
+    int aCount = a.requirements.length + a.augments.length;
+    int bCount = b.requirements.length + b.augments.length;
+    return aCount.compareTo(bCount);
+  });
   SkillReport? previous;
   for (SkillReport report in reports) {
     if (
@@ -819,65 +871,69 @@ class SkillReport {
     Character character,
     int maxLevel,
   ) {
-    SkillReport newReport = clone();
-    if (
-      augments.any(
-        (SkillAugment present) => present.runtimeType == augment.runtimeType,
-      )
-    ) {
+    bool alreadyApplied = augments.any(
+      (SkillAugment present) => present.runtimeType == augment.runtimeType,
+    );
+    if (alreadyApplied) {
       return null;
     }
-    if (
-      augment is SkillAugmentChainSkill &&
-      augments.contains(augment.baseAugment)
-    ) {
+
+    NaturalAugment? replacedNaturalAugment(SkillAugment candidate) =>
+        switch (candidate) {
+      NaturalAugmentChainSkill chain => chain.baseAugment,
+      SpellNaturalAugmentChainSkill chain => chain.baseAugment,
+      _ => null,
+    };
+
+    SkillAugment? replacedAugment = augment is SkillAugmentChainSkill
+      ? augment.baseAugment
+      : replacedNaturalAugment(augment);
+    bool originalApplied =
+        replacedAugment != null && augments.contains(replacedAugment);
+    bool replacementApplied = augment is NaturalAugment &&
+        augments.any(
+      (SkillAugment other) => replacedNaturalAugment(other) == augment,
+    );
+    if (originalApplied || replacementApplied) {
       return null;
     }
-    if (
-      augment is SpellNaturalAugmentChainSkill &&
-      augments.contains(augment.baseAugment)
-    ) {
-      return null;
-    }
+
     if (augment is ConditionedEffect) {
       List<EffectRequirement> requirements =
           (augment as ConditionedEffect).effectRequirements;
-      Iterable<LearnedSkillRequirement> skillRequirements =
-          requirements.whereType<LearnedSkillRequirement>();
-      Iterable<int> requiredLevels = skillRequirements.map(
-        (LearnedSkillRequirement requirement) => requirement.skill,
-      ).map(
-        (UniqueSkill skill) => character.levelGateForSkill(skill)?.level,
-      ).nonNulls;
-      if (
-        requiredLevels.isNotEmpty &&
-        requiredLevels.any((int level) => level > maxLevel)
-      ) {
-        return null;
-      }
-      Iterable<SkillAugmentSkill> requiredAugments = skillRequirements.map(
-        (LearnedSkillRequirement requirement) => requirement.skill,
-      ).whereType<SkillAugmentSkill>();
-      if (
-        requiredAugments.isNotEmpty && !augments.containsAll(requiredAugments)
-      ) {
-        return null;
+      for (EffectRequirement requirement in requirements) {
+        if (requirement is LearnedSkillRequirement) {
+          UniqueSkill skill = requirement.skill;
+          int? level = character.levelGateForSkill(skill)?.level;
+          bool skillAvailable = level != null && level <= maxLevel;
+          bool requiresLocalAugment =
+              skill is SkillAugmentSkill && skill.baseSkill == baseSkill;
+          bool missingAugment =
+              requiresLocalAugment && !baseAugments.contains(skill);
+          if (!skillAvailable || missingAugment) {
+            return null;
+          }
+        }
+
+        bool validStackCounts = stackCounts.entries.every(
+          (MapEntry<StackType, int> entry) =>
+              _allowsCount(requirement, entry.key, entry.value),
+        );
+        if (!validStackCounts) {
+          return null;
+        }
       }
     }
+
+    SkillReport newReport = clone();
     if (augment is SkillAugmentSkill) {
       newReport.baseAugments.add(augment);
-      List<SkillAugmentSkill> requiredAugments =
-          augment.requiredAugments.toList();
       if (augment is SkillAugmentChainSkill) {
         newReport.baseAugments.add(augment.baseAugment);
-        requiredAugments.remove(augment.baseAugment);
       }
-      if (
-        requiredAugments.isNotEmpty &&
-        requiredAugments.any(
-          (SkillAugment required) => !newReport.baseAugments.contains(required),
-        )
-      ) {
+      bool prerequisitesMet =
+          augment.requiredAugments.every(newReport.baseAugments.contains);
+      if (!prerequisitesMet) {
         return null;
       }
     }
@@ -893,10 +949,13 @@ class SkillReport {
       augment is MPCostAugment ||
       augment is TpConsumeAugment ||
       augment is AccuracyAugment ||
+      augment is TurnCountResetAugment ||
       augment is ElementAugment
     ) {
       didAugment = true;
       this.probability *= probability / 100;
+      // General changes already apply to the entire report.
+      probability = 100;
     }
     if (augment is DelayAugment) {
       delay += augment.delay;
@@ -1021,6 +1080,9 @@ class SkillReport {
     bool didAugment = newReport.applyAugment(augment, probability);
     if (didAugment) {
       newReport.augments.add(augment);
+      if (augment is TurnCountResetAugment) {
+        newReport.requirements.add('Resets turn counter');
+      }
       if (augment is ConditionedEffect) {
         List<EffectRequirement> requirements =
             (augment as ConditionedEffect).effectRequirements;
@@ -1034,20 +1096,51 @@ class SkillReport {
     return didAugment ? newReport : null;
   }
 
+  static bool _allowsCount(
+    EffectRequirement requirement,
+    StackType type,
+    int count,
+  ) {
+    if (requirement is StackCountRequirement && requirement.stackType == type) {
+      return count >= requirement.stackCount;
+    }
+    if (type == StackType.turns) {
+      if (requirement is TurnCountRequirement) {
+        return count >= requirement.turnCount;
+      }
+      if (requirement is TurnMultipleRequirement) {
+        return count % requirement.multipleOf == 0;
+      }
+    }
+    return true;
+  }
+
+  bool _allowsStackCount(StackType type, int count) {
+    for (Object source in <Object>[baseSkill, ...augments]) {
+      Iterable<EffectRequirement> conditions = <EffectRequirement>[
+        if (source is ConditionedEffect) ...source.effectRequirements,
+        if (source is ConditionedSpellSkill) ...source.castRequirements,
+      ];
+      for (EffectRequirement condition in conditions) {
+        if (!_allowsCount(condition, type, count)) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
   SkillReport? augmentForStacks(
     StackBasedEffect effect,
     Character character,
     int maxLevel,
     int stackCount,
   ) {
-    SkillReport? newReport = effect is StackBasedAugment
-      ? _validateAugment(effect, character, maxLevel)
-      : clone();
-    if (newReport == null) {
-      return null;
-    }
     int? current = stackCounts[effect.stackType];
     if (current != null && current != stackCount) {
+      return null;
+    }
+    if (!_allowsStackCount(effect.stackType, stackCount)) {
       return null;
     }
     if (
@@ -1055,18 +1148,34 @@ class SkillReport {
       effect.stackType == StackType.targetDebuffs
     ) {
       int? otherCount = switch (effect.stackType) {
-        StackType.targetBuffs => newReport.stackCounts[StackType.targetDebuffs],
-        StackType.targetDebuffs => newReport.stackCounts[StackType.targetBuffs],
+        StackType.targetBuffs => stackCounts[StackType.targetDebuffs],
+        StackType.targetDebuffs => stackCounts[StackType.targetBuffs],
         _ => null,
       };
       if (otherCount != null && stackCount + otherCount > 700) {
         return null;
       }
     }
+    SkillReport? newReport = effect is StackBasedAugment
+      ? _validateAugment(effect, character, maxLevel)
+      : clone();
+    if (newReport == null) {
+      return null;
+    }
     newReport.stackCounts[effect.stackType] = stackCount;
     bool didAugment = newReport.applyAugmentForStacks(effect, stackCount);
     if (didAugment && effect is StackBasedAugment) {
       newReport.augments.add(effect);
+      if (effect is ConditionedEffect) {
+        ConditionedEffect conditioned = effect as ConditionedEffect;
+        for (EffectRequirement requirement in conditioned.effectRequirements) {
+          if (requirement is RandomNumberRequirement) {
+            newReport.probability *= requirement.chance / 100;
+          } else {
+            newReport.requirements.add(requirement.toString());
+          }
+        }
+      }
       if (effect is TurnCountResetAugment) {
         newReport.requirements.add('Resets turn counter');
       }
@@ -1230,7 +1339,7 @@ class SkillReport {
 
   String printReport(
     SkillSubReport<dynamic> subreport, {
-    bool includeAugmentsAndRequirements = false,
+    bool includeAugmentsAndRequirements = true,
   }) =>
       '${subreport.toReport()} | Dly: $delay | Acc: $accModifier | '
       'Cd: $cooldown | MP: $mpCost | TP: $tpCost | $_stackCount | '
@@ -1289,6 +1398,10 @@ class SkillReport {
     int elementCompare = foo.elements.length.compareTo(bar.elements.length);
     if (elementCompare != 0) {
       return -elementCompare;
+    }
+    int stacks = foo._stackCount.compareTo(bar._stackCount);
+    if (stacks != 0) {
+      return stacks;
     }
     return -foo.probability.compareTo(bar.probability);
   }
@@ -1690,6 +1803,13 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
     bool didAugment = applyAugmentEffects(augment);
     if (didAugment) {
       this.probability *= probability / 100;
+      if (augment case ConditionedEffect effect) {
+        affectedByStacks |= effect.effectRequirements.any(
+          (EffectRequirement condition) =>
+              condition is TurnCountRequirement ||
+              condition is StackCountRequirement,
+        );
+      }
       _applyCustomRange(augment);
     }
     return didAugment;
@@ -1720,11 +1840,14 @@ abstract class SkillSubReport<R extends SkillSubReport<R>>
   int compareTo(R other) {
     List<Comparable<dynamic>> att = comparisonAttributes;
     List<Comparable<dynamic>> otherAtt = other.comparisonAttributes;
-    for (int i = 0; i < att.length; i++) {
+    for (int i = 0; i < min(att.length, otherAtt.length); i++) {
       int attCompare = att[i].compareTo(otherAtt[i]);
       if (attCompare != 0) {
         return attCompare;
       }
+    }
+    if (att.length != otherAtt.length) {
+      return att.length.compareTo(otherAtt.length);
     }
     int probabilityCompare = probability.compareTo(other.probability);
     if (probabilityCompare != 0) {
@@ -1772,9 +1895,8 @@ class DamageReport extends SkillSubReport<DamageReport> {
     mndFactor = skill is OtherFactorSpell ? skill.mndFactor : 0,
     spdFactor = skill is OtherFactorSpell ? skill.spdFactor : 0,
     hpPercentDamage = skill is HpPercentDamageSpell ? skill.hpPercentDamage : 0,
-    multiplierAmplify = skill is DamageDealtAmplifyAugment
-      ? (skill as DamageDealtAmplifyAugment).dmgDealtAmplification
-      : 1,
+    multiplierAmplify =
+        skill is DamageDealtAmplifier ? skill.dmgDealtAmplification : 1,
     super.fromSkill();
 
   double get _offense =>
@@ -1813,6 +1935,10 @@ class DamageReport extends SkillSubReport<DamageReport> {
     if (augment is MultiplierAugment) {
       didAugment = true;
       multiplier += augment.multiplier;
+    }
+    if (augment is MultiplierMultiplyAugment) {
+      didAugment = true;
+      multiplier *= augment.multiplier;
     }
     if (augment is GuardAugment) {
       didAugment = true;
@@ -2252,13 +2378,13 @@ class PermBuffReport extends SkillSubReport<PermBuffReport> {
     probability: probability,
     affectedByStacks: affectedByStacks,
     customRange: customRange,
-    atk: atk,
-    def: def,
-    mag: mag,
-    mnd: mnd,
-    spd: spd,
-    acc: acc,
-    eva: eva,
+    atk: atk.clone(),
+    def: def.clone(),
+    mag: mag.clone(),
+    mnd: mnd.clone(),
+    spd: spd.clone(),
+    acc: acc.clone(),
+    eva: eva.clone(),
   );
 
   @override
@@ -2503,13 +2629,13 @@ class PermDebuffReport extends SkillSubReport<PermDebuffReport> {
     probability: probability,
     affectedByStacks: affectedByStacks,
     customRange: customRange,
-    atk: atk,
-    def: def,
-    mag: mag,
-    mnd: mnd,
-    spd: spd,
-    acc: acc,
-    eva: eva,
+    atk: atk.clone(),
+    def: def.clone(),
+    mag: mag.clone(),
+    mnd: mnd.clone(),
+    spd: spd.clone(),
+    acc: acc.clone(),
+    eva: eva.clone(),
   );
 
   @override
@@ -2796,11 +2922,7 @@ class AilmentAmplificationReport
     );
 
   bool get amplifiesAilment =>
-      psn != 1 ||
-      par != 1 ||
-      hvy != 1 ||
-      sil != 1 ||
-      trr != 1;
+      psn != 1 || par != 1 || hvy != 1 || sil != 1 || trr != 1;
 
   @override
   AilmentAmplificationReport clone() => AilmentAmplificationReport(
@@ -3051,15 +3173,35 @@ class AilmentReport extends SkillSubReport<AilmentReport> {
       trr.duration += augment.trrDuration;
       trr.chance += augment.trrChance;
     }
+    if (augment is SilenceAugment) {
+      didAugment = true;
+      sil.duration += augment.silDuration;
+      sil.chance += augment.silChance;
+    }
+    if (augment is ShockAugment) {
+      didAugment = true;
+      shk += augment.shkChance;
+    }
     if (augment is DeathAugment) {
       didAugment = true;
       dth += augment.dthChance;
     }
+    if (augment is SilenceMultiplierAugment) {
+      didAugment = true;
+      sil.duration *= augment.silDurationMult;
+      sil.chance *= augment.silChanceMult;
+    }
+    if (augment is ShockMultiplierAugment) {
+      didAugment = true;
+      shk *= augment.shkChanceMult;
+    }
     if (augment is ParalysisMultiplierAugment) {
+      didAugment = true;
       par.duration *= augment.parDurationMult;
       par.chance *= augment.parChanceMult;
     }
     if (augment is HeavyMultiplierAugment) {
+      didAugment = true;
       hvy.duration *= augment.hvyDurationMult;
       hvy.chance *= augment.hvyChanceMult;
     }
@@ -3167,8 +3309,10 @@ class AilmentCleanseReport extends SkillSubReport<AilmentCleanseReport> {
       false;
 
   @override
-  List<Comparable<dynamic>> get comparisonAttributes =>
-      <Comparable<dynamic>>[ailmentCleanses.length];
+  List<Comparable<dynamic>> get comparisonAttributes => <Comparable<dynamic>>[
+    ailmentCleanses.length,
+    (ailmentCleanses.toList()..sort()).join(','),
+  ];
 
   @override
   String toReport() => ailmentCleanses.join(', ');
@@ -3245,8 +3389,10 @@ class DebuffCleanseReport extends SkillSubReport<DebuffCleanseReport> {
       false;
 
   @override
-  List<Comparable<dynamic>> get comparisonAttributes =>
-      <Comparable<dynamic>>[debuffCleanses.length];
+  List<Comparable<dynamic>> get comparisonAttributes => <Comparable<dynamic>>[
+    debuffCleanses.length,
+    (debuffCleanses.toList()..sort()).join(','),
+  ];
 
   @override
   String toReport() => debuffCleanses.join(', ');
@@ -3634,7 +3780,7 @@ class ResistanceIncreaseReport
 
   @override
   List<Comparable<dynamic>> get comparisonAttributes =>
-      <Comparable<dynamic>>[psn, par, hvy, sil, trr, shk, dth];
+      <Comparable<dynamic>>[psn, par, hvy, sil, trr, shk, dth, dbf];
 
   @override
   String toReport() => 'PSN: ${psn > 0 ? psn : '--'} | '
@@ -3771,7 +3917,6 @@ class StackCountIncreaseReport
           current.first,
           current.second + augment.stackCountIncrease,
         );
-        current.compareTo(current);
       }
     }
     return didAugment;

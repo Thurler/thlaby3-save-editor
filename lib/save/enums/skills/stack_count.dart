@@ -98,9 +98,6 @@ mixin StackBasedEffect {
   /// Limit the effects of augment until the stack count exceeds this value
   int get stackCountRequirement;
 
-  /// The set of stack counts to use when making reports
-  Set<int>? get stacksOverride => null;
-
   /// Returns the provided stack count, capped to the cap, if not null
   int applyCap(int stacks) =>
       stackCountCap == null ? stacks : min(stackCountCap!, stacks);
