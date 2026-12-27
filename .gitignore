@@ -6,6 +6,8 @@ settings.json
 .flutter-plugins-dependencies
 .vscode
 pubspec.lock
+SkillTree/*
+txt1/*
 
 # Miscellaneous
 *.class

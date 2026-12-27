@@ -160,7 +160,7 @@ enum PassiveSkill with UniqueSkill {
   turnCounterPreservation2(
     'Turn Counter Preservation+',
     5,
-    requirements: <UniqueSkill>[turnCounterPreservation],
+    requirements: <UniqueSkill>[turnCounterPreservation, reimuPrivilegesShare],
   ),
   // Renko passives
   beaconSpecialist('Beacon Specialist', 3),

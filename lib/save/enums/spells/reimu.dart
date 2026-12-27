@@ -86,7 +86,7 @@ class _YinYangOrb with UniqueSkill implements DirectSpell, SilenceInflictor {
   const _YinYangOrb();
 
   @override
-  String get prettyName => 'Treasure Sign "Treasured Ying-Yang Orb"';
+  String get prettyName => 'Treasure Sign "Treasured Yin-Yang Orb"';
 
   @override
   int get cost => 3;
@@ -134,7 +134,7 @@ class _YinYangOrbParAffix
   const _YinYangOrbParAffix();
 
   @override
-  String get prettyName => 'Treasured Ying-Yang Orb: PAR Affix';
+  String get prettyName => 'Treasured Yin-Yang Orb: PAR Affix';
 
   @override
   int get cost => 2;
@@ -158,7 +158,7 @@ class _YinYangOrbPow
   const _YinYangOrbPow();
 
   @override
-  String get prettyName => 'Treasured Ying-Yang Orb: POW ↑';
+  String get prettyName => 'Treasured Yin-Yang Orb: POW ↑';
 
   @override
   int get cost => 2;
@@ -292,7 +292,7 @@ class _BarrierTalisman
   int get delay => 6600;
 
   @override
-  List<Element> get elements => const <Element>[Element.spi];
+  List<Element> get elements => const <Element>[Element.cld];
 
   @override
   SpellTargetMode get targetMode => SpellTargetMode.singleAlly;
@@ -484,8 +484,10 @@ class _PersuasionNeedleHpDrain
   int get cost => 4;
 
   @override
-  List<UniqueSkill> get requirements =>
-      const <UniqueSkill>[persuasionNeedleMultiplier];
+  List<UniqueSkill> get requirements => const <UniqueSkill>[
+    persuasionNeedleMultiplier,
+    flashExorcismBarrierDelay,
+  ];
 
   @override
   DamageSpell get baseSkill => persuasionNeedle;
@@ -588,7 +590,8 @@ class _GreatHakureiBarrierSelfProtect
   int get cost => 3;
 
   @override
-  List<UniqueSkill> get requirements => const <UniqueSkill>[reimuPrivileges2];
+  List<UniqueSkill> get requirements =>
+      const <UniqueSkill>[greatHakureiBarrier, reimuPrivileges2];
 
   @override
   SpellSkill get baseSkill => greatHakureiBarrier;
@@ -638,7 +641,7 @@ class _GreatHakureiBarrierRegen2
   const _GreatHakureiBarrierRegen2();
 
   @override
-  String get prettyName => 'Great Hakurei Barrier: Regen ↑';
+  String get prettyName => 'Great Hakurei Barrier: Regen Augment+';
 
   @override
   int get cost => 3;
@@ -1455,8 +1458,11 @@ class _TrueFinalPrayer
   int get cost => 6;
 
   @override
-  List<UniqueSkill> get requirements =>
-      const <UniqueSkill>[dreamSealDamageAmplifier, finalPrayerRange];
+  List<UniqueSkill> get requirements => const <UniqueSkill>[
+    dreamSealDamageAmplifier,
+    finalPrayerRange,
+    finalPrayer2,
+  ];
 
   @override
   KoTriggerRange get triggerRange => KoTriggerRange.self;
