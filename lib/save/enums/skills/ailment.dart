@@ -1,3 +1,5 @@
+import 'package:thlaby3_save_editor/save/enums/skills/skill.dart';
+
 /// An interface for skills that cause paralysis to be inflicted
 abstract interface class ParalysisInflictor {
   /// The ailment duration
@@ -60,6 +62,41 @@ abstract interface class SilenceCleanser {}
 
 /// An interface for skills that completely cleanse terror from the target
 abstract interface class TerrorCleanser {}
+
+/// Target range shared by the skill's ailment duration multipliers.
+abstract interface class AilmentDurationAmplifier {
+  SkillRange get ailmentAmplificationRange;
+}
+
+abstract interface class PoisonDurationAmplifier
+    implements AilmentDurationAmplifier {
+  /// Multiplier for remaining poison duration.
+  double get psnDurationMultiplier;
+}
+
+abstract interface class ParalysisDurationAmplifier
+    implements AilmentDurationAmplifier {
+  /// Multiplier for remaining paralysis duration.
+  double get parDurationMultiplier;
+}
+
+abstract interface class HeavyDurationAmplifier
+    implements AilmentDurationAmplifier {
+  /// Multiplier for remaining heavy duration.
+  double get hvyDurationMultiplier;
+}
+
+abstract interface class SilenceDurationAmplifier
+    implements AilmentDurationAmplifier {
+  /// Multiplier for remaining silence duration.
+  double get silDurationMultiplier;
+}
+
+abstract interface class TerrorDurationAmplifier
+    implements AilmentDurationAmplifier {
+  /// Multiplier for remaining terror duration.
+  double get trrDurationMultiplier;
+}
 
 /// An interface for skills that offer passive enhancements when applying
 /// ailments

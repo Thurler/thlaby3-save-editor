@@ -1388,6 +1388,8 @@ class _AbilityUnderstandBoundaries
 class _RelativePsychologySecrets
     with UniqueSkill
     implements
+        SilenceDurationAmplifier,
+        TerrorDurationAmplifier,
         AllDebuffAmplifier,
         ConditionedEffect,
         AttackBuffer,
@@ -1405,6 +1407,15 @@ class _RelativePsychologySecrets
 
   @override
   List<UniqueSkill> get requirements => const <UniqueSkill>[relativePsychology];
+
+  @override
+  SkillRange get ailmentAmplificationRange => SkillRange.frontline;
+
+  @override
+  double get silDurationMultiplier => 0.75;
+
+  @override
+  double get trrDurationMultiplier => 0.75;
 
   @override
   DebuffAmplificationRange get amplificationRange =>

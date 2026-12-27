@@ -132,6 +132,16 @@ void main() {
     (SkillReport report) => report.printReport(report.debuffAmplification),
   );
   printReports(
+    'Ailment Duration Amplification Report',
+    char.where(
+      (SkillReport report) =>
+          report.amplifiesAilment &&
+          report.hasValidStackAssociation(report.ailmentAmplification),
+    ).toList(),
+    SkillReport.ailmentAmplificationCompareTo,
+    (SkillReport report) => report.printReport(report.ailmentAmplification),
+  );
+  printReports(
     'ATB Increase Report',
     char.where(
       (SkillReport report) =>
@@ -611,6 +621,7 @@ class SkillReport {
   final PermDebuffReport permDebuff;
   final BuffAmplificationReport buffAmplification;
   final DebuffAmplificationReport debuffAmplification;
+  final AilmentAmplificationReport ailmentAmplification;
   final AtbIncreaseReport atbIncrease;
   final AtbDecreaseReport atbDecrease;
   final AilmentReport ailment;
@@ -644,6 +655,7 @@ class SkillReport {
     required this.permDebuff,
     required this.buffAmplification,
     required this.debuffAmplification,
+    required this.ailmentAmplification,
     required this.atbIncrease,
     required this.atbDecrease,
     required this.ailment,
@@ -703,6 +715,7 @@ class SkillReport {
     permDebuff = PermDebuffReport.fromSkill(skill),
     buffAmplification = BuffAmplificationReport.fromSkill(skill),
     debuffAmplification = DebuffAmplificationReport.fromSkill(skill),
+    ailmentAmplification = AilmentAmplificationReport.fromSkill(skill),
     atbIncrease = AtbIncreaseReport.fromSkill(skill),
     atbDecrease = AtbDecreaseReport.fromSkill(skill),
     ailment = AilmentReport.fromSkill(skill),
@@ -776,6 +789,7 @@ class SkillReport {
       permDebuff: permDebuff.clone(),
       buffAmplification: buffAmplification.clone(),
       debuffAmplification: debuffAmplification.clone(),
+      ailmentAmplification: ailmentAmplification.clone(),
       atbIncrease: atbIncrease.clone(),
       atbDecrease: atbDecrease.clone(),
       ailment: ailment.clone(),
@@ -912,6 +926,8 @@ class SkillReport {
         buffAmplification.applyAugment(augment, probability) || didAugment;
     didAugment =
         debuffAmplification.applyAugment(augment, probability) || didAugment;
+    didAugment =
+        ailmentAmplification.applyAugment(augment, probability) || didAugment;
     didAugment = atbIncrease.applyAugment(augment, probability) || didAugment;
     didAugment = atbDecrease.applyAugment(augment, probability) || didAugment;
     didAugment = ailment.applyAugment(augment, probability) || didAugment;
@@ -947,6 +963,9 @@ class SkillReport {
         didAugment;
     didAugment =
         debuffAmplification.applyAugmentForStacks(effect, stackCount) ||
+            didAugment;
+    didAugment =
+        ailmentAmplification.applyAugmentForStacks(effect, stackCount) ||
             didAugment;
     didAugment =
         atbIncrease.applyAugmentForStacks(effect, stackCount) || didAugment;
@@ -1155,6 +1174,8 @@ class SkillReport {
 
   bool get amplifiesDebuff => debuffAmplification.amplifiesDebuff;
 
+  bool get amplifiesAilment => ailmentAmplification.amplifiesAilment;
+
   bool get providesAtbIncrease => atbIncrease.providesIncrease;
 
   bool get providesAtbDecrease => atbDecrease.providesDecrease;
@@ -1329,6 +1350,15 @@ class SkillReport {
         foo.debuffAmplification.compareTo(bar.debuffAmplification);
     if (debuffAmpCompare != 0) {
       return -debuffAmpCompare;
+    }
+    return _commonCompareTo(foo, bar);
+  }
+
+  static int ailmentAmplificationCompareTo(SkillReport foo, SkillReport bar) {
+    int ailmentAmpCompare =
+        foo.ailmentAmplification.compareTo(bar.ailmentAmplification);
+    if (ailmentAmpCompare != 0) {
+      return -ailmentAmpCompare;
     }
     return _commonCompareTo(foo, bar);
   }
@@ -2708,6 +2738,87 @@ class DebuffAmplificationReport
       'SPD: ${_percentToString((spd - 1) * 100)} | '
       'ACC: ${_percentToString((acc - 1) * 100)} | '
       'EVA: ${_percentToString((eva - 1) * 100)}';
+}
+
+class AilmentAmplificationReport
+    extends SkillSubReport<AilmentAmplificationReport> {
+  double psn;
+  double par;
+  double hvy;
+  double sil;
+  double trr;
+
+  AilmentAmplificationReport({
+    required super.probability,
+    required super.affectedByStacks,
+    required this.psn,
+    required this.par,
+    required this.hvy,
+    required this.sil,
+    required this.trr,
+    super.customRange,
+  });
+
+  AilmentAmplificationReport.fromSkill(Skill skill) :
+    psn = skill is PoisonDurationAmplifier
+      ? (skill as PoisonDurationAmplifier).psnDurationMultiplier
+      : 1,
+    par = skill is ParalysisDurationAmplifier
+      ? (skill as ParalysisDurationAmplifier).parDurationMultiplier
+      : 1,
+    hvy = skill is HeavyDurationAmplifier
+      ? (skill as HeavyDurationAmplifier).hvyDurationMultiplier
+      : 1,
+    sil = skill is SilenceDurationAmplifier
+      ? (skill as SilenceDurationAmplifier).silDurationMultiplier
+      : 1,
+    trr = skill is TerrorDurationAmplifier
+      ? (skill as TerrorDurationAmplifier).trrDurationMultiplier
+      : 1,
+    super.fromSkill(
+      customRange: skill is AilmentDurationAmplifier
+        ? ReportEffectRange.fromSkillRange(
+            (skill as AilmentDurationAmplifier).ailmentAmplificationRange,
+          )
+        : null,
+    );
+
+  bool get amplifiesAilment =>
+      psn != 1 ||
+      par != 1 ||
+      hvy != 1 ||
+      sil != 1 ||
+      trr != 1;
+
+  @override
+  AilmentAmplificationReport clone() => AilmentAmplificationReport(
+    probability: probability,
+    affectedByStacks: affectedByStacks,
+    customRange: customRange,
+    psn: psn,
+    par: par,
+    hvy: hvy,
+    sil: sil,
+    trr: trr,
+  );
+
+  @override
+  bool applyAugmentEffects(SkillAugment augment) => false;
+
+  @override
+  bool applyAugmentEffectsForStacks(StackBasedEffect effect, int stackCount) =>
+      false;
+
+  @override
+  List<Comparable<dynamic>> get comparisonAttributes =>
+      <Comparable<dynamic>>[psn, par, hvy, sil, trr];
+
+  @override
+  String toReport() => 'PSN: ${_percentToString((psn - 1) * 100)} | '
+      'PAR: ${_percentToString((par - 1) * 100)} | '
+      'HVY: ${_percentToString((hvy - 1) * 100)} | '
+      'SIL: ${_percentToString((sil - 1) * 100)} | '
+      'TRR: ${_percentToString((trr - 1) * 100)}';
 }
 
 class AtbIncreaseReport extends SkillSubReport<AtbIncreaseReport> {
