@@ -310,7 +310,7 @@ class _FirstAid
   int get accModifier => 10000;
 
   @override
-  double get multiplier => 150;
+  double get multiplier => 100;
 
   @override
   double get defGuard => 0;
@@ -810,7 +810,7 @@ class _AssaultBeaconTurnGauge
   const _AssaultBeaconTurnGauge();
 
   @override
-  String get prettyName => 'Assault Beacon: Turn Gauge Increase';
+  String get prettyName => 'Assault Beacon: Turn Increase';
 
   @override
   int get cost => 3;
@@ -948,6 +948,7 @@ class _AssaultBeaconHpLoss
 class _SkillfulTreatment
     with UniqueSkill
     implements
+        TpConsumer,
         DirectSpell,
         MagicSpell,
         ConditionedSpellSkill,
@@ -986,8 +987,13 @@ class _SkillfulTreatment
   List<Element> get elements => const <Element>[Element.phy];
 
   @override
-  List<EffectRequirement> get castRequirements =>
-      const <EffectRequirement>[TurnMultipleRequirement(3)];
+  int get tpConsumed => 1;
+
+  @override
+  List<EffectRequirement> get castRequirements => const <EffectRequirement>[
+    TurnMultipleRequirement(2),
+    TpCountRequirement(1),
+  ];
 
   @override
   SpellTargetMode get targetMode => SpellTargetMode.singleAlly;
@@ -1248,7 +1254,7 @@ class _CelestialStasisTurnConverion
   SpellSkill get baseSkill => celestialStasis;
 
   @override
-  int? get stackCountCap => 10;
+  int? get stackCountCap => 20;
 
   @override
   int get stackCountRequirement => 0;
@@ -1472,7 +1478,7 @@ class _MaryKnight
 }
 
 class _AbilityReadStars
-    with UniqueSkill
+    with UniqueSkill, CustomRangeEffect
     implements
         NaturallyAugmentedSkill,
         PoisonResIncreaser,
@@ -1482,6 +1488,9 @@ class _AbilityReadStars
   static const int resIncrease = 10;
 
   const _AbilityReadStars();
+
+  @override
+  SkillRange get effectRange => SkillRange.frontline;
 
   @override
   String get prettyName => 'Ability to Read the Stars';
@@ -1542,7 +1551,7 @@ class _AbilityReadStarsFront
 }
 
 class _AbilityReadMoon
-    with UniqueSkill
+    with UniqueSkill, CustomRangeEffect
     implements
         NaturallyAugmentedSkill,
         TerrorResIncreaser,
@@ -1552,6 +1561,9 @@ class _AbilityReadMoon
   static const int resIncrease = 10;
 
   const _AbilityReadMoon();
+
+  @override
+  SkillRange get effectRange => SkillRange.frontline;
 
   @override
   String get prettyName => 'Ability to Read the Moon';

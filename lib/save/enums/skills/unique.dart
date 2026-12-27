@@ -169,19 +169,19 @@ enum PassiveSkill with UniqueSkill {
     3,
     requirements: <UniqueSkill>[swiftBeacon, beaconSpecialist, targetBeacon],
   ),
-  learningListExpansion1('Learning List Expansion #1', 4),
+  learningListExpansion1('Learning Expansion #1', 4),
   firstAidEmergencySmoke(
     'First Aid: Emergency Smoke Treatment',
     3,
     requirements: <UniqueSkill>[firstAidTraining],
   ),
   learningListExpansion2(
-    'Learning List Expansion #2',
+    'Learning Expansion #2',
     5,
     requirements: <UniqueSkill>[learningListExpansion1],
   ),
   learningListExpansion3(
-    'Learning List Expansion #3',
+    'Learning Expansion #3',
     6,
     requirements: <UniqueSkill>[PassiveSkill.learningListExpansion2],
   ),
@@ -2682,7 +2682,7 @@ enum UncategorizedUniqueSkill with UniqueSkill {
   abilityToUseShikigami(
     'Ability to Use Shikigami',
     3,
-    requirements: <UniqueSkill>[yakumoHousehold],
+    // requirements: <UniqueSkill>[yakumoHousehold],
   ),
   shikigamiPowerDharmicExpansion(
     'Shikigami Power: Dharmic Expansion',
