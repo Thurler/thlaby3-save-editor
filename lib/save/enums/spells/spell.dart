@@ -10,16 +10,20 @@ import 'package:thlaby3_save_editor/save/enums/spells/renko.dart';
 
 /// The target mode associated with a spell
 enum SpellTargetMode {
-  self,
+  self(targetsEnemy: false),
   counter,
   followUp,
   singleEnemy,
   rowEnemyDiminished,
   rowEnemy,
   allEnemies,
-  singleAlly,
-  allAlliesDiminished,
-  allAllies;
+  singleAlly(targetsEnemy: false),
+  allAlliesDiminished(targetsEnemy: false),
+  allAllies(targetsEnemy: false);
+
+  const SpellTargetMode({this.targetsEnemy = true});
+
+  final bool targetsEnemy;
 }
 
 const DirectSpell basicDirectAttack = _BasicDirectAttack();

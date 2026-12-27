@@ -298,7 +298,7 @@ class _QiCrestBlossomingLightOrbQigongPow
   int? get stackCountCap => stackType.inherentCap;
 
   @override
-  int get stackCountRequirement => 0;
+  int get stackCountRequirement => 2;
 }
 
 class _QiCrestBlossomingLightOrbParBoost
@@ -804,7 +804,7 @@ class _MasterfulMountainBreakingCannon
 
   @override
   List<UniqueSkill> get requirements =>
-      const <UniqueSkill>[qiCrestMountainBreakingCannon];
+      const <UniqueSkill>[qiCrestMountainBreakingCannon, painToQigong2];
 
   @override
   int get mpCost => 10;
@@ -897,7 +897,7 @@ class _RestorativeQigong with UniqueSkill implements DirectSpell {
   SpellTargetMode get targetMode => SpellTargetMode.singleAlly;
 
   @override
-  int get accModifier => 0;
+  int get accModifier => 10000;
 
   @override
   double get defGuard => 0;
@@ -940,7 +940,7 @@ class _ColorfulRain
   const _ColorfulRain();
 
   @override
-  String get prettyName => 'Colorful Rain';
+  String get prettyName => 'Colorful Sign "Colorful Rain"';
 
   @override
   int get cost => 3;
@@ -961,7 +961,7 @@ class _ColorfulRain
   SpellTargetMode get targetMode => SpellTargetMode.self;
 
   @override
-  int get accModifier => 0;
+  int get accModifier => 10000;
 
   @override
   double get defGuard => 0;
@@ -1110,8 +1110,10 @@ class _DirectAttackCounter extends BasicAttack
   double get atkFactor => 100;
 
   @override
-  List<EffectRequirement> get effectRequirements =>
-      const <EffectRequirement>[RandomNumberRequirement(50)];
+  List<EffectRequirement> get effectRequirements => const <EffectRequirement>[
+    SelfWithCondition('Damaged by a direct attack (ATK in POW)'),
+    RandomNumberRequirement(50),
+  ];
 }
 
 class _DirectAttackCounter2
@@ -1273,7 +1275,7 @@ class _InitialQigongGain
   int get cost => 3;
 
   @override
-  List<UniqueSkill> get requirements => const <UniqueSkill>[];
+  List<UniqueSkill> get requirements => const <UniqueSkill>[focusedGuard];
 
   @override
   StackType get stackType => StackType.qigong;
@@ -1591,7 +1593,9 @@ class _QigongToStats
   int get spdIncrease => 2;
 }
 
-class _ParSlay with UniqueSkill implements ConditionalMultiplierEnhancer {
+class _ParSlay
+    with UniqueSkill
+    implements ConditionalMultiplierEnhancer, ConditionedEffect {
   const _ParSlay();
 
   @override
@@ -1604,7 +1608,14 @@ class _ParSlay with UniqueSkill implements ConditionalMultiplierEnhancer {
   List<UniqueSkill> get requirements => const <UniqueSkill>[];
 
   @override
-  bool checkValidReport(SkillReport report) => report.baseSkill is DamageSpell;
+  List<EffectRequirement> get effectRequirements =>
+      const <EffectRequirement>[TargetWithCondition('PAR')];
+
+  @override
+  bool checkValidReport(SkillReport report) {
+    UniqueSkill skill = report.baseSkill;
+    return skill is DamageSpell && skill.targetMode.targetsEnemy;
+  }
 
   @override
   double get multiplierMultiply => 1.5;
@@ -1711,7 +1722,7 @@ class _JiQigongCulminationTraining
 
   @override
   List<UniqueSkill> get requirements =>
-      const <UniqueSkill>[painToQigong, jiQigongResultsTraining];
+      const <UniqueSkill>[painToQigong3, jiQigongResultsTraining];
 
   @override
   UniqueSkill get baseSkill => jiQigongResultsTraining;

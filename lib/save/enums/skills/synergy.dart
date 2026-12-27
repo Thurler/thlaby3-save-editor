@@ -174,7 +174,7 @@ abstract class SyngerySkillAugmentChain
   String get prettyName => '${baseSkill.prettyName}++';
 
   @override
-  List<UniqueSkill> get requirements => <UniqueSkill>[baseSkill];
+  List<UniqueSkill> get requirements => <UniqueSkill>[baseAugment];
 
   @override
   StackType get stackType => baseSkill.stackType;

@@ -15,7 +15,7 @@ enum StackType implements Comparable<StackType> {
   targetBuffs('B'),
   targetDebuffs('D'),
   synergyCount('C'),
-  qigong('Qi', inherentCap: 10),
+  qigong('Qi', subtractsRequirementOnEffect: true, inherentCap: 10),
   jiQigong('JiQi', inherentCap: 1),
   suicideSquad('SSq', inherentCap: 10);
 
