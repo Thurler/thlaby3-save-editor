@@ -1,7 +1,6 @@
 import 'package:thlaby3_save_editor/save/enums/skills/buff.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/heal.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/requirement.dart';
-import 'package:thlaby3_save_editor/save/enums/skills/skill_augment.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/stat.dart';
 import 'package:thlaby3_save_editor/save/enums/skills/unique.dart';
 
@@ -20,7 +19,7 @@ mixin FocusReactionerSkill on UniqueSkill implements FocusReactioner {}
 
 const FocusReactionerSkill focusedRecitation = _FocusedRecitation();
 const FocusReactionerSkill quickCharge = _QuickCharge();
-const SkillAugmentSkill quickCharge2 = _QuickCharge2();
+const FocusReactionerSkill quickCharge2 = _QuickCharge2();
 
 class _FocusedRecitation
     with UniqueSkill
@@ -75,12 +74,12 @@ class _QuickCharge
 }
 
 class _QuickCharge2
-    with UniqueSkill, SkillAugmentSkill
+    with UniqueSkill
     implements
-        FocusReactionAugment,
+        FocusReactionerSkill,
         ConditionedFocusReactioner,
         TpConsumer,
-        PercentMpHealAugment {
+        PercentMpHealer {
   const _QuickCharge2();
 
   @override
@@ -93,9 +92,6 @@ class _QuickCharge2
   List<UniqueSkill> get requirements => const <UniqueSkill>[quickCharge];
 
   @override
-  FocusReactionerSkill get baseSkill => quickCharge;
-
-  @override
   List<EffectRequirement> get reactionRequirements => const <EffectRequirement>[
     BelowMpPercentRequirement(33),
     TpCountRequirement(3),
@@ -105,5 +101,5 @@ class _QuickCharge2
   int get tpConsumed => 3;
 
   @override
-  double get mpHealPercent => 17;
+  double get mpHealPercent => 50;
 }

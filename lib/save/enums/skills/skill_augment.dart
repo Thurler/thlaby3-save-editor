@@ -69,8 +69,6 @@ mixin CustomAugmentRange on SkillAugment {
 /// A mixin for skills that augment a skill's functionalities
 mixin SkillAugmentSkill on UniqueSkill implements SkillAugment {
   static const List<SkillAugmentSkill> values = <SkillAugmentSkill>[
-    // Generic skill augments
-    quickCharge2,
     // Reimu skill augments
     armoredYinYangOrb2,
     youkaiBuster2,
@@ -591,6 +589,13 @@ mixin PercentHealAugment on SkillAugment implements PercentHealer {
   /// How much the heal percent will be increased by
   @override
   double get healPercent;
+}
+
+/// Changes the amount of TP consumed by the base skill.
+mixin TpConsumeAugment on SkillAugment implements TpConsumer {
+  /// Amount added to the base TP cost.
+  @override
+  int get tpConsumed;
 }
 
 /// A mixin for augments that change a percent MP heal skill's potency

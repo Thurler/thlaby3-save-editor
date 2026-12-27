@@ -604,6 +604,7 @@ class SkillReport {
   final List<String> requirements;
   double probability;
   int mpCost;
+  int tpCost;
   int delay;
   List<Element> elements;
   ReportEffectRange effectRange;
@@ -638,6 +639,7 @@ class SkillReport {
     required this.probability,
     required this.baseSkill,
     required this.mpCost,
+    required this.tpCost,
     required this.delay,
     required this.elements,
     required this.effectRange,
@@ -678,6 +680,7 @@ class SkillReport {
     probability = 100,
     baseSkill = skill,
     mpCost = skill is SpellSkill ? skill.mpCost : 0,
+    tpCost = skill is TpConsumer ? (skill as TpConsumer).tpConsumed : 0,
     delay = skill is SpellSkill ? skill.delay : -1,
     elements =
         skill is SpellSkill ? skill.elements.toList() : const <Element>[],
@@ -775,6 +778,7 @@ class SkillReport {
       probability: probability,
       baseSkill: baseSkillOverride ?? baseSkill,
       mpCost: mpCost,
+      tpCost: tpCost,
       delay: delay,
       elements: elements.toList(),
       effectRange: effectRange,
@@ -887,6 +891,7 @@ class SkillReport {
       augment is DelayAugment ||
       augment is CooldownAugment ||
       augment is MPCostAugment ||
+      augment is TpConsumeAugment ||
       augment is AccuracyAugment ||
       augment is ElementAugment
     ) {
@@ -901,6 +906,9 @@ class SkillReport {
     }
     if (augment is MPCostAugment) {
       mpCost += augment.mpCost;
+    }
+    if (augment is TpConsumeAugment) {
+      tpCost += augment.tpConsumed;
     }
     if (augment is AccuracyAugment) {
       accModifier += augment.accModifier;
@@ -1225,7 +1233,7 @@ class SkillReport {
     bool includeAugmentsAndRequirements = false,
   }) =>
       '${subreport.toReport()} | Dly: $delay | Acc: $accModifier | '
-      'Cd: $cooldown | MP: $mpCost | $_stackCount | '
+      'Cd: $cooldown | MP: $mpCost | TP: $tpCost | $_stackCount | '
       '${_elementsToString(elements)} | '
       '${(subreport.customRange ?? effectRange).name.upperCaseFirstChar()} | '
       '${baseSkill.prettyName}'
@@ -1253,6 +1261,10 @@ class SkillReport {
     int mpCompare = foo.mpCost.compareTo(bar.mpCost);
     if (mpCompare != 0) {
       return mpCompare;
+    }
+    int tpCompare = foo.tpCost.compareTo(bar.tpCost);
+    if (tpCompare != 0) {
+      return tpCompare;
     }
     if (foo.nonZeroStackCounts.isEmpty && bar.nonZeroStackCounts.isNotEmpty) {
       return -1;

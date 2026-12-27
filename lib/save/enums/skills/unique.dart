@@ -44,6 +44,7 @@ mixin UniqueSkill implements Skill {
     // Generic unique skills
     focusedRecitation,
     quickCharge,
+    quickCharge2,
     //yakumoHousehold,
     //yakumoHousehold2,
     // Reimu unique skills
