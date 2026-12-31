@@ -85,8 +85,8 @@ class CharacterData {
     levelBonus = LevelBonus.fromBytes(endianness, bytes, 0x48),
     shrineItems = ShrineItemData.fromBytes(endianness, bytes, 0x60),
     skills = SkillData.fromBytes(character, endianness, bytes, 0x8c),
-    unusedUniqueSkillPoints = bytes.getU32(endianness, offset: 0x86c),
-    unusedTrainingSkillPoints = bytes.getU32(endianness, offset: 0x870),
+    unusedUniqueSkillPoints = bytes.getI32(endianness, offset: 0x86c),
+    unusedTrainingSkillPoints = bytes.getI32(endianness, offset: 0x870),
     bp = bytes.getU32(endianness, offset: 0x874),
     mainEquipLevel = bytes.getU32(endianness, offset: 0x878),
     subEquips = List<SubEquip>.generate(
@@ -109,8 +109,8 @@ class CharacterData {
     levelBonus.patchBytes(endianness, bytes, 0x48);
     shrineItems.patchBytes(endianness, bytes, 0x60);
     skills.patchBytes(endianness, bytes, 0x8c);
-    bytes.setRange(0x86c, 0x870, unusedUniqueSkillPoints.toU32(endianness));
-    bytes.setRange(0x870, 0x874, unusedTrainingSkillPoints.toU32(endianness));
+    bytes.setRange(0x86c, 0x870, unusedUniqueSkillPoints.toI32(endianness));
+    bytes.setRange(0x870, 0x874, unusedTrainingSkillPoints.toI32(endianness));
     bytes.setRange(0x874, 0x878, bp.toU32(endianness));
     bytes.setRange(0x878, 0x87c, mainEquipLevel.toU32(endianness));
     for ((int, SubEquip) indexedEquip in subEquips.indexed) {
